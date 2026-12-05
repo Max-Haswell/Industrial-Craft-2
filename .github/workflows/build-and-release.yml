@@ -111,7 +111,9 @@ jobs:
       # check is not enough (reobfuscation once corrupted the annotation so
       # FML read garbage and ignored the coremod, breaking nested lib/ EJML).
       - name: Verify jar metadata (coremod @MCVersion, nested libs)
-        run: python3 scripts/check_jar_metadata.py build/release
+        run: |
+          python3 scripts/check_jar_metadata.py build/release 2>&1 | tee checker.log
+          exit ${PIPESTATUS[0]}
 
       - name: Publish build log tail as a commit comment (on failure)
         if: failure()
@@ -119,7 +121,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           : > build-failure.log
-          for f in gradle-setup.log gradle-release.log; do
+          for f in gradle-setup.log gradle-release.log checker.log; do
             if [ -f "$f" ]; then
               echo "===== $f (tail) =====" >> build-failure.log
               tail -c 25000 "$f" >> build-failure.log

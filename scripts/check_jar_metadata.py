@@ -253,6 +253,11 @@ def check_jar(path):
             "assets/ic2/textures/items/resource/dust/netherrack.png",
             "assets/ic2/textures/items/resource/dust/milk.png",
             "assets/ic2/textures/items/resource/dust/tin_hydrated.png",
+            "ic2/core/item/resources/ItemBronzeRotor.class",
+            "assets/ic2/textures/items/rotor/bronze_rotor.png",
+            "assets/ic2/textures/items/rotor/bronze_rotor_model.png",
+            "assets/ic2/textures/items/crafting/bronze_rotor_blade.png",
+            "assets/ic2/textures/items/crafting/bronze_shaft.png",
             "assets/ic2/textures/items/resource/plate/steel.png",
             "assets/ic2/textures/items/resource/plate/dense_steel.png",
             "assets/ic2/textures/items/resource/casing/steel.png",
@@ -269,9 +274,16 @@ def check_jar(path):
             for token in (b"blockSteel", b"itemPlateSteel", b"itemDensePlateSteel",
                           b"itemCasingSteel", b"itemShaftSteel", b"itemBlockCuttingBladeSteel", b"blockSilver",
                           b"itemDustEmerald", b"itemDustEnderEye", b"itemDustEnderPearl",
-                          b"itemDustNetherrack", b"itemDustMilk", b"itemDustTinHydrated"):
+                          b"itemDustNetherrack", b"itemDustMilk", b"itemDustTinHydrated",
+                          b"itemRotorBladeBronze", b"itemShaftBronze"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
+            # Items with their own classes carry their registry name in
+            # their own class file (passed to the ItemAdded constructor).
+            for entry, token in (
+                    ("ic2/core/item/resources/ItemBronzeRotor.class", b"itemRotorBronze"),):
+                if entry in names and token not in z.read(entry):
+                    problems.append(f"{{entry}} does not register {{token.decode()}}")
         if CORE_ENTRY not in names:
             problems.append(f"{CORE_ENTRY} missing")
             return problems

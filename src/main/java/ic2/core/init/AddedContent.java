@@ -6,6 +6,7 @@ import ic2.api.recipe.Recipes;
 import ic2.core.Ic2Items;
 import ic2.core.block.BlockAddedMetal;
 import ic2.core.item.ItemAdded;
+import ic2.core.item.resources.ItemBronzeRotor;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -38,6 +39,11 @@ public class AddedContent
 
 	// Point 3: silver block.
 	public static Block silverBlock;
+
+	// Point 5: bronze kinetics (rotor, rotor blade, shaft).
+	public static Item bronzeRotor;
+	public static Item bronzeRotorBlade;
+	public static Item bronzeShaft;
 
 	// Point 4: new dusts (emerald + tiny pile, ender eye, ender pearl,
 	// netherrack, milk powder, hydrated tin).
@@ -78,6 +84,9 @@ public class AddedContent
 		OreDictionary.registerOre("dustNetherrack", new ItemStack(netherrackDust));
 		OreDictionary.registerOre("dustMilk", new ItemStack(milkPowder));
 		OreDictionary.registerOre("dustHydratedTin", new ItemStack(hydratedTinDust));
+		bronzeRotor = new ItemBronzeRotor();
+		bronzeRotorBlade = new ItemAdded("itemRotorBladeBronze", "crafting/bronze_rotor_blade");
+		bronzeShaft = new ItemAdded("itemShaftBronze", "crafting/bronze_shaft");
 	}
 
 	public static void loadRecipes()
@@ -130,6 +139,17 @@ public class AddedContent
 		GameRegistry.addShapelessRecipe(new ItemStack(hydratedTinDust),
 				Ic2Items.tinDust.copy(), new ItemStack(Items.water_bucket));
 		FurnaceRecipes.smelting().func_151394_a(new ItemStack(hydratedTinDust), Ic2Items.tinDust.copy(), 0.0F);
+
+		// Bronze kinetics, mirroring 2.8.222: blades from bronze plates and
+		// ingots, rotor from blades around a bronze shaft, and the shaft
+		// from metal former extruding of a bronze block (as the other
+		// shafts are made from their metal blocks).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(bronzeRotorBlade),
+				"PSP", "PSP", "PSP", 'P', "plateBronze", 'S', "ingotBronze"));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(bronzeRotor),
+				" A ", "ABA", " A ", 'A', new ItemStack(bronzeRotorBlade), 'B', new ItemStack(bronzeShaft)));
+		Recipes.metalformerExtruding.addRecipe(new RecipeInputItemStack(Ic2Items.bronzeBlock.copy()),
+				null, new ItemStack(bronzeShaft));
 
 		// Block cutting blade (steel), same pattern as the refined iron one.
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelCuttingBlade),
