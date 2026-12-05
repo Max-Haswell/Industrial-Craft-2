@@ -287,8 +287,7 @@ def check_jar(path):
                           b"itemDustEmerald", b"itemDustEnderEye", b"itemDustEnderPearl",
                           b"itemDustNetherrack", b"itemDustMilk", b"itemDustTinHydrated",
                           b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke",
-                          b"itemIodine",
-                          b"itemJetpackAttachmentPlate"):
+                          b"itemIodine", b"itemJetpackAttachmentPlate"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
             # Items with their own classes carry their registry name in
@@ -299,7 +298,7 @@ def check_jar(path):
                     ("ic2/core/item/reactor/ItemIridiumReflector.class", b"itemReactorIridiumReflector"),
                     ("ic2/core/item/reactor/ItemHeatpack.class", b"itemReactorHeatpack")):
                 if entry in names and token not in z.read(entry):
-                    problems.append(f"{{entry}} does not register {{token.decode()}}")
+                    problems.append(f"{entry} does not register {token.decode()}")
         if CORE_ENTRY not in names:
             problems.append(f"{CORE_ENTRY} missing")
             return problems
