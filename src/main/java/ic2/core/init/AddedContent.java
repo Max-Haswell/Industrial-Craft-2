@@ -8,6 +8,7 @@ import ic2.core.Ic2Items;
 import ic2.core.block.BlockAddedMetal;
 import ic2.core.item.ItemAdded;
 import ic2.core.item.ItemIodineTablet;
+import ic2.core.item.reactor.ItemHeatpack;
 import ic2.core.item.reactor.ItemIridiumReflector;
 import ic2.core.item.resources.ItemBronzeRotor;
 import net.minecraft.block.Block;
@@ -43,6 +44,9 @@ public class AddedContent
 
 	// Point 3: silver block.
 	public static Block silverBlock;
+
+	// Point 9: heating cell (heatpack).
+	public static Item heatpack;
 
 	// Point 8: iridium neutron reflector.
 	public static Item iridiumReflector;
@@ -107,6 +111,7 @@ public class AddedContent
 		iodine = new ItemAdded("itemIodine", "resource/iodine");
 		iodineTablet = new ItemIodineTablet();
 		iridiumReflector = new ItemIridiumReflector();
+		heatpack = new ItemHeatpack();
 	}
 
 	public static void loadRecipes()
@@ -192,6 +197,12 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(iridiumReflector),
 				"RCR", "RIR", "RCR", 'R', Ic2Items.reactorReflectorThick.copy(),
 				'C', Ic2Items.denseplatecopper.copy(), 'I', Ic2Items.iridiumPlate.copy()));
+
+		// Heating cell: steel casings around a 10k coolant cell (the heat
+		// storage medium it redistributes heat into neighbours from).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(heatpack),
+				" C ", "CXC", " C ", 'C', new ItemStack(steelCasing),
+				'X', Ic2Items.reactorCoolantSimple.copy()));
 
 		// Block cutting blade (steel), same pattern as the refined iron one.
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelCuttingBlade),
