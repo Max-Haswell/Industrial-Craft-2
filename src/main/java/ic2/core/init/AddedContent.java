@@ -7,10 +7,12 @@ import ic2.core.Ic2Items;
 import ic2.core.block.BlockAddedMetal;
 import ic2.core.item.ItemAdded;
 import net.minecraft.block.Block;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraftforge.oredict.OreDictionary;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
 /**
@@ -37,6 +39,16 @@ public class AddedContent
 	// Point 3: silver block.
 	public static Block silverBlock;
 
+	// Point 4: new dusts (emerald + tiny pile, ender eye, ender pearl,
+	// netherrack, milk powder, hydrated tin).
+	public static Item emeraldDust;
+	public static Item smallEmeraldDust;
+	public static Item enderEyeDust;
+	public static Item enderPearlDust;
+	public static Item netherrackDust;
+	public static Item milkPowder;
+	public static Item hydratedTinDust;
+
 	public static void initBlocks()
 	{
 		steelBlock = new BlockAddedMetal("blockSteel", "resource/steel_block");
@@ -52,6 +64,20 @@ public class AddedContent
 		steelCasing = new ItemAdded("itemCasingSteel", "resource/casing/steel");
 		steelShaft = new ItemAdded("itemShaftSteel", "crafting/steel_shaft");
 		steelCuttingBlade = new ItemAdded("itemBlockCuttingBladeSteel", "crafting/steel_block_cutting_blade");
+		emeraldDust = new ItemAdded("itemDustEmerald", "resource/dust/emerald");
+		smallEmeraldDust = new ItemAdded("itemDustEmeraldSmall", "resource/dust/small_emerald");
+		enderEyeDust = new ItemAdded("itemDustEnderEye", "resource/dust/ender_eye");
+		enderPearlDust = new ItemAdded("itemDustEnderPearl", "resource/dust/ender_pearl");
+		netherrackDust = new ItemAdded("itemDustNetherrack", "resource/dust/netherrack");
+		milkPowder = new ItemAdded("itemDustMilk", "resource/dust/milk");
+		hydratedTinDust = new ItemAdded("itemDustTinHydrated", "resource/dust/tin_hydrated");
+		OreDictionary.registerOre("dustEmerald", new ItemStack(emeraldDust));
+		OreDictionary.registerOre("dustTinyEmerald", new ItemStack(smallEmeraldDust));
+		OreDictionary.registerOre("dustEnderEye", new ItemStack(enderEyeDust));
+		OreDictionary.registerOre("dustEnderPearl", new ItemStack(enderPearlDust));
+		OreDictionary.registerOre("dustNetherrack", new ItemStack(netherrackDust));
+		OreDictionary.registerOre("dustMilk", new ItemStack(milkPowder));
+		OreDictionary.registerOre("dustHydratedTin", new ItemStack(hydratedTinDust));
 	}
 
 	public static void loadRecipes()
@@ -83,6 +109,27 @@ public class AddedContent
 		ItemStack silverIngots = Ic2Items.silverIngot.copy();
 		silverIngots.stackSize = 9;
 		GameRegistry.addShapelessRecipe(silverIngots, new ItemStack(silverBlock));
+
+		// New dusts: macerator lines like the other dusts; 9 tiny emerald
+		// piles craft into a full emerald dust; milk powder from a milk
+		// bucket (basic recipe, the milk fluid chain arrives later);
+		// hydrated tin dust from tin dust + water (the ore washer style
+		// hydration the hydrated coal dust already uses in 2.8.222),
+		// and it smelts back into tin dust like hydrated coal dust does.
+		Recipes.macerator.addRecipe(new RecipeInputItemStack(new ItemStack(Items.emerald)),
+				null, new ItemStack(emeraldDust));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(emeraldDust),
+				"XXX", "XXX", "XXX", 'X', new ItemStack(smallEmeraldDust)));
+		Recipes.macerator.addRecipe(new RecipeInputItemStack(new ItemStack(Items.ender_eye)),
+				null, new ItemStack(enderEyeDust));
+		Recipes.macerator.addRecipe(new RecipeInputItemStack(new ItemStack(Items.ender_pearl)),
+				null, new ItemStack(enderPearlDust));
+		Recipes.macerator.addRecipe(new RecipeInputItemStack(new ItemStack(Blocks.netherrack)),
+				null, new ItemStack(netherrackDust));
+		GameRegistry.addShapelessRecipe(new ItemStack(milkPowder), new ItemStack(Items.milk_bucket));
+		GameRegistry.addShapelessRecipe(new ItemStack(hydratedTinDust),
+				Ic2Items.tinDust.copy(), new ItemStack(Items.water_bucket));
+		FurnaceRecipes.smelting().func_151394_a(new ItemStack(hydratedTinDust), Ic2Items.tinDust.copy(), 0.0F);
 
 		// Block cutting blade (steel), same pattern as the refined iron one.
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelCuttingBlade),

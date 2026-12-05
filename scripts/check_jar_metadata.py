@@ -246,6 +246,13 @@ def check_jar(path):
             "ic2/core/block/BlockAddedMetal.class",
             "assets/ic2/textures/blocks/resource/steel_block.png",
             "assets/ic2/textures/blocks/resource/silver_block.png",
+            "assets/ic2/textures/items/resource/dust/emerald.png",
+            "assets/ic2/textures/items/resource/dust/small_emerald.png",
+            "assets/ic2/textures/items/resource/dust/ender_eye.png",
+            "assets/ic2/textures/items/resource/dust/ender_pearl.png",
+            "assets/ic2/textures/items/resource/dust/netherrack.png",
+            "assets/ic2/textures/items/resource/dust/milk.png",
+            "assets/ic2/textures/items/resource/dust/tin_hydrated.png",
             "assets/ic2/textures/items/resource/plate/steel.png",
             "assets/ic2/textures/items/resource/plate/dense_steel.png",
             "assets/ic2/textures/items/resource/casing/steel.png",
@@ -260,7 +267,9 @@ def check_jar(path):
             if b"itemIngotSteel" not in added_class:
                 problems.append("AddedContent does not register the steel ingot")
             for token in (b"blockSteel", b"itemPlateSteel", b"itemDensePlateSteel",
-                          b"itemCasingSteel", b"itemShaftSteel", b"itemBlockCuttingBladeSteel", b"blockSilver"):
+                          b"itemCasingSteel", b"itemShaftSteel", b"itemBlockCuttingBladeSteel", b"blockSilver",
+                          b"itemDustEmerald", b"itemDustEnderEye", b"itemDustEnderPearl",
+                          b"itemDustNetherrack", b"itemDustMilk", b"itemDustTinHydrated"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
         if CORE_ENTRY not in names:
