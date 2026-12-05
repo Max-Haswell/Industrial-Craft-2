@@ -55,7 +55,12 @@ def extract_bullets(message):
     for line in lines[1:]:
         line = line.strip()
         if line.startswith("- "):
-            bullets.append(line[2:].strip().rstrip("."))
+            text = line[2:].strip()
+            # Service bullets about the version bump itself are noise in
+            # the public notes - the version is already in the title.
+            if re.match(r"Версия\s*\+1\b", text):
+                continue
+            bullets.append(text.rstrip("."))
     if bullets:
         return bullets
     subject = re.sub(r"^Релиз\s+[\d.]+:\s*", "", subject).rstrip(".")

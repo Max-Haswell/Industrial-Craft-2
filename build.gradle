@@ -35,9 +35,12 @@ apply plugin: 'forge'
 // for the @MCVersion/signature fixes, bundled RU localization and config
 // defaults, 832 = +1 for using the correct nested
 // IFMLLoadingPlugin.MCVersion annotation type (831 patched in
-// cpw.mods.fml.common.MCVersion, which FML's coremod check does not read).
-// Keep IC2.java VERSION strings and src/main/resources/mcmod.info in sync.
-version = "2-2.2.832-experimental"
+// cpw.mods.fml.common.MCVersion, which FML's coremod check does not read),
+// 833 = +1 for injecting the patched IC2core after reobfuscation (the
+// reobf rewrite corrupted the annotation, FML ignored the coremod and
+// nested lib/ EJML never loaded). Keep IC2.java VERSION strings and
+// src/main/resources/mcmod.info in sync.
+version = "2-2.2.833-experimental"
 
 // Upstream IC2 build this patchset is based on. The lib/ artifacts keep
 // their original upstream names regardless of our release version above.
@@ -126,9 +129,9 @@ task compileClientJava(type: JavaCompile) {
 	}
 }
 
-// Release jar naming: Industrial.Craft.2-v2.2.832-client.jar /
-// Industrial.Craft.2-v2.2.832-server.jar. Derived from the version above
-// ("2-2.2.832-experimental" -> "v2.2.832"); the lib/ upstream jars keep
+// Release jar naming: Industrial.Craft.2-v2.2.833-client.jar /
+// Industrial.Craft.2-v2.2.833-server.jar. Derived from the version above
+// ("2-2.2.833-experimental" -> "v2.2.833"); the lib/ upstream jars keep
 // their original industrialcraft-2-... names (see ic2OriginalJar).
 def releaseVersion = 'v' + version.replaceFirst('^2-', '').replaceFirst('-experimental$', '')
 
@@ -142,9 +145,13 @@ task clientJar(type: Jar) {
 	dependsOn compileClientJava, processResources
 
 	from(file("$buildDir/classes/client"))
-	// Resources (mcmod.info, patched IC2core class, bundled localizations)
-	// must come from our processed resources, not the upstream overlay.
-	from(file("$buildDir/resources/main"))
+	// Resources (mcmod.info, bundled localizations) must come from our
+	// processed resources, not the upstream overlay. IC2core.class is
+	// excluded here and injected after reobfuscation instead (see
+	// injectPatchedCoremod below).
+	from(file("$buildDir/resources/main")) {
+		exclude 'ic2/core/coremod/IC2core.class'
+	}
 	from(zipTree(ic2OriginalJar))
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
@@ -165,7 +172,11 @@ task serverJar(type: Jar) {
 	classifier = 'server'
 	dependsOn compileJava
 
-	from(sourceSets.main.output)
+	// IC2core.class excluded here: injected after reobfuscation instead
+	// (see injectPatchedCoremod below).
+	from(sourceSets.main.output) {
+		exclude 'ic2/core/coremod/IC2core.class'
+	}
 	from(zipTree(ic2OriginalJar))
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
@@ -191,12 +202,51 @@ tasks.getByName('reobf').reobf(serverJar) { spec ->
 	spec.classpath = sourceSets.main.compileClasspath
 }
 
+// SpecialSource reobfuscation corrupts the @MCVersion annotation patched
+// into IC2core (the appended constant-pool entries are misread after the
+// rewrite: FML ends up with a garbage version string, ignores the coremod
+// entirely, and IC2core then never loads the nested lib/ jars - EJML
+// included - so the game crashes on the first world tick). Inject the
+// patched class into both flavour jars AFTER reobfuscation, verbatim,
+// replacing the upstream placeholder entry.
+task injectPatchedCoremod {
+	description = "Injects the @MCVersion-patched IC2core class into both flavour jars after reobfuscation"
+	group = "build"
+	dependsOn 'reobf', processResources
+
+	doLast {
+		File patched = file("$buildDir/resources/main/ic2/core/coremod/IC2core.class")
+		if (!patched.exists())
+			throw new GradleException("Patched IC2core.class not found at ${patched}")
+		[clientJar, serverJar].each { jarTask ->
+			File jarFile = jarTask.archivePath
+			File tmp = new File(jarFile.parentFile, jarFile.name + ".tmp")
+			new java.util.zip.ZipOutputStream(new FileOutputStream(tmp)).withCloseable { out ->
+				new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+					zip.entries().each { entry ->
+						out.putNextEntry(new java.util.zip.ZipEntry(entry.name))
+						if (entry.name == 'ic2/core/coremod/IC2core.class') {
+							out.write(patched.bytes)
+						} else if (!entry.isDirectory()) {
+							out.write(zip.getInputStream(entry).bytes)
+						}
+						out.closeEntry()
+					}
+				}
+			}
+			if (!tmp.renameTo(jarFile))
+				throw new GradleException("Failed to replace ${jarFile} with patched-coremod jar")
+			logger.lifecycle("injectPatchedCoremod: patched IC2core.class injected into ${jarFile.name}")
+		}
+	}
+}
+
 // Fail the release build if the client jar somehow references EventHelper or
 // Bukkit classes (entry names or constant-pool strings in .class files).
 task verifyClientJar {
 	description = "Fails if the client jar references EventHelper or Bukkit classes"
 	group = "verification"
-	dependsOn clientJar, 'reobf'
+	dependsOn clientJar, 'reobf', injectPatchedCoremod
 
 	doLast {
 		File jarFile = clientJar.archivePath
@@ -248,7 +298,7 @@ task verifyClientJar {
 task verifyServerJar {
 	description = "Fails if the server jar does not reference EventHelper classes"
 	group = "verification"
-	dependsOn serverJar, 'reobf'
+	dependsOn serverJar, 'reobf', injectPatchedCoremod
 
 	doLast {
 		File jarFile = serverJar.archivePath
@@ -295,7 +345,7 @@ task verifyServerJar {
 task release {
 	description = "Builds the release jars: client (no EventHelper) + server (EventHelper required), into build/release/"
 	group = "release"
-	dependsOn clientJar, serverJar, 'reobf', verifyClientJar, verifyServerJar
+	dependsOn clientJar, serverJar, 'reobf', injectPatchedCoremod, verifyClientJar, verifyServerJar
 
 	doLast {
 		File outDir = file("$buildDir/release")

@@ -3,7 +3,7 @@ name: Build and release
 # Builds both flavours on every push / pull request:
 #   * Industrial.Craft.2-v<version>-client.jar - no EventHelper/Bukkit required
 #   * Industrial.Craft.2-v<version>-server.jar - EventHelper required
-# Pushing a version tag (e.g. v2.2.831-experimental) additionally publishes
+# Pushing a version tag (e.g. v2.2.833-experimental) additionally publishes
 # a GitHub Release with both jars attached. Release title/notes are generated
 # by .github/scripts/release_notes.py, following the formatting of the
 # Immersive Engineering releases.
@@ -106,6 +106,12 @@ jobs:
         run: |
           bash ./gradlew release --stacktrace --no-daemon 2>&1 | tee gradle-release.log
           exit ${PIPESTATUS[0]}
+
+      # Fully decode the coremod @MCVersion from the final jars: a substring
+      # check is not enough (reobfuscation once corrupted the annotation so
+      # FML read garbage and ignored the coremod, breaking nested lib/ EJML).
+      - name: Verify jar metadata (coremod @MCVersion, nested libs)
+        run: python3 scripts/check_jar_metadata.py build/release
 
       - name: Publish build log tail as a commit comment (on failure)
         if: failure()

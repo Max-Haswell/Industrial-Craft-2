@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Verify built release jars carry a readable coremod @MCVersion.
+
+For every jar in the given directory this checks that:
+* ic2/core/coremod/IC2core.class has a RuntimeVisibleAnnotations
+  attribute whose annotation type is
+  Lcpw/mods/fml/relauncher/IFMLLoadingPlugin$MCVersion; with element
+  value "1.7.10" (fully decoded from the constant pool - a mere
+  substring search is not enough: SpecialSource reobfuscation once
+  corrupted the appended entries so FML read garbage as the version
+  string and ignored the coremod, which also broke nested lib/ loading),
+* the nested library lib/EJML-core-0.26.jar is present (loaded by the
+  coremod at runtime).
+
+Exits non-zero with a clear message on the first problem found.
+
+Usage: python3 scripts/check_jar_metadata.py build/release
+"""
+
+import struct
+import sys
+import zipfile
+from pathlib import Path
+
+EXPECTED_TYPE = "Lcpw/mods/fml/relauncher/IFMLLoadingPlugin$MCVersion;"
+EXPECTED_VALUE = "1.7.10"
+NESTED_LIB = "lib/EJML-core-0.26.jar"
+CORE_ENTRY = "ic2/core/coremod/IC2core.class"
+
+
+def parse_cp(data):
+    """Return (cp_count, cp_end, utf8_by_index, string_target_by_index)."""
+    if data[:4] != b"\xca\xfe\xba\xbe":
+        raise ValueError("not a class file (bad magic)")
+    (cp_count,) = struct.unpack_from(">H", data, 8)
+    off = 10
+    utf8 = {}
+    strings = {}
+    idx = 1
+    while idx < cp_count:
+        tag = data[off]
+        off += 1
+        if tag == 1:
+            (ln,) = struct.unpack_from(">H", data, off)
+            off += 2
+            utf8[idx] = data[off:off + ln].decode("utf-8", "replace")
+            off += ln
+        elif tag == 8:  # CONSTANT_String
+            (target,) = struct.unpack_from(">H", data, off)
+            strings[idx] = target
+            off += 2
+        elif tag in (7, 16, 19, 20):
+            off += 2
+        elif tag in (9, 10, 11, 12, 17, 18):
+            off += 4
+        elif tag in (3, 4):
+            off += 4
+        elif tag in (5, 6):
+            off += 8
+            idx += 1
+        elif tag == 15:
+            off += 3
+        else:
+            raise ValueError(f"unknown constant pool tag {tag} at index {idx}")
+        idx += 1
+    return cp_count, off, utf8, strings
+
+
+def read_element_value(data, off, utf8, strings):
+    """Decode one element_value; return (python_value, next_offset)."""
+    tag = chr(data[off])
+    off += 1
+    if tag == "s":  # CONSTANT_String
+        (ci,) = struct.unpack_from(">H", data, off)
+        off += 2
+        if ci not in strings:
+            raise ValueError(f"element value indexes non-String CP entry {ci}")
+        return utf8[strings[ci]], off
+    if tag in "ZBCSIF":
+        return ("<primitive>", off + 2)
+    if tag == "J":
+        return ("<long>", off + 8)
+    if tag == "D":
+        return ("<double>", off + 8)
+    if tag == "c":  # class
+        (ci,) = struct.unpack_from(">H", data, off)
+        return (utf8.get(ci), off + 2)
+    if tag == "e":  # enum
+        type_idx, const_idx = struct.unpack_from(">HH", data, off)
+        return (f"<enum {utf8.get(type_idx)}.{utf8.get(const_idx)}>", off + 4)
+    if tag == "@":  # nested annotation
+        value, off = read_annotation(data, off, utf8, strings)
+        return (value, off)
+    if tag == "[":  # array
+        (n,) = struct.unpack_from(">H", data, off)
+        off += 2
+        values = []
+        for _ in range(n):
+            v, off = read_element_value(data, off, utf8, strings)
+            values.append(v)
+        return (values, off)
+    raise ValueError(f"unknown element_value tag {tag!r}")
+
+
+def read_annotation(data, off, utf8, strings):
+    """Decode one annotation; return ((type, {name: value}), next_offset)."""
+    type_idx, pairs = struct.unpack_from(">HH", data, off)
+    off += 4
+    elements = {}
+    for _ in range(pairs):
+        (name_idx,) = struct.unpack_from(">H", data, off)
+        off += 2
+        value, off = read_element_value(data, off, utf8, strings)
+        elements[utf8.get(name_idx)] = value
+    return (utf8.get(type_idx), elements), off
+
+
+def find_mcversion(data):
+    """Return the @MCVersion value from class-level RuntimeVisibleAnnotations."""
+    _, cp_end, utf8, strings = parse_cp(data)
+    off = cp_end + 6
+    (iface_count,) = struct.unpack_from(">H", data, off)
+    off += 2 + 2 * iface_count
+
+    def skip_members(off):
+        (n,) = struct.unpack_from(">H", data, off)
+        off += 2
+        for _ in range(n):
+            off += 6
+            (ac,) = struct.unpack_from(">H", data, off)
+            off += 2
+            for _ in range(ac):
+                off += 2
+                (ln,) = struct.unpack_from(">I", data, off)
+                off += 4 + ln
+        return off
+
+    off = skip_members(off)  # fields
+    off = skip_members(off)  # methods
+    (attr_count,) = struct.unpack_from(">H", data, off)
+    off += 2
+    for _ in range(attr_count):
+        name_idx, ln = struct.unpack_from(">HI", data, off)
+        body_off = off + 6
+        off += 6 + ln
+        if utf8.get(name_idx) != "RuntimeVisibleAnnotations":
+            continue
+        (n,) = struct.unpack_from(">H", data, body_off)
+        pos = body_off + 2
+        for _ in range(n):
+            (ann_type, elements), pos = read_annotation(data, pos, utf8, strings)
+            if ann_type == EXPECTED_TYPE:
+                return elements.get("value")
+        return None
+    return None
+
+
+def check_jar(path):
+    problems = []
+    with zipfile.ZipFile(path) as z:
+        names = z.namelist()
+        if NESTED_LIB not in names:
+            problems.append(f"nested library {NESTED_LIB} missing "
+                            "(IC2core loads it at runtime; EJML would be absent)")
+        if CORE_ENTRY not in names:
+            problems.append(f"{CORE_ENTRY} missing")
+            return problems
+        data = z.read(CORE_ENTRY)
+    try:
+        value = find_mcversion(data)
+    except (ValueError, struct.error, IndexError, KeyError) as exc:
+        problems.append(f"{CORE_ENTRY} annotation undecodable: {exc}")
+        return problems
+    if value != EXPECTED_VALUE:
+        problems.append(f"@MCVersion value is {value!r}, expected {EXPECTED_VALUE!r} "
+                        "(FML would ignore the coremod)")
+    return problems
+
+
+def main():
+    release_dir = Path(sys.argv[1] if len(sys.argv) > 1 else "build/release")
+    jars = sorted(release_dir.glob("*.jar"))
+    if not jars:
+        raise SystemExit(f"No JARs found in {release_dir}")
+    failed = False
+    for jar in jars:
+        problems = check_jar(jar)
+        if problems:
+            failed = True
+            for problem in problems:
+                print(f"FAIL {jar.name}: {problem}")
+        else:
+            print(f"OK {jar.name}: IFMLLoadingPlugin.MCVersion={EXPECTED_VALUE!r}, nested EJML present")
+    if failed:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
