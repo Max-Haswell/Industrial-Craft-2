@@ -12,12 +12,35 @@ Every release build produces **two jars** from the same patched sources:
 | Jar | Where to install | EventHelper required? |
 | --- | --- | --- |
 | `Industrial.Craft.2-v2.2.828-client.jar` | Players' clients, singleplayer | **No** — neither EventHelper nor Bukkit is needed |
-| `Industrial.Craft.2-v2.2.828-server.jar` | Bukkit/Forge hybrid server (Cauldron/Mohist etc.) | **Yes** — install [EventHelper](https://github.com/gamerforEA/EventHelper) next to it |
+| `Industrial.Craft.2-v2.2.828-server.jar` | Bukkit/Forge hybrid server (Cauldron/Mohist/HaswellCore etc.) | **Yes** — install [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) next to it |
 
 The client jar behaves like vanilla IC2 wherever the server jar would ask
 EventHelper/Bukkit for permission (no protection system exists without them).
 The server jar keeps the original behaviour exactly: every check is forwarded
 to EventHelper, and the jar refuses to work without the EventHelper mod.
+
+## Compatibility
+
+- **EventHelper 1.13.8** — the server jar is compiled against
+  [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8).
+  CI fetches `lib/EventHelper-v1.13.8.jar` from that release when it is
+  missing (same pattern as the IC2 `-dev` jar below). The 1.13.8 API keeps
+  every signature the server facade uses, and its newer internals
+  (per-world fake-player cache, world-aware protection probes, profile
+  caching) apply automatically.
+- **HaswellCore** — no direct dependency: the mod talks to the core only
+  through EventHelper. EventHelper 1.13.8 ships soft HaswellCore support
+  (HC-08/HC-09: synthetic-event marking and cheap listener filtering for
+  protection probes), so on a HaswellCore server the IC2 checks ride the
+  optimized path with no extra code here. Recommended server stack:
+  HaswellCore + EventHelper 1.13.8 + the server jar.
+- **NEI** — both jars ship IC2's own NEI integration (`ic2.neiIntegration`,
+  recipe handlers for all machines); it activates only when NEI is present
+  on the client. The integration targets the classic NEI API
+  (`API.registerRecipeHandler` / `registerUsageHandler` /
+  `registerGuiOverlay`, `TemplateRecipeHandler`, `CachedShapedRecipe`, …),
+  which [NEI-GTNH 2.9.27](https://github.com/GTNewHorizons/NotEnoughItems/releases/tag/2.9.27-GTNH)
+  preserves, so NEI-GTNH works with this build out of the box.
 
 ## Building
 
@@ -33,6 +56,9 @@ its `-dev` companion used for compilation is fetched by CI from the IC2
 maven repo (md5-verified) — for a local build download it manually into
 `lib/` from
 http://maven.ic2.player.to/net/industrial-craft/industrialcraft-2/2.2.828-experimental/industrialcraft-2-2.2.828-experimental-dev.jar
+The EventHelper compile dependency `lib/EventHelper-v1.13.8.jar` is fetched
+by CI from the EventHelper 1.13.8 release when missing; for a local build
+download it from the same release page into `lib/`.
 
 Output: `build/release/` with the client and server jars above
 (`build/libs/` has the same jars; the plain `jar` task still builds the

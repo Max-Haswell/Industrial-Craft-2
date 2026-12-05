@@ -51,7 +51,7 @@ body = """**IndustrialCraft 2 {version} для Minecraft 1.7.10.**
 1. Установите Minecraft 1.7.10 и совместимый Forge (сборка использует Forge 10.13.4.1614).
 2. На клиенте поместите `{client}` в папку `mods`.
 3. На сервере поместите `{server}` в папку `mods` вместо клиентского JAR.
-4. Установите на сервер [EventHelper](https://github.com/Max-Haswell/EventHelper/releases). Клиентская сборка не требует EventHelper.
+4. Установите на сервер [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) (совместим с ядром HaswellCore). Клиентская сборка EventHelper не требует.
 5. Удалите предыдущие версии IndustrialCraft 2 из соответствующих папок `mods` и перезапустите клиент и сервер.
 
 """.format(version=version, subject=subject, client=clients[0], server=servers[0])

@@ -81,7 +81,7 @@ dependencies {
 	// task below removes these two jars from its classpath, so any accidental
 	// EventHelper/Bukkit usage in shared/client sources fails compilation.
 	compile name: 'bukkit-1.7.10'
-	compile name: 'EventHelper-1.7.10-1.10-dev'
+	compile name: 'EventHelper-v1.13.8' // fetched by CI from the EventHelper 1.13.8 release if missing
 	compile name: 'EJML-core-0.26'
 	compile name: archivesBaseName + '-' + version + '-dev'
 }

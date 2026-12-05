@@ -58,6 +58,18 @@ jobs:
           done
           ls -lh lib/industrialcraft-2-2.2.828-experimental*.jar
 
+      # Compile-time dependency of the server flavour, fetched from the
+      # EventHelper 1.13.8 release (same fetch-if-missing pattern as IC2).
+      - name: Fetch EventHelper 1.13.8 if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f lib/EventHelper-v1.13.8.jar ]; then
+            gh release download 1.7.10-1.13.8 --repo Max-Haswell/EventHelper \
+              --pattern 'EventHelper-v1.13.8.jar' --dir lib
+          fi
+          ls -lh lib/EventHelper-v1.13.8.jar
+
       # ForgeGradle 1.2 downloads Minecraft 1.7.10 from the long-dead
       # http://s3.amazonaws.com/Minecraft.Download/... URLs (404 today).
       # Mirror that path locally: fetch the same files from Mojang's current
