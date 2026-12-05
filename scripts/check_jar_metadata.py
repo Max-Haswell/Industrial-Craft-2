@@ -209,10 +209,26 @@ def check_jar(path):
                     if line and not line.startswith("#") and "=" in line:
                         keys.add(line.split("=", 1)[0].strip())
                 return keys
-            missing_keys = prop_keys("ic2/lang/en_US.properties") - prop_keys("ic2/lang/ru_RU.properties")
+            en_keys = prop_keys("ic2/lang/en_US.properties")
+            ru_keys = prop_keys("ic2/lang/ru_RU.properties")
+            missing_keys = en_keys - ru_keys
             if missing_keys:
                 problems.append(f"ru_RU localization misses {len(missing_keys)} en_US keys: "
                                 f"{sorted(missing_keys)[:5]}...")
+            # Colored construction foam wall subtypes need per-color names.
+            wall_colors = ("black", "red", "green", "brown", "blue", "purple", "cyan",
+                           "lightGray", "gray", "pink", "lime", "yellow", "lightBlue",
+                           "magenta", "orange", "white")
+            wall_keys = {"blockWall"} | {f"blockWall.{color}" for color in wall_colors}
+            for entry, keys in (("en_US", en_keys), ("ru_RU", ru_keys)):
+                absent = wall_keys - keys
+                if absent:
+                    problems.append(f"{entry} localization misses foam wall keys: {sorted(absent)[:5]}...")
+        # The per-color foam wall naming must be wired into ItemBlockIC2.
+        if "ic2/core/item/block/ItemBlockIC2.class" in names:
+            item_class = z.read("ic2/core/item/block/ItemBlockIC2.class")
+            if b"IC2:blockWall" not in item_class:
+                problems.append("ItemBlockIC2 does not resolve foam wall color names")
         if CORE_ENTRY not in names:
             problems.append(f"{CORE_ENTRY} missing")
             return problems
