@@ -17,6 +17,8 @@ Exits non-zero with a clear message on the first problem found.
 Usage: python3 scripts/check_jar_metadata.py build/release
 """
 
+import json
+import re
 import struct
 import sys
 import zipfile
@@ -26,6 +28,12 @@ EXPECTED_TYPE = "Lcpw/mods/fml/relauncher/IFMLLoadingPlugin$MCVersion;"
 EXPECTED_VALUE = "1.7.10"
 NESTED_LIB = "lib/EJML-core-0.26.jar"
 CORE_ENTRY = "ic2/core/coremod/IC2core.class"
+LANG_ENTRIES = (
+    "ic2/lang/ru_RU.properties",
+    "ic2/lang/ru_IC.properties",
+    "assets/minecraft/lang/ru_IC.lang",
+)
+JAR_NAME_RE = re.compile(r"Industrial\.Craft\.2-v(.+)-(?:client|server)\.jar$")
 
 
 def parse_cp(data):
@@ -162,6 +170,27 @@ def check_jar(path):
         if NESTED_LIB not in names:
             problems.append(f"nested library {NESTED_LIB} missing "
                             "(IC2core loads it at runtime; EJML would be absent)")
+        # mcmod.info version must match the jar filename version, otherwise
+        # client and server report different mod versions and FML rejects
+        # the connection ("Mod rejections [FMLMod:IC2{...}]").
+        match = JAR_NAME_RE.search(path.name)
+        if match:
+            expected_version = match.group(1) + "-experimental"
+            if "mcmod.info" not in names:
+                problems.append("mcmod.info missing")
+            else:
+                try:
+                    info = json.loads(z.read("mcmod.info").decode("utf-8"))
+                    entry = info[0] if isinstance(info, list) else info
+                    found_version = entry.get("version")
+                except Exception as exc:
+                    found_version = f"<unparseable: {exc}>"
+                if found_version != expected_version:
+                    problems.append(f"mcmod.info version is {found_version!r}, "
+                                    f"expected {expected_version!r} from jar filename")
+        for lang in LANG_ENTRIES:
+            if lang not in names:
+                problems.append(f"bundled localization {lang} missing")
         if CORE_ENTRY not in names:
             problems.append(f"{CORE_ENTRY} missing")
             return problems

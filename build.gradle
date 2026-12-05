@@ -42,7 +42,7 @@ apply plugin: 'forge'
 // encoding ('s' element references CONSTANT_Utf8 directly, not
 // CONSTANT_String - the JVM threw AnnotationFormatError otherwise).
 // Keep IC2.java VERSION strings and src/main/resources/mcmod.info in sync.
-version = "2-2.2.834-experimental"
+version = "2-2.2.835-experimental"
 
 // Upstream IC2 build this patchset is based on. The lib/ artifacts keep
 // their original upstream names regardless of our release version above.
@@ -131,9 +131,9 @@ task compileClientJava(type: JavaCompile) {
 	}
 }
 
-// Release jar naming: Industrial.Craft.2-v2.2.834-client.jar /
-// Industrial.Craft.2-v2.2.834-server.jar. Derived from the version above
-// ("2-2.2.834-experimental" -> "v2.2.834"); the lib/ upstream jars keep
+// Release jar naming: Industrial.Craft.2-v2.2.835-client.jar /
+// Industrial.Craft.2-v2.2.835-server.jar. Derived from the version above
+// ("2-2.2.835-experimental" -> "v2.2.835"); the lib/ upstream jars keep
 // their original industrialcraft-2-... names (see ic2OriginalJar).
 def releaseVersion = 'v' + version.replaceFirst('^2-', '').replaceFirst('-experimental$', '')
 
@@ -148,12 +148,9 @@ task clientJar(type: Jar) {
 
 	from(file("$buildDir/classes/client"))
 	// Resources (mcmod.info, bundled localizations) must come from our
-	// processed resources, not the upstream overlay. IC2core.class is
-	// excluded here and injected after reobfuscation instead (see
-	// injectPatchedCoremod below).
-	from(file("$buildDir/resources/main")) {
-		exclude 'ic2/core/coremod/IC2core.class'
-	}
+	// processed resources, not the upstream overlay. The IC2core class in
+	// here is replaced after reobfuscation by injectPatchedCoremod.
+	from(file("$buildDir/resources/main"))
 	from(zipTree(ic2OriginalJar))
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
@@ -174,11 +171,9 @@ task serverJar(type: Jar) {
 	classifier = 'server'
 	dependsOn compileJava
 
-	// IC2core.class excluded here: injected after reobfuscation instead
-	// (see injectPatchedCoremod below).
-	from(sourceSets.main.output) {
-		exclude 'ic2/core/coremod/IC2core.class'
-	}
+	// The IC2core class from here is replaced after reobfuscation by
+	// injectPatchedCoremod.
+	from(sourceSets.main.output)
 	from(zipTree(ic2OriginalJar))
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
