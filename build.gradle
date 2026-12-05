@@ -38,9 +38,11 @@ apply plugin: 'forge'
 // cpw.mods.fml.common.MCVersion, which FML's coremod check does not read),
 // 833 = +1 for injecting the patched IC2core after reobfuscation (the
 // reobf rewrite corrupted the annotation, FML ignored the coremod and
-// nested lib/ EJML never loaded). Keep IC2.java VERSION strings and
-// src/main/resources/mcmod.info in sync.
-version = "2-2.2.833-experimental"
+// nested lib/ EJML never loaded), 834 = +1 for the JVMS-correct annotation
+// encoding ('s' element references CONSTANT_Utf8 directly, not
+// CONSTANT_String - the JVM threw AnnotationFormatError otherwise).
+// Keep IC2.java VERSION strings and src/main/resources/mcmod.info in sync.
+version = "2-2.2.834-experimental"
 
 // Upstream IC2 build this patchset is based on. The lib/ artifacts keep
 // their original upstream names regardless of our release version above.
@@ -129,9 +131,9 @@ task compileClientJava(type: JavaCompile) {
 	}
 }
 
-// Release jar naming: Industrial.Craft.2-v2.2.833-client.jar /
-// Industrial.Craft.2-v2.2.833-server.jar. Derived from the version above
-// ("2-2.2.833-experimental" -> "v2.2.833"); the lib/ upstream jars keep
+// Release jar naming: Industrial.Craft.2-v2.2.834-client.jar /
+// Industrial.Craft.2-v2.2.834-server.jar. Derived from the version above
+// ("2-2.2.834-experimental" -> "v2.2.834"); the lib/ upstream jars keep
 // their original industrialcraft-2-... names (see ic2OriginalJar).
 def releaseVersion = 'v' + version.replaceFirst('^2-', '').replaceFirst('-experimental$', '')
 

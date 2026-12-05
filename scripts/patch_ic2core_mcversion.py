@@ -8,11 +8,11 @@ We do not have the IC2core source in this repo (the class comes from the
 upstream jar overlay), so instead of decompiling/rewriting it, this
 script patches the upstream bytecode in place:
 
-* appends five constant-pool entries (the annotation type descriptor
+* appends four constant-pool entries (the annotation type descriptor
   "Lcpw/mods/fml/relauncher/IFMLLoadingPlugin$MCVersion;" - FML's
   coremod check reads the nested IFMLLoadingPlugin.MCVersion, NOT
   cpw.mods.fml.common.MCVersion which is for regular mods - plus
-  "value", "1.7.10", a String for it, and "RuntimeVisibleAnnotations"),
+  "value", "1.7.10" and "RuntimeVisibleAnnotations"),
 * appends a class-level RuntimeVisibleAnnotations attribute containing
   a single @MCVersion("1.7.10") annotation.
 
@@ -128,21 +128,23 @@ def patch(data):
     i_type = cp_count            # Utf8: annotation type descriptor
     i_value_name = cp_count + 1  # Utf8: "value"
     i_value_str = cp_count + 2   # Utf8: "1.7.10"
-    i_value = cp_count + 3       # String -> i_value_str
-    i_rva = cp_count + 4         # Utf8: "RuntimeVisibleAnnotations"
+    i_rva = cp_count + 3         # Utf8: "RuntimeVisibleAnnotations"
     new_entries = b"".join([
         utf8_entry("Lcpw/mods/fml/relauncher/IFMLLoadingPlugin$MCVersion;"),
         utf8_entry("value"),
         utf8_entry(MC_VERSION),
-        b"\x08" + struct.pack(">H", i_value_str),  # CONSTANT_String
         utf8_entry("RuntimeVisibleAnnotations"),
     ])
-    # @MCVersion("1.7.10"): type_index, 1 pair, "value" -> 's' String
-    annotation = struct.pack(">HHHBH", i_type, 1, i_value_name, 0x73, i_value)
+    # @MCVersion("1.7.10"): type_index, 1 pair, "value" -> 's' Utf8.
+    # NOTE (JVMS 4.7.16.1): an annotation String element references a
+    # CONSTANT_Utf8 directly, NOT a CONSTANT_String entry. Referencing a
+    # String entry makes the JVM throw AnnotationFormatError ("Wrong type
+    # at constant pool index") when FML reads the annotation.
+    annotation = struct.pack(">HHHBH", i_type, 1, i_value_name, 0x73, i_value_str)
     new_attr = struct.pack(">HIH", i_rva, 2 + len(annotation), 1) + annotation
 
     out = bytearray()
-    out += data[:8] + struct.pack(">H", cp_count + 5)
+    out += data[:8] + struct.pack(">H", cp_count + 4)
     out += data[10:cp_end]
     out += new_entries
     out += data[cp_end:attr_count_off]
@@ -169,33 +171,8 @@ def verify(data):
         assert pairs == 1
         name_idx2, tag, const_idx = struct.unpack_from(">HBH", data, off)
         assert utf8[name_idx2] == "value" and tag == 0x73
-        # CONSTANT_String at const_idx points to a Utf8 entry
-        cp_off = 10
-        # re-walk to resolve String entry target
-        target = None
-        idx = 1
-        while idx < cp_count:
-            entry_off = cp_off
-            t = data[cp_off]
-            cp_off += 1
-            if t == 1:
-                (l,) = struct.unpack_from(">H", data, cp_off)
-                cp_off += 2 + l
-            elif t in (7, 8, 16, 19, 20):
-                if idx == const_idx:
-                    (target,) = struct.unpack_from(">H", data, cp_off)
-                cp_off += 2
-            elif t in (9, 10, 11, 12, 17, 18):
-                cp_off += 4
-            elif t in (3, 4):
-                cp_off += 4
-            elif t in (5, 6):
-                cp_off += 8
-                idx += 1
-            elif t == 15:
-                cp_off += 3
-            idx += 1
-        assert utf8[target] == MC_VERSION, utf8.get(target)
+        # JVMS 4.7.16.1: 's' element references CONSTANT_Utf8 directly.
+        assert utf8[const_idx] == MC_VERSION, utf8.get(const_idx)
         return
     raise AssertionError("RuntimeVisibleAnnotations with MCVersion not found")
 

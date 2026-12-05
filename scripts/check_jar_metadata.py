@@ -70,12 +70,12 @@ def read_element_value(data, off, utf8, strings):
     """Decode one element_value; return (python_value, next_offset)."""
     tag = chr(data[off])
     off += 1
-    if tag == "s":  # CONSTANT_String
+    if tag == "s":  # CONSTANT_Utf8 directly (JVMS 4.7.16.1, not CONSTANT_String)
         (ci,) = struct.unpack_from(">H", data, off)
         off += 2
-        if ci not in strings:
-            raise ValueError(f"element value indexes non-String CP entry {ci}")
-        return utf8[strings[ci]], off
+        if ci not in utf8:
+            raise ValueError(f"element value indexes non-Utf8 CP entry {ci}")
+        return utf8[ci], off
     if tag in "ZBCSIF":
         return ("<primitive>", off + 2)
     if tag == "J":
