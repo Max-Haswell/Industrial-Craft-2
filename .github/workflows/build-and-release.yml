@@ -3,7 +3,7 @@ name: Build and release
 # Builds both flavours on every push / pull request:
 #   * Industrial.Craft.2-v<version>-client.jar - no EventHelper/Bukkit required
 #   * Industrial.Craft.2-v<version>-server.jar - EventHelper required
-# Pushing a version tag (e.g. v2.2.829-experimental) additionally publishes
+# Pushing a version tag (e.g. v2.2.830-experimental) additionally publishes
 # a GitHub Release with both jars attached. Release title/notes are generated
 # by .github/scripts/release_notes.py, following the formatting of the
 # Immersive Engineering releases.

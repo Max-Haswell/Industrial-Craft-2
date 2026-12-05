@@ -30,10 +30,10 @@ apply plugin: 'forge'
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 
 // Release versioning: upstream build 2.2.828 plus one per changeset on top
-// of it (last number grows with every change). 829 = upstream 828 + the
-// EventHelper 1.13.8 update. Keep IC2.java VERSION strings and
-// src/main/resources/mcmod.info in sync with this value.
-version = "2-2.2.829-experimental"
+// of it (last number grows with every change). 829 = +1 for the EventHelper
+// 1.13.8 update, 830 = +1 for the flavour-jar reobfuscation fix. Keep
+// IC2.java VERSION strings and src/main/resources/mcmod.info in sync.
+version = "2-2.2.830-experimental"
 
 // Upstream IC2 build this patchset is based on. The lib/ artifacts keep
 // their original upstream names regardless of our release version above.
@@ -122,9 +122,9 @@ task compileClientJava(type: JavaCompile) {
 	}
 }
 
-// Release jar naming: Industrial.Craft.2-v2.2.829-client.jar /
-// Industrial.Craft.2-v2.2.829-server.jar. Derived from the version above
-// ("2-2.2.829-experimental" -> "v2.2.829"); the lib/ upstream jars keep
+// Release jar naming: Industrial.Craft.2-v2.2.830-client.jar /
+// Industrial.Craft.2-v2.2.830-server.jar. Derived from the version above
+// ("2-2.2.830-experimental" -> "v2.2.830"); the lib/ upstream jars keep
 // their original industrialcraft-2-... names (see ic2OriginalJar).
 def releaseVersion = 'v' + version.replaceFirst('^2-', '').replaceFirst('-experimental$', '')
 
@@ -170,12 +170,26 @@ task serverJar(type: Jar) {
 	}
 }
 
+// ForgeGradle 1.2 only reobfuscates the default `jar` task (registered in
+// its delayedTaskConfig). Register the flavour jars too: without MCP -> SRG
+// remapping they ship dev (MCP) names, and IC2's static environment probe
+// (ChunkCoordinates.getDistanceSquared under its MCP name) then aborts mod
+// loading in production with "use the normal IC2 version, not the dev one".
+// The reobf task dependsOn the jar tasks automatically and rewrites their
+// archives in place.
+tasks.getByName('reobf').reobf(clientJar) { spec ->
+	spec.classpath = sourceSets.main.compileClasspath
+}
+tasks.getByName('reobf').reobf(serverJar) { spec ->
+	spec.classpath = sourceSets.main.compileClasspath
+}
+
 // Fail the release build if the client jar somehow references EventHelper or
 // Bukkit classes (entry names or constant-pool strings in .class files).
 task verifyClientJar {
 	description = "Fails if the client jar references EventHelper or Bukkit classes"
 	group = "verification"
-	dependsOn clientJar
+	dependsOn clientJar, 'reobf'
 
 	doLast {
 		File jarFile = clientJar.archivePath
@@ -196,6 +210,18 @@ task verifyClientJar {
 		}
 		if (!bad.isEmpty())
 			throw new GradleException("Client jar must not reference EventHelper/Bukkit, but found references in: ${bad.join(', ')}")
+		// The jar must be reobfuscated to SRG names: IC2's static probe calls
+		// ChunkCoordinates.getDistanceSquared under its MCP name, so an MCP
+		// jar aborts loading in production. Fail here instead of shipping a
+		// jar that crashes on startup.
+		String ic2Text = null
+		new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+			def ic2Entry = zip.getEntry('ic2/core/IC2.class')
+			if (ic2Entry != null)
+				ic2Text = new String(zip.getInputStream(ic2Entry).bytes, 'ISO-8859-1')
+		}
+		if (ic2Text == null || ic2Text.contains('getDistanceSquared') || !ic2Text.contains('func_'))
+			throw new GradleException("Client jar ${jarFile.name} is not reobfuscated to SRG names (IC2.class probe) - the reobf step did not run")
 		logger.lifecycle("verifyClientJar OK: ${jarFile.name} contains no EventHelper/Bukkit references")
 	}
 }
@@ -205,7 +231,7 @@ task verifyClientJar {
 task verifyServerJar {
 	description = "Fails if the server jar does not reference EventHelper classes"
 	group = "verification"
-	dependsOn serverJar
+	dependsOn serverJar, 'reobf'
 
 	doLast {
 		File jarFile = serverJar.archivePath
@@ -222,6 +248,16 @@ task verifyServerJar {
 		}
 		if (!found)
 			throw new GradleException("Server jar ${jarFile.name} does not reference EventHelper - the server flavour is broken")
+		// Same SRG reobfuscation assertion as in verifyClientJar: an MCP-named
+		// jar aborts IC2 loading in production via its static probe.
+		String ic2Text = null
+		new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+			def ic2Entry = zip.getEntry('ic2/core/IC2.class')
+			if (ic2Entry != null)
+				ic2Text = new String(zip.getInputStream(ic2Entry).bytes, 'ISO-8859-1')
+		}
+		if (ic2Text == null || ic2Text.contains('getDistanceSquared') || !ic2Text.contains('func_'))
+			throw new GradleException("Server jar ${jarFile.name} is not reobfuscated to SRG names (IC2.class probe) - the reobf step did not run")
 		logger.lifecycle("verifyServerJar OK: ${jarFile.name} references EventHelper as required")
 	}
 }
@@ -232,7 +268,7 @@ task verifyServerJar {
 task release {
 	description = "Builds the release jars: client (no EventHelper) + server (EventHelper required), into build/release/"
 	group = "release"
-	dependsOn clientJar, serverJar, verifyClientJar, verifyServerJar
+	dependsOn clientJar, serverJar, 'reobf', verifyClientJar, verifyServerJar
 
 	doLast {
 		File outDir = file("$buildDir/release")
