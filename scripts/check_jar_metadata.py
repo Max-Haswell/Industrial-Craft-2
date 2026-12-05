@@ -229,6 +229,14 @@ def check_jar(path):
             item_class = z.read("ic2/core/item/block/ItemBlockIC2.class")
             if b"IC2:blockWall" not in item_class:
                 problems.append("ItemBlockIC2 does not resolve foam wall color names")
+        # The obscurator must reject non-opaque reference blocks (scaffold
+        # texture on construction foam would be transparent; SRG name of
+        # Block.isOpaqueCube is func_149662_c).
+        if "ic2/core/item/tool/ItemObscurator.class" in names:
+            obscurator_class = z.read("ic2/core/item/tool/ItemObscurator.class")
+            if b"func_149662_c" not in obscurator_class:
+                problems.append("ItemObscurator does not check isOpaqueCube "
+                                "(scaffold retexture x-ray fix missing)")
         if CORE_ENTRY not in names:
             problems.append(f"{CORE_ENTRY} missing")
             return problems

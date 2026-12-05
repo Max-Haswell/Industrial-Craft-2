@@ -1,7 +1,7 @@
 # IC2-FakePlayers
 
 **IndustrialCraft 2** (upstream 2.2.828-experimental, Minecraft 1.7.10; версия
-этой сборки — **v2.2.839**), пропатченный для работы на Bukkit/Forge гибридных
+этой сборки — **v2.2.840**), пропатченный для работы на Bukkit/Forge гибридных
 серверах: машины, инструменты, взрывы и терраформеры проверяют права через
 события Bukkit с помощью мода **EventHelper**, поэтому плагины защиты
 территории (WorldGuard, GriefPrevention и подобные) могут разрешать или
@@ -42,8 +42,8 @@
 
 | Jar | Куда ставить | Нужен EventHelper? |
 | --- | --- | --- |
-| `Industrial.Craft.2-v2.2.839-client.jar` | Клиенты игроков, одиночная игра | **Нет** — ни EventHelper, ни Bukkit не требуются |
-| `Industrial.Craft.2-v2.2.839-server.jar` | Bukkit/Forge гибридный сервер (Cauldron/Mohist/HaswellCore и др.) | **Да** — рядом нужно поставить [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) |
+| `Industrial.Craft.2-v2.2.840-client.jar` | Клиенты игроков, одиночная игра | **Нет** — ни EventHelper, ни Bukkit не требуются |
+| `Industrial.Craft.2-v2.2.840-server.jar` | Bukkit/Forge гибридный сервер (Cauldron/Mohist/HaswellCore и др.) | **Да** — рядом нужно поставить [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) |
 
 Клиентская сборка ведёт себя как ванильный IC2 там, где серверная спрашивала
 бы разрешения у EventHelper/Bukkit. Серверная сохраняет оригинальное
@@ -52,8 +52,8 @@ EventHelper jar отказывается работать.
 
 ## Установка
 
-1. Клиент: `Industrial.Craft.2-v2.2.839-client.jar` в папку `mods`.
-2. Сервер: `Industrial.Craft.2-v2.2.839-server.jar` в папку `mods` вместо
+1. Клиент: `Industrial.Craft.2-v2.2.840-client.jar` в папку `mods`.
+2. Сервер: `Industrial.Craft.2-v2.2.840-server.jar` в папку `mods` вместо
    клиентского jar'а и [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8)
    туда же.
 3. Удалите предыдущие версии IndustrialCraft 2 из папок `mods` и
