@@ -1,5 +1,6 @@
 package ic2.core.init;
 
+import cpw.mods.fml.common.IFuelHandler;
 import cpw.mods.fml.common.registry.GameRegistry;
 import ic2.api.recipe.RecipeInputItemStack;
 import ic2.api.recipe.Recipes;
@@ -39,6 +40,9 @@ public class AddedContent
 
 	// Point 3: silver block.
 	public static Block silverBlock;
+
+	// Point 6: coal coke item (full production arrives with the coke kiln).
+	public static Item coalCoke;
 
 	// Point 5: bronze kinetics (rotor, rotor blade, shaft).
 	public static Item bronzeRotor;
@@ -87,6 +91,9 @@ public class AddedContent
 		bronzeRotor = new ItemBronzeRotor();
 		bronzeRotorBlade = new ItemAdded("itemRotorBladeBronze", "crafting/bronze_rotor_blade");
 		bronzeShaft = new ItemAdded("itemShaftBronze", "crafting/bronze_shaft");
+		coalCoke = new ItemAdded("itemCoalCoke", "resource/coke");
+		OreDictionary.registerOre("fuelCoke", new ItemStack(coalCoke));
+		GameRegistry.registerFuelHandler(new CokeFuelHandler());
 	}
 
 	public static void loadRecipes()
@@ -151,8 +158,23 @@ public class AddedContent
 		Recipes.metalformerExtruding.addRecipe(new RecipeInputItemStack(Ic2Items.bronzeBlock.copy()),
 				null, new ItemStack(bronzeShaft));
 
+		// Coal coke: basic furnace recipe for now (coal baked without air);
+		// the coke kiln multiblock is the full production route. Coke is
+		// also a proper fuel (see CokeFuelHandler).
+		FurnaceRecipes.smelting().func_151394_a(new ItemStack(Items.coal), new ItemStack(coalCoke), 0.1F);
+
 		// Block cutting blade (steel), same pattern as the refined iron one.
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelCuttingBlade),
 				"AAA", "ABA", "AAA", 'A', new ItemStack(steelPlate), 'B', new ItemStack(Items.iron_ingot)));
+	}
+
+	/** Coal coke burns twice as long as coal (3200 ticks vs 1600). */
+	public static class CokeFuelHandler implements IFuelHandler
+	{
+		@Override
+		public int getBurnTime(ItemStack fuel)
+		{
+			return fuel != null && fuel.getItem() == coalCoke ? 3200 : 0;
+		}
 	}
 }

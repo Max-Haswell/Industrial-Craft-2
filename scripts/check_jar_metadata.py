@@ -258,6 +258,7 @@ def check_jar(path):
             "assets/ic2/textures/items/rotor/bronze_rotor_model.png",
             "assets/ic2/textures/items/crafting/bronze_rotor_blade.png",
             "assets/ic2/textures/items/crafting/bronze_shaft.png",
+            "assets/ic2/textures/items/resource/coke.png",
             "assets/ic2/textures/items/resource/plate/steel.png",
             "assets/ic2/textures/items/resource/plate/dense_steel.png",
             "assets/ic2/textures/items/resource/casing/steel.png",
@@ -275,7 +276,7 @@ def check_jar(path):
                           b"itemCasingSteel", b"itemShaftSteel", b"itemBlockCuttingBladeSteel", b"blockSilver",
                           b"itemDustEmerald", b"itemDustEnderEye", b"itemDustEnderPearl",
                           b"itemDustNetherrack", b"itemDustMilk", b"itemDustTinHydrated",
-                          b"itemRotorBladeBronze", b"itemShaftBronze"):
+                          b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
             # Items with their own classes carry their registry name in
