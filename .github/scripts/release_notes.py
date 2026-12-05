@@ -3,9 +3,20 @@
 
 Follows the formatting used by the Immersive Engineering releases:
 title "IndustrialCraft 2 — v<version>", a short intro, a
-"## Внесённые изменения" section with the latest commit subject and a
-numbered "## Установка" section. Writes build/release/RELEASE_NOTES.md
-and prints the release title to stdout.
+"## Внесённые изменения" section and a numbered "## Установка" section.
+Writes build/release/RELEASE_NOTES.md and prints the release title to
+stdout.
+
+The changes section is a bullet list, one change per line, each ending
+with a clickable link to the commit that made the change:
+
+- Первая правка ([a1b2c3d](https://github.com/owner/repo/commit/<full-sha>))
+- Вторая правка ([a1b2c3d](https://github.com/owner/repo/commit/<full-sha>))
+
+Bullets are taken from the tagged commit message body: every body line
+starting with "- " becomes one bullet. When the commit body has no such
+lines, a single bullet is generated from the commit subject (with a
+leading "Релиз <version>: " prefix stripped when present).
 
 Usage (CI):  COMMIT=<sha> python3 .github/scripts/release_notes.py
 """
@@ -14,37 +25,99 @@ import pathlib
 import re
 import subprocess
 
-commit = os.environ.get("COMMIT", "")
-release_dir = pathlib.Path("build/release")
-files = sorted(release_dir.glob("*.jar"))
-if not files:
-    raise SystemExit("No release JARs found in build/release")
+RELEASE_DIR = pathlib.Path("build/release")
 
-clients = [p.name for p in files if p.name.endswith("-client.jar")]
-servers = [p.name for p in files if p.name.endswith("-server.jar")]
-if len(clients) != 1 or len(servers) != 1:
-    raise SystemExit("Expected exactly one client JAR and one server JAR")
 
-match = re.fullmatch(r"Industrial\.Craft\.2-v(.+)-client\.jar", clients[0])
-if not match or servers[0] != "Industrial.Craft.2-v" + match.group(1) + "-server.jar":
-    raise SystemExit("Client and server release versions do not match")
-version = match.group(1)
-
-subject = ""
-if commit:
-    subject = subprocess.check_output(
-        ["git", "log", "-1", "--format=%s", commit], text=True
+def commit_info(commit):
+    """Return (full_sha, full_message) for the given commitish."""
+    if not commit:
+        return "", ""
+    full_sha = subprocess.check_output(
+        ["git", "rev-parse", commit], text=True
     ).strip()
-    subject = " ".join(subject.split()).rstrip(".")
+    message = subprocess.check_output(
+        ["git", "log", "-1", "--format=%B", commit], text=True
+    )
+    return full_sha, message
 
-title = "IndustrialCraft 2 — v{}".format(version)
-body = """**IndustrialCraft 2 {version} для Minecraft 1.7.10.**
+
+def extract_bullets(message):
+    """Change bullets from a commit message.
+
+    Body lines starting with "- " (one change per line). Falls back to a
+    single bullet built from the subject when the body has none.
+    """
+    lines = message.strip().splitlines()
+    if not lines:
+        return []
+    subject = " ".join(lines[0].split())
+    bullets = []
+    for line in lines[1:]:
+        line = line.strip()
+        if line.startswith("- "):
+            bullets.append(line[2:].strip().rstrip("."))
+    if bullets:
+        return bullets
+    subject = re.sub(r"^Релиз\s+[\d.]+:\s*", "", subject).rstrip(".")
+    return [subject] if subject else []
+
+
+def repo_slug():
+    """GitHub repo slug (owner/name) for commit links."""
+    slug = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if slug:
+        return slug
+    try:
+        url = subprocess.check_output(
+            ["git", "remote", "get-url", "origin"], text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        url = ""
+    match = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?$", url)
+    if match:
+        return match.group(1)
+    return "Max-Haswell/Industrial-Craft-2"
+
+
+def changes_section(message, full_sha):
+    bullets = extract_bullets(message)
+    if not bullets:
+        return ""
+    if full_sha:
+        link = "([{}](https://github.com/{}/commit/{}))".format(
+            full_sha[:7], repo_slug(), full_sha
+        )
+        return "\n".join("- {} {}".format(b, link) for b in bullets)
+    return "\n".join("- " + b for b in bullets)
+
+
+def main():
+    files = sorted(RELEASE_DIR.glob("*.jar"))
+    if not files:
+        raise SystemExit("No release JARs found in build/release")
+
+    clients = [p.name for p in files if p.name.endswith("-client.jar")]
+    servers = [p.name for p in files if p.name.endswith("-server.jar")]
+    if len(clients) != 1 or len(servers) != 1:
+        raise SystemExit("Expected exactly one client JAR and one server JAR")
+
+    match = re.fullmatch(r"Industrial\.Craft\.2-v(.+)-client\.jar", clients[0])
+    if not match or servers[0] != "Industrial.Craft.2-v" + match.group(1) + "-server.jar":
+        raise SystemExit("Client and server release versions do not match")
+    version = match.group(1)
+
+    full_sha, message = commit_info(os.environ.get("COMMIT", ""))
+    changes = changes_section(message, full_sha)
+
+    title = "IndustrialCraft 2 — v{}".format(version)
+    body = """**IndustrialCraft 2 {version} для Minecraft 1.7.10.**
 
 Релиз содержит клиентскую и серверную сборки из общей базы исходников. Устанавливайте только один JAR на каждой стороне.
 
 ## Внесённые изменения
 
-{subject}.
+{changes}
 
 ## Установка
 
@@ -54,7 +127,11 @@ body = """**IndustrialCraft 2 {version} для Minecraft 1.7.10.**
 4. Установите на сервер [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) (совместим с ядром HaswellCore). Клиентская сборка EventHelper не требует.
 5. Удалите предыдущие версии IndustrialCraft 2 из соответствующих папок `mods` и перезапустите клиент и сервер.
 
-""".format(version=version, subject=subject, client=clients[0], server=servers[0])
+""".format(version=version, changes=changes, client=clients[0], server=servers[0])
 
-(release_dir / "RELEASE_NOTES.md").write_text(body, encoding="utf-8")
-print(title)
+    (RELEASE_DIR / "RELEASE_NOTES.md").write_text(body, encoding="utf-8")
+    print(title)
+
+
+if __name__ == "__main__":
+    main()
