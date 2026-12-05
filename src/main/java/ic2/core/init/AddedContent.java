@@ -1,19 +1,24 @@
 package ic2.core.init;
 
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.IFuelHandler;
 import cpw.mods.fml.common.registry.GameRegistry;
+import ic2.api.item.ElectricItem;
 import ic2.api.recipe.RecipeInputItemStack;
 import ic2.api.recipe.Recipes;
 import ic2.core.Ic2Items;
 import ic2.core.block.BlockAddedMetal;
 import ic2.core.item.ItemAdded;
 import ic2.core.item.ItemIodineTablet;
+import ic2.core.item.armor.jetpack.JetpackAttachmentRecipe;
+import ic2.core.item.armor.jetpack.JetpackHandler;
 import ic2.core.item.reactor.ItemHeatpack;
 import ic2.core.item.reactor.ItemIridiumReflector;
 import ic2.core.item.resources.ItemBronzeRotor;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.oredict.OreDictionary;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -44,6 +49,9 @@ public class AddedContent
 
 	// Point 3: silver block.
 	public static Block silverBlock;
+
+	// Point 10: jetpack attachment plate + attaching jetpacks to armor.
+	public static Item jetpackAttachmentPlate;
 
 	// Point 9: heating cell (heatpack).
 	public static Item heatpack;
@@ -112,6 +120,10 @@ public class AddedContent
 		iodineTablet = new ItemIodineTablet();
 		iridiumReflector = new ItemIridiumReflector();
 		heatpack = new ItemHeatpack();
+		jetpackAttachmentPlate = new ItemAdded("itemJetpackAttachmentPlate", "crafting/jetpack_attachment_plate");
+		ElectricItem.registerBackupManager(JetpackHandler.instance);
+		FMLCommonHandler.instance().bus().register(JetpackHandler.instance);
+		MinecraftForge.EVENT_BUS.register(JetpackHandler.instance);
 	}
 
 	public static void loadRecipes()
@@ -203,6 +215,15 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(heatpack),
 				" C ", "CXC", " C ", 'C', new ItemStack(steelCasing),
 				'X', Ic2Items.reactorCoolantSimple.copy()));
+
+		// Jetpack attachment plate (2.8.222 pattern, iridium shards take
+		// the place of the iridium nuggets we do not have).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(jetpackAttachmentPlate),
+				"IAI", "CRC", "IAI", 'I', Ic2Items.iridiumShard.copy(),
+				'A', Ic2Items.advancedAlloy.copy(), 'C', Ic2Items.carbonPlate.copy(),
+				'R', new ItemStack(steelPlate)));
+		// Attaching the electric jetpack to a chestplate.
+		GameRegistry.addRecipe(new JetpackAttachmentRecipe());
 
 		// Block cutting blade (steel), same pattern as the refined iron one.
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelCuttingBlade),
