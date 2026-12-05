@@ -191,6 +191,21 @@ def check_jar(path):
         for lang in LANG_ENTRIES:
             if lang not in names:
                 problems.append(f"bundled localization {lang} missing")
+        # The bundled Russian localization must cover the full en_US key set:
+        # official ru_RU overlaid on en_US, missing keys translated.
+        if "ic2/lang/en_US.properties" in names and "ic2/lang/ru_RU.properties" in names:
+            def prop_keys(entry):
+                keys = set()
+                text = z.read(entry).decode("utf-8", errors="replace")
+                for line in text.splitlines():
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        keys.add(line.split("=", 1)[0].strip())
+                return keys
+            missing_keys = prop_keys("ic2/lang/en_US.properties") - prop_keys("ic2/lang/ru_RU.properties")
+            if missing_keys:
+                problems.append(f"ru_RU localization misses {len(missing_keys)} en_US keys: "
+                                f"{sorted(missing_keys)[:5]}...")
         if CORE_ENTRY not in names:
             problems.append(f"{CORE_ENTRY} missing")
             return problems
