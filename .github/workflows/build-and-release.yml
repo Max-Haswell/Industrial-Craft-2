@@ -35,10 +35,10 @@ jobs:
         run: python3 scripts/check_variant_isolation.py
 
       - name: Prepare ForgeGradle workspace (CI variant, no decompile)
-        run: ./gradlew setupCIWorkspace --stacktrace --no-daemon
+        run: bash ./gradlew setupCIWorkspace --stacktrace --no-daemon
 
       - name: Build release jars (client + server, with verification)
-        run: ./gradlew release --stacktrace --no-daemon
+        run: bash ./gradlew release --stacktrace --no-daemon
 
       - name: Upload jars as workflow artifacts
         uses: actions/upload-artifact@v4
