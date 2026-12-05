@@ -103,14 +103,14 @@ task compileClientJava(type: JavaCompile) {
 	source = fileTree('src/main/java') { include '**/*.java' } + fileTree('src/client/java') { include '**/*.java' }
 	destinationDir = file("$buildDir/classes/client")
 
-	// ForgeGradle only populates the main compile classpath during project
-	// evaluation/execution, so resolve it lazily here. Depends on compileJava
-	// to make sure the deobfuscated Minecraft workspace exists.
+	// Same classpath as the server compile, minus the Bukkit/EventHelper
+	// jars. The filtered collection is live, so files ForgeGradle adds to
+	// the main compile classpath later are picked up automatically.
+	// Depends on compileJava to make sure the deobfuscated Minecraft
+	// workspace exists before compiling.
 	dependsOn compileJava
-	doFirst {
-		classpath = files(sourceSets.main.compileClasspath.files.findAll { File f ->
-			!f.name.startsWith('bukkit-') && !f.name.startsWith('EventHelper-')
-		})
+	classpath = sourceSets.main.compileClasspath.filter { File f ->
+		!f.name.startsWith('bukkit-') && !f.name.startsWith('EventHelper-')
 	}
 }
 
