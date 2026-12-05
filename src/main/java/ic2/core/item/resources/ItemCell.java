@@ -1,6 +1,6 @@
 package ic2.core.item.resources;
 
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.ic2.ModUtils;
 import ic2.core.IC2;
 import ic2.core.Ic2Items;
 import ic2.core.init.BlocksItems;
@@ -112,7 +112,7 @@ public class ItemCell extends ItemIC2
 						return false;
 
 					// TODO gamerforEA code start
-					if (EventUtils.cantBreak(player, x, y, z))
+					if (ModUtils.cantBreak(player, x, y, z))
 						return false;
 					// TODO gamerforEA code end
 
@@ -134,7 +134,7 @@ public class ItemCell extends ItemIC2
 						ForgeDirection dir = ForgeDirection.VALID_DIRECTIONS[position.sideHit];
 
 						// TODO gamerforEA code start
-						if (EventUtils.cantBreak(player, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ))
+						if (ModUtils.cantBreak(player, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ))
 							return false;
 						// TODO gamerforEA code end
 

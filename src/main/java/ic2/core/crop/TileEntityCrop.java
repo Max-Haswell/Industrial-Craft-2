@@ -1,7 +1,5 @@
 package ic2.core.crop;
 
-import com.gamerforea.eventhelper.util.EventUtils;
-import com.gamerforea.eventhelper.util.FastUtils;
 import com.gamerforea.ic2.ModUtils;
 import ic2.api.crops.BaseSeed;
 import ic2.api.crops.CropCard;
@@ -916,8 +914,8 @@ public class TileEntityCrop extends TileEntity implements INetworkDataProvider, 
 		if (IC2.platform.isSimulating() && IC2.random.nextInt(100) == 0 && IC2.random.nextInt(40) > this.statResistance)
 		{
 			// TODO gamerforEA code start
-			EntityPlayer player = entity instanceof EntityPlayer ? FastUtils.getFake(this.worldObj, ((EntityPlayer) entity).getGameProfile()) : ModUtils.NEXUS_FACTORY.getFake(this.worldObj);
-			if (EventUtils.cantBreak(player, this.xCoord, this.yCoord - 1, this.zCoord))
+			EntityPlayer player = entity instanceof EntityPlayer ? ModUtils.NEXUS_FACTORY.getFake(this.worldObj, ((EntityPlayer) entity).getGameProfile()) : ModUtils.NEXUS_FACTORY.getFake(this.worldObj);
+			if (ModUtils.cantBreak(player, this.xCoord, this.yCoord - 1, this.zCoord))
 				return;
 			// TODO gamerforEA code end
 

@@ -1,6 +1,6 @@
 package ic2.core.item;
 
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.ic2.ModUtils;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ic2.core.IC2;
@@ -94,7 +94,7 @@ public class ItemFluidCell extends ItemIC2FluidContainer
 						return false;
 
 					// TODO gamerforEA code start
-					if (EventUtils.cantBreak(player, x, y, z))
+					if (ModUtils.cantBreak(player, x, y, z))
 						return false;
 					// TODO gamerforEA code end
 
@@ -104,7 +104,7 @@ public class ItemFluidCell extends ItemIC2FluidContainer
 					ForgeDirection dir = ForgeDirection.VALID_DIRECTIONS[position.sideHit];
 
 					// TODO gamerforEA code start
-					if (EventUtils.cantBreak(player, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ))
+					if (ModUtils.cantBreak(player, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ))
 						return false;
 					// TODO gamerforEA code end
 

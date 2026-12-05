@@ -1,0 +1,57 @@
+name: Build and release
+
+# Builds both flavours on every push / pull request:
+#   * industrialcraft-<version>-client.jar - no EventHelper/Bukkit required
+#   * industrialcraft-<version>-server.jar - EventHelper required
+# Pushing a version tag (e.g. v2.2.827-experimental) additionally publishes
+# a GitHub Release with both jars attached.
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build client + server jars
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8 (required by ForgeGradle 1.2 / Minecraft 1.7.10)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Static flavour-isolation check
+        run: python3 scripts/check_variant_isolation.py
+
+      - name: Prepare ForgeGradle workspace (CI variant, no decompile)
+        run: ./gradlew setupCIWorkspace --stacktrace --no-daemon
+
+      - name: Build release jars (client + server, with verification)
+        run: ./gradlew release --stacktrace --no-daemon
+
+      - name: Upload jars as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: industrialcraft-jars
+          path: build/release/*.jar
+          if-no-files-found: error
+
+      - name: Publish GitHub Release with both jars
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/release/*.jar
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

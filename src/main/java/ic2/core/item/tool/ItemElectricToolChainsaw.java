@@ -1,6 +1,6 @@
 package ic2.core.item.tool;
 
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.ic2.ModUtils;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -116,7 +116,7 @@ public class ItemElectricToolChainsaw extends ItemElectricTool implements IHitSo
 				if (target.isShearable(itemstack, entity.worldObj, (int) entity.posX, (int) entity.posY, (int) entity.posZ))
 				{
 					// TODO gamerforEA code start
-					if (EventUtils.cantDamage(player, entity))
+					if (ModUtils.cantDamage(player, entity))
 						return;
 					// TODO gamerforEA code end
 

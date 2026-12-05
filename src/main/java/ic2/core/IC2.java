@@ -1,6 +1,5 @@
 package ic2.core;
 
-import com.gamerforea.eventhelper.config.ConfigUtils;
 import com.gamerforea.ic2.EventConfig;
 import cpw.mods.fml.common.IFuelHandler;
 import cpw.mods.fml.common.IWorldGenerator;
@@ -139,7 +138,7 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 		MainConfig.load();
 
 		// TODO gamerforEA code start
-		ConfigUtils.readConfig(EventConfig.class);
+		EventConfig.load();
 		// TODO gamerforEA code end
 
 		Localization.preInit(event.getSourceFile());

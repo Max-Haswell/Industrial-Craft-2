@@ -1,7 +1,6 @@
 package ic2.core;
 
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.ic2.fake.FakePlayerContainer;
 import com.gamerforea.ic2.EventConfig;
 import com.gamerforea.ic2.ModUtils;
 import ic2.api.event.ExplosionEvent;
@@ -212,7 +211,7 @@ public class ExplosionIC2 extends Explosion
 							// TODO gamerforEA code start
 							if (this.denyBlockBreak)
 								continue;
-							if (EventConfig.explosionRegionOnly && !EventUtils.isInPrivate(this.worldObj, x, y, z))
+							if (EventConfig.explosionRegionOnly && !ModUtils.isInPrivate(this.worldObj, x, y, z))
 								continue;
 							if (EventConfig.explosionEvent && this.fake.cantBreak(x, y, z))
 								continue;

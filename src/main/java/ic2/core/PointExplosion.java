@@ -1,7 +1,6 @@
 package ic2.core;
 
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.ic2.fake.FakePlayerContainer;
 import com.gamerforea.ic2.EventConfig;
 import com.gamerforea.ic2.ModUtils;
 import ic2.api.event.ExplosionEvent;
@@ -66,7 +65,7 @@ public class PointExplosion extends Explosion
 						if (block.getExplosionResistance(this.exploder, this.world, x, y, z, this.explosionX, this.explosionY, this.explosionZ) < this.explosionSize * 10.0F)
 						{
 							// TODO gamerforEA code start
-							if (EventConfig.explosionRegionOnly && !EventUtils.isInPrivate(this.world, x, y, z))
+							if (EventConfig.explosionRegionOnly && !ModUtils.isInPrivate(this.world, x, y, z))
 								continue;
 							if (EventConfig.explosionEvent && this.fake.cantBreak(x, y, z))
 								continue;

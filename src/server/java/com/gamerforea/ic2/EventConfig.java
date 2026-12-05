@@ -259,6 +259,16 @@ public final class EventConfig
 				  oldName = "laserMaxBreakYWarnMsg")
 	public static String laserMaxBreakYWarnMsg = EnumChatFormatting.RED + "Шахтёрский лазер нельзя использовать на высоте выше %d";
 
+	/**
+	 * (Re)reads the EventHelper config ({@code config/Events/IC2.cfg}).
+	 * Called from IC2 pre-init; EventHelper itself makes repeated calls
+	 * with {@code reload == false} no-ops after the first load.
+	 */
+	public static void load()
+	{
+		ConfigUtils.readConfig(EventConfig.class);
+	}
+
 	static
 	{
 		ConfigUtils.readConfig(EventConfig.class);

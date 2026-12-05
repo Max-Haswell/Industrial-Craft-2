@@ -3,6 +3,10 @@ buildscript {
 		mavenCentral()
 		maven {
 			name = "forge"
+			url = "https://maven.minecraftforge.net"
+		}
+		maven {
+			name = "forge-legacy"
 			url = "http://files.minecraftforge.net/maven"
 		}
 		maven {
@@ -26,7 +30,7 @@ apply plugin: 'forge'
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 
 version = "2-2.2.827-experimental"
-group= "ic2"
+group = "ic2"
 archivesBaseName = "industrialcraft"
 
 sourceCompatibility = targetCompatibility = '1.8'
@@ -39,18 +43,202 @@ minecraft {
 	runDir = "eclipse"
 }
 
+// ---------------------------------------------------------------------------
+// Flavours
+//
+// The patched IC2 sources are split in three layers:
+//
+//   src/main/java    shared patched IC2 classes. They must NEVER reference
+//                    EventHelper or Bukkit directly; all protection checks go
+//                    through the com.gamerforea.ic2 facade (ModUtils,
+//                    EventConfig, fake.FakePlayerContainer, nexus.ModNexusFactory).
+//   src/server/java  server flavour of the facade. Delegates to EventHelper,
+//                    so jars built from it REQUIRE the EventHelper mod (and a
+//                    Bukkit-based server) at runtime. This is also what the
+//                    default compileJava/jar tasks (dev workspace) build.
+//   src/client/java  client flavour of the facade with the same API and the
+//                    same config file/defaults, but backed by vanilla
+//                    FakePlayer/Forge config only. Jars built from it need
+//                    neither EventHelper nor Bukkit.
+//
+// `./gradlew release` builds both jars (see clientJar/serverJar below) into
+// build/release/ and verifies that the client jar contains no EventHelper or
+// Bukkit references. The GitHub workflow in .github/workflows attaches both
+// jars to the GitHub Release created for a version tag.
+// ---------------------------------------------------------------------------
+
+sourceSets {
+	main {
+		java {
+			// Default (dev + server) compilation: shared + server flavour.
+			srcDirs = ['src/main/java', 'src/server/java']
+		}
+	}
+}
+
 dependencies {
+	// Server flavour only: Bukkit API and EventHelper. The client compile
+	// task below removes these two jars from its classpath, so any accidental
+	// EventHelper/Bukkit usage in shared/client sources fails compilation.
 	compile name: 'bukkit-1.7.10'
 	compile name: 'EventHelper-1.7.10-1.10-dev'
 	compile name: 'EJML-core-0.26'
 	compile name: archivesBaseName + '-' + version + '-dev'
 }
 
+// The upstream (unpatched) IC2 jar that both flavours are overlaid onto,
+// exactly like the original single-jar build did.
+def ic2OriginalJar = file('lib/' + archivesBaseName + '-' + version + '.jar')
+
+// Client flavour compilation: shared sources + src/client/java, compiled
+// WITHOUT the Bukkit/EventHelper jars on the classpath (proof of isolation).
+task compileClientJava(type: JavaCompile) {
+	description = "Compiles the client flavour (shared sources + src/client/java, no EventHelper/Bukkit)"
+	group = "build"
+
+	sourceCompatibility = targetCompatibility = '1.8'
+	targetCompatibility = '1.8'
+	options.encoding = 'UTF-8'
+
+	source = fileTree('src/main/java') { include '**/*.java' } + fileTree('src/client/java') { include '**/*.java' }
+	destinationDir = file("$buildDir/classes/client")
+
+	// ForgeGradle only populates the main compile classpath during project
+	// evaluation/execution, so resolve it lazily here. Depends on compileJava
+	// to make sure the deobfuscated Minecraft workspace exists.
+	dependsOn compileJava
+	doFirst {
+		classpath = files(sourceSets.main.compileClasspath.files.findAll { File f ->
+			!f.name.startsWith('bukkit-') && !f.name.startsWith('EventHelper-')
+		})
+	}
+}
+
+task clientJar(type: Jar) {
+	description = "Client jar (industrialcraft-<version>-client.jar): does NOT require EventHelper or Bukkit"
+	group = "build"
+
+	classifier = 'client'
+	dependsOn compileClientJava
+
+	from(file("$buildDir/classes/client"))
+	from(zipTree(ic2OriginalJar))
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+	manifest {
+		attributes 'FMLCorePlugin': 'ic2.core.coremod.IC2core'
+		attributes 'FMLCorePluginContainsFMLMod': 'true'
+		attributes 'IC2-Variant': 'client'
+		attributes 'EventHelper-Required': 'false'
+	}
+}
+
+task serverJar(type: Jar) {
+	description = "Server jar (industrialcraft-<version>-server.jar): REQUIRES the EventHelper mod"
+	group = "build"
+
+	classifier = 'server'
+	dependsOn compileJava
+
+	from(sourceSets.main.output)
+	from(zipTree(ic2OriginalJar))
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+	manifest {
+		attributes 'FMLCorePlugin': 'ic2.core.coremod.IC2core'
+		attributes 'FMLCorePluginContainsFMLMod': 'true'
+		attributes 'IC2-Variant': 'server'
+		attributes 'EventHelper-Required': 'true'
+	}
+}
+
+// Fail the release build if the client jar somehow references EventHelper or
+// Bukkit classes (entry names or constant-pool strings in .class files).
+task verifyClientJar {
+	description = "Fails if the client jar references EventHelper or Bukkit classes"
+	group = "verification"
+	dependsOn clientJar
+
+	doLast {
+		File jarFile = clientJar.archivePath
+		def bad = []
+		new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+			zip.entries().each { entry ->
+				if (entry.name.startsWith('com/gamerforea/eventhelper/') || entry.name.startsWith('org/bukkit/'))
+				{
+					bad << entry.name
+				}
+				else if (entry.name.endsWith('.class'))
+				{
+					String text = new String(zip.getInputStream(entry).bytes, 'ISO-8859-1')
+					if (text.contains('com/gamerforea/eventhelper') || text.contains('org/bukkit/'))
+						bad << entry.name
+				}
+			}
+		}
+		if (!bad.isEmpty())
+			throw new GradleException("Client jar must not reference EventHelper/Bukkit, but found references in: ${bad.join(', ')}")
+		logger.lifecycle("verifyClientJar OK: ${jarFile.name} contains no EventHelper/Bukkit references")
+	}
+}
+
+// Sanity counterpart: the server jar MUST reference EventHelper, otherwise
+// the "server" flavour silently lost its protection-event behaviour.
+task verifyServerJar {
+	description = "Fails if the server jar does not reference EventHelper classes"
+	group = "verification"
+	dependsOn serverJar
+
+	doLast {
+		File jarFile = serverJar.archivePath
+		boolean found = false
+		new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+			zip.entries().each { entry ->
+				if (!found && entry.name.endsWith('.class'))
+				{
+					String text = new String(zip.getInputStream(entry).bytes, 'ISO-8859-1')
+					if (text.contains('com/gamerforea/eventhelper'))
+						found = true
+				}
+			}
+		}
+		if (!found)
+			throw new GradleException("Server jar ${jarFile.name} does not reference EventHelper - the server flavour is broken")
+		logger.lifecycle("verifyServerJar OK: ${jarFile.name} references EventHelper as required")
+	}
+}
+
+// Release build: both flavours, verified, copied to build/release/ ready
+// for publishing (the GitHub workflow attaches build/release/*.jar to the
+// GitHub Release for a version tag).
+task release {
+	description = "Builds the release jars: client (no EventHelper) + server (EventHelper required), into build/release/"
+	group = "release"
+	dependsOn clientJar, serverJar, verifyClientJar, verifyServerJar
+
+	doLast {
+		File outDir = file("$buildDir/release")
+		outDir.mkdirs()
+		[clientJar, serverJar].each { jarTask ->
+			File target = new File(outDir, jarTask.archiveName)
+			target.bytes = jarTask.archivePath.bytes
+			logger.lifecycle("Release jar: ${target.path}")
+		}
+	}
+}
+
+// Make the default `build` produce both flavours as well; the plain `jar`
+// task keeps its historical meaning (server flavour, unclassified name) for
+// the dev workspace.
+build.dependsOn clientJar, serverJar, verifyClientJar, verifyServerJar
+
 jar {
 	manifest {
 		attributes 'FMLCorePlugin': 'ic2.core.coremod.IC2core'
 		attributes 'FMLCorePluginContainsFMLMod': 'true'
-    }
+		attributes 'IC2-Variant': 'server'
+		attributes 'EventHelper-Required': 'true'
+	}
 
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	from zipTree('lib/' + archivesBaseName + '-' + version + '.jar')

@@ -1,6 +1,6 @@
 package ic2.core.block;
 
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
+import com.gamerforea.ic2.fake.FakePlayerContainer;
 import com.gamerforea.ic2.ModUtils;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
