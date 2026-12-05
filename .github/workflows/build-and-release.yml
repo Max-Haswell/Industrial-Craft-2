@@ -3,8 +3,10 @@ name: Build and release
 # Builds both flavours on every push / pull request:
 #   * industrialcraft-<version>-client.jar - no EventHelper/Bukkit required
 #   * industrialcraft-<version>-server.jar - EventHelper required
-# Pushing a version tag (e.g. v2.2.827-experimental) additionally publishes
-# a GitHub Release with both jars attached.
+# Pushing a version tag (e.g. v2.2.828-experimental) additionally publishes
+# a GitHub Release with both jars attached. Release title/notes are generated
+# by .github/scripts/release_notes.py, following the formatting of the
+# Immersive Engineering releases.
 on:
   push:
     branches:
@@ -33,6 +35,20 @@ jobs:
 
       - name: Static flavour-isolation check
         run: python3 scripts/check_variant_isolation.py
+
+      # The upstream IC2 2.2.828 -dev jar is not committed to this repo
+      # (the main jar in lib/ is); fetch it from the IC2 Jenkins build 828
+      # when missing, for local builds download it manually from the same URL.
+      - name: Fetch upstream IC2 jars if missing
+        run: |
+          base="https://jenkins.ic2.player.to/job/IC2_experimental/828/artifact/build/libs"
+          for f in industrialcraft-2-2.2.828-experimental.jar industrialcraft-2-2.2.828-experimental-dev.jar; do
+            if [ ! -f "lib/$f" ]; then
+              echo "Downloading $f from IC2 Jenkins build 828..."
+              curl -fL --retry 3 -o "lib/$f" "$base/$f"
+            fi
+          done
+          ls -lh lib/industrialcraft-2-2.2.828-experimental*.jar
 
       # ForgeGradle 1.2 downloads Minecraft 1.7.10 from the long-dead
       # http://s3.amazonaws.com/Minecraft.Download/... URLs (404 today).
@@ -96,9 +112,12 @@ jobs:
 
       - name: Publish GitHub Release with both jars
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: build/release/*.jar
-          generate_release_notes: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          title=$(python3 .github/scripts/release_notes.py)
+          echo "Release title: $title"
+          cat build/release/RELEASE_NOTES.md
+          gh release create "${{ github.ref_name }}" build/release/*.jar \
+            --verify-tag --title "$title" --notes-file build/release/RELEASE_NOTES.md
