@@ -259,5 +259,5 @@ jar {
 	}
 
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-	from zipTree('lib/' + archivesBaseName + '-' + version + '.jar')
+	from zipTree('lib/' + archivesBaseName + '-' + upstreamVersion + '.jar')
 }
