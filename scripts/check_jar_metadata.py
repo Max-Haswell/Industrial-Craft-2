@@ -262,6 +262,8 @@ def check_jar(path):
             "assets/ic2/textures/items/resource/iodine.png",
             "assets/ic2/textures/items/iodine_tablet.png",
             "ic2/core/item/ItemIodineTablet.class",
+            "ic2/core/item/reactor/ItemIridiumReflector.class",
+            "assets/ic2/textures/items/reactor/iridium_reflector.png",
             "assets/ic2/textures/items/resource/plate/steel.png",
             "assets/ic2/textures/items/resource/plate/dense_steel.png",
             "assets/ic2/textures/items/resource/casing/steel.png",
@@ -287,7 +289,8 @@ def check_jar(path):
             # their own class file (passed to the ItemAdded constructor).
             for entry, token in (
                     ("ic2/core/item/resources/ItemBronzeRotor.class", b"itemRotorBronze"),
-                    ("ic2/core/item/ItemIodineTablet.class", b"itemIodineTablet")):
+                    ("ic2/core/item/ItemIodineTablet.class", b"itemIodineTablet"),
+                    ("ic2/core/item/reactor/ItemIridiumReflector.class", b"itemReactorIridiumReflector")):
                 if entry in names and token not in z.read(entry):
                     problems.append(f"{{entry}} does not register {{token.decode()}}")
         if CORE_ENTRY not in names:

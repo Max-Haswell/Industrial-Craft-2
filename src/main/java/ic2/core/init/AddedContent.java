@@ -8,6 +8,7 @@ import ic2.core.Ic2Items;
 import ic2.core.block.BlockAddedMetal;
 import ic2.core.item.ItemAdded;
 import ic2.core.item.ItemIodineTablet;
+import ic2.core.item.reactor.ItemIridiumReflector;
 import ic2.core.item.resources.ItemBronzeRotor;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -42,6 +43,9 @@ public class AddedContent
 
 	// Point 3: silver block.
 	public static Block silverBlock;
+
+	// Point 8: iridium neutron reflector.
+	public static Item iridiumReflector;
 
 	// Point 7: iodine tablet (cures radiation) and its iodine intermediate.
 	public static Item iodine;
@@ -102,6 +106,7 @@ public class AddedContent
 		GameRegistry.registerFuelHandler(new CokeFuelHandler());
 		iodine = new ItemAdded("itemIodine", "resource/iodine");
 		iodineTablet = new ItemIodineTablet();
+		iridiumReflector = new ItemIridiumReflector();
 	}
 
 	public static void loadRecipes()
@@ -177,6 +182,16 @@ public class AddedContent
 				null, new ItemStack(iodine));
 		GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(iodineTablet),
 				new ItemStack(iodine), "plateTin"));
+
+		// Iridium neutron reflector: thick reflectors around an iridium
+		// plate, dense copper plates filling the other pattern (both
+		// mirror variants from 2.8.222).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(iridiumReflector),
+				"RRR", "CIC", "RRR", 'R', Ic2Items.reactorReflectorThick.copy(),
+				'C', Ic2Items.denseplatecopper.copy(), 'I', Ic2Items.iridiumPlate.copy()));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(iridiumReflector),
+				"RCR", "RIR", "RCR", 'R', Ic2Items.reactorReflectorThick.copy(),
+				'C', Ic2Items.denseplatecopper.copy(), 'I', Ic2Items.iridiumPlate.copy()));
 
 		// Block cutting blade (steel), same pattern as the refined iron one.
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelCuttingBlade),
