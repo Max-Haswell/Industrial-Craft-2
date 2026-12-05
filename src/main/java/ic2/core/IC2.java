@@ -81,13 +81,12 @@ import java.util.Map.Entry;
 
 @Mod(modid = "IC2",
 	 name = "IndustrialCraft 2",
-	 version = "2.2.830-experimental",
+	 version = "2.2.831-experimental",
 	 useMetadata = true,
-	 certificateFingerprint = "de041f9f6187debbc77034a344134053277aa3b0",
 	 dependencies = "required-after:Forge@[10.13.0.1200,)")
 public class IC2 implements IWorldGenerator, IFuelHandler
 {
-	public static final String VERSION = "2.2.830-experimental";
+	public static final String VERSION = "2.2.831-experimental";
 	public static final String MODID = "IC2";
 	private static IC2 instance;
 	@SidedProxy(clientSide = "ic2.core.PlatformClient", serverSide = "ic2.core.Platform")
@@ -524,7 +523,7 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 		platform.onPostInit();
 		platform.registerRenderers();
 		log.debug(LogCategory.General, "Finished post-init after %d ms.", (System.nanoTime() - startTime) / 1000000L);
-		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.830-experimental");
+		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.831-experimental");
 	}
 
 	private static boolean loadSubModule(String name)

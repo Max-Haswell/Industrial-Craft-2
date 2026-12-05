@@ -95,7 +95,7 @@ public final class EventConfig
 	public static boolean plasmaEnabled = false;
 
 	@ConfigBoolean(category = CATEGORY_OTHER, comment = "Радиация")
-	public static boolean radiationEnabled = false;
+	public static boolean radiationEnabled = true;
 
 	@ConfigBoolean(category = CATEGORY_OTHER, comment = "Взрывы")
 	public static boolean explosionEnabled = false;
@@ -131,7 +131,7 @@ public final class EventConfig
 
 	@ConfigBoolean(category = CATEGORY_OTHER,
 				   comment = "Фикс дропа персональных блоков (Торговые аппараты, Сейфы и т.д.)")
-	public static boolean fixPersonalDrop = false;
+	public static boolean fixPersonalDrop = true;
 
 	@ConfigInt(category = CATEGORY_WIND_ROTORS, comment = "Урон ветровым роторам в тик", min = 0)
 	public static int windRotorDamage = 1;
@@ -173,10 +173,10 @@ public final class EventConfig
 	@ConfigBoolean(category = CATEGORY_PERFORMANCE,
 				   comment = "Оптимизация Ветрогенератора",
 				   oldCategory = CATEGORY_OTHER)
-	public static boolean optimizeWindGenerator = false;
+	public static boolean optimizeWindGenerator = true;
 
 	@ConfigBoolean(category = CATEGORY_PERFORMANCE, comment = "Оптимизация Ветрогенератора (проверка высоты блоков)")
-	public static boolean optimizeWindGeneratorByHeight = false;
+	public static boolean optimizeWindGeneratorByHeight = true;
 
 	@ConfigInt(name = "mining",
 			   category = CATEGORY_LASER_ENERGY,
