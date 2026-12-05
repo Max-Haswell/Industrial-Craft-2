@@ -30,8 +30,9 @@ Requires JDK 8 (ForgeGradle 1.2 / Minecraft 1.7.10):
 
 The upstream `lib/industrialcraft-2-2.2.828-experimental.jar` is committed;
 its `-dev` companion used for compilation is fetched by CI from the IC2
-Jenkins build 828 — for a local build download it manually into `lib/` from
-https://jenkins.ic2.player.to/job/IC2_experimental/828/artifact/build/libs/industrialcraft-2-2.2.828-experimental-dev.jar
+maven repo (md5-verified) — for a local build download it manually into
+`lib/` from
+http://maven.ic2.player.to/net/industrial-craft/industrialcraft-2/2.2.828-experimental/industrialcraft-2-2.2.828-experimental-dev.jar
 
 Output: `build/release/` with the client and server jars above
 (`build/libs/` has the same jars; the plain `jar` task still builds the

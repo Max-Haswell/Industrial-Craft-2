@@ -37,15 +37,23 @@ jobs:
         run: python3 scripts/check_variant_isolation.py
 
       # The upstream IC2 2.2.828 -dev jar is not committed to this repo
-      # (the main jar in lib/ is); fetch it from the IC2 Jenkins build 828
-      # when missing, for local builds download it manually from the same URL.
+      # (the main jar in lib/ is); fetch it from the IC2 maven repo when
+      # missing (md5 verified), for local builds download it manually from
+      # the same URL.
       - name: Fetch upstream IC2 jars if missing
         run: |
-          base="https://jenkins.ic2.player.to/job/IC2_experimental/828/artifact/build/libs"
+          base="http://maven.ic2.player.to/net/industrial-craft/industrialcraft-2/2.2.828-experimental"
           for f in industrialcraft-2-2.2.828-experimental.jar industrialcraft-2-2.2.828-experimental-dev.jar; do
             if [ ! -f "lib/$f" ]; then
-              echo "Downloading $f from IC2 Jenkins build 828..."
+              echo "Downloading $f from IC2 maven repo..."
               curl -fL --retry 3 -o "lib/$f" "$base/$f"
+              expected=$(curl -fsSL "$base/$f.md5")
+              actual=$(md5sum "lib/$f" | cut -d' ' -f1)
+              if [ "$expected" != "$actual" ]; then
+                echo "MD5 mismatch for $f: expected $expected, got $actual" >&2
+                exit 1
+              fi
+              echo "MD5 OK: $f"
             fi
           done
           ls -lh lib/industrialcraft-2-2.2.828-experimental*.jar
