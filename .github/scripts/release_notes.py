@@ -25,8 +25,8 @@ servers = [p.name for p in files if p.name.endswith("-server.jar")]
 if len(clients) != 1 or len(servers) != 1:
     raise SystemExit("Expected exactly one client JAR and one server JAR")
 
-match = re.fullmatch(r"industrialcraft-2-(.+)-client\.jar", clients[0])
-if not match or servers[0] != "industrialcraft-2-" + match.group(1) + "-server.jar":
+match = re.fullmatch(r"Industrial\.Craft\.2-v(.+)-client\.jar", clients[0])
+if not match or servers[0] != "Industrial.Craft.2-v" + match.group(1) + "-server.jar":
     raise SystemExit("Client and server release versions do not match")
 version = match.group(1)
 

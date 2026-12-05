@@ -114,10 +114,18 @@ task compileClientJava(type: JavaCompile) {
 	}
 }
 
+// Release jar naming: Industrial.Craft.2-v2.2.828-client.jar /
+// Industrial.Craft.2-v2.2.828-server.jar. Derived from the upstream version
+// above ("2-2.2.828-experimental" -> "v2.2.828"); the lib/ upstream jars keep
+// their original industrialcraft-2-... names (see ic2OriginalJar).
+def releaseVersion = 'v' + version.replaceFirst('^2-', '').replaceFirst('-experimental$', '')
+
 task clientJar(type: Jar) {
-	description = "Client jar (industrialcraft-<version>-client.jar): does NOT require EventHelper or Bukkit"
+	description = "Client jar (Industrial.Craft.2-<releaseVersion>-client.jar): does NOT require EventHelper or Bukkit"
 	group = "build"
 
+	baseName = 'Industrial.Craft.2'
+	version = releaseVersion
 	classifier = 'client'
 	dependsOn compileClientJava
 
@@ -134,9 +142,11 @@ task clientJar(type: Jar) {
 }
 
 task serverJar(type: Jar) {
-	description = "Server jar (industrialcraft-<version>-server.jar): REQUIRES the EventHelper mod"
+	description = "Server jar (Industrial.Craft.2-<releaseVersion>-server.jar): REQUIRES the EventHelper mod"
 	group = "build"
 
+	baseName = 'Industrial.Craft.2'
+	version = releaseVersion
 	classifier = 'server'
 	dependsOn compileJava
 

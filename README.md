@@ -11,8 +11,8 @@ Every release build produces **two jars** from the same patched sources:
 
 | Jar | Where to install | EventHelper required? |
 | --- | --- | --- |
-| `industrialcraft-2-2.2.828-experimental-client.jar` | Players' clients, singleplayer | **No** — neither EventHelper nor Bukkit is needed |
-| `industrialcraft-2-2.2.828-experimental-server.jar` | Bukkit/Forge hybrid server (Cauldron/Mohist etc.) | **Yes** — install [EventHelper](https://github.com/gamerforEA/EventHelper) next to it |
+| `Industrial.Craft.2-v2.2.828-client.jar` | Players' clients, singleplayer | **No** — neither EventHelper nor Bukkit is needed |
+| `Industrial.Craft.2-v2.2.828-server.jar` | Bukkit/Forge hybrid server (Cauldron/Mohist etc.) | **Yes** — install [EventHelper](https://github.com/gamerforEA/EventHelper) next to it |
 
 The client jar behaves like vanilla IC2 wherever the server jar would ask
 EventHelper/Bukkit for permission (no protection system exists without them).
