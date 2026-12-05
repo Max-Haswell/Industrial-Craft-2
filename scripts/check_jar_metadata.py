@@ -259,6 +259,9 @@ def check_jar(path):
             "assets/ic2/textures/items/crafting/bronze_rotor_blade.png",
             "assets/ic2/textures/items/crafting/bronze_shaft.png",
             "assets/ic2/textures/items/resource/coke.png",
+            "assets/ic2/textures/items/resource/iodine.png",
+            "assets/ic2/textures/items/iodine_tablet.png",
+            "ic2/core/item/ItemIodineTablet.class",
             "assets/ic2/textures/items/resource/plate/steel.png",
             "assets/ic2/textures/items/resource/plate/dense_steel.png",
             "assets/ic2/textures/items/resource/casing/steel.png",
@@ -276,13 +279,15 @@ def check_jar(path):
                           b"itemCasingSteel", b"itemShaftSteel", b"itemBlockCuttingBladeSteel", b"blockSilver",
                           b"itemDustEmerald", b"itemDustEnderEye", b"itemDustEnderPearl",
                           b"itemDustNetherrack", b"itemDustMilk", b"itemDustTinHydrated",
-                          b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke"):
+                          b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke",
+                          b"itemIodine"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
             # Items with their own classes carry their registry name in
             # their own class file (passed to the ItemAdded constructor).
             for entry, token in (
-                    ("ic2/core/item/resources/ItemBronzeRotor.class", b"itemRotorBronze")):
+                    ("ic2/core/item/resources/ItemBronzeRotor.class", b"itemRotorBronze"),
+                    ("ic2/core/item/ItemIodineTablet.class", b"itemIodineTablet")):
                 if entry in names and token not in z.read(entry):
                     problems.append(f"{{entry}} does not register {{token.decode()}}")
         if CORE_ENTRY not in names:

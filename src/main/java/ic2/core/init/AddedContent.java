@@ -7,6 +7,7 @@ import ic2.api.recipe.Recipes;
 import ic2.core.Ic2Items;
 import ic2.core.block.BlockAddedMetal;
 import ic2.core.item.ItemAdded;
+import ic2.core.item.ItemIodineTablet;
 import ic2.core.item.resources.ItemBronzeRotor;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -16,6 +17,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraftforge.oredict.ShapedOreRecipe;
+import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 /**
  * Content ported from IC2 2.8.222 (MC 1.12.2) that does not exist in the
@@ -40,6 +42,10 @@ public class AddedContent
 
 	// Point 3: silver block.
 	public static Block silverBlock;
+
+	// Point 7: iodine tablet (cures radiation) and its iodine intermediate.
+	public static Item iodine;
+	public static Item iodineTablet;
 
 	// Point 6: coal coke item (full production arrives with the coke kiln).
 	public static Item coalCoke;
@@ -94,6 +100,8 @@ public class AddedContent
 		coalCoke = new ItemAdded("itemCoalCoke", "resource/coke");
 		OreDictionary.registerOre("fuelCoke", new ItemStack(coalCoke));
 		GameRegistry.registerFuelHandler(new CokeFuelHandler());
+		iodine = new ItemAdded("itemIodine", "resource/iodine");
+		iodineTablet = new ItemIodineTablet();
 	}
 
 	public static void loadRecipes()
@@ -162,6 +170,13 @@ public class AddedContent
 		// the coke kiln multiblock is the full production route. Coke is
 		// also a proper fuel (see CokeFuelHandler).
 		FurnaceRecipes.smelting().func_151394_a(new ItemStack(Items.coal), new ItemStack(coalCoke), 0.1F);
+
+		// Iodine chain, as in 2.8.222: the extractor draws iodine out of
+		// hydrated tin dust, and a tin plate turns it into iodine tablets.
+		Recipes.extractor.addRecipe(new RecipeInputItemStack(new ItemStack(hydratedTinDust)),
+				null, new ItemStack(iodine));
+		GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(iodineTablet),
+				new ItemStack(iodine), "plateTin"));
 
 		// Block cutting blade (steel), same pattern as the refined iron one.
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelCuttingBlade),
