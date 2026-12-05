@@ -34,6 +34,10 @@ apply plugin: 'forge'
 // EventHelper 1.13.8 update. Keep IC2.java VERSION strings and
 // src/main/resources/mcmod.info in sync with this value.
 version = "2-2.2.829-experimental"
+
+// Upstream IC2 build this patchset is based on. The lib/ artifacts keep
+// their original upstream names regardless of our release version above.
+def upstreamVersion = "2-2.2.828-experimental"
 group = "ic2"
 archivesBaseName = "industrialcraft"
 
@@ -87,12 +91,12 @@ dependencies {
 	compile name: 'bukkit-1.7.10'
 	compile name: 'EventHelper-v1.13.8' // fetched by CI from the EventHelper 1.13.8 release if missing
 	compile name: 'EJML-core-0.26'
-	compile name: archivesBaseName + '-' + version + '-dev'
+	compile name: archivesBaseName + '-' + upstreamVersion + '-dev'
 }
 
 // The upstream (unpatched) IC2 jar that both flavours are overlaid onto,
 // exactly like the original single-jar build did.
-def ic2OriginalJar = file('lib/' + archivesBaseName + '-' + version + '.jar')
+def ic2OriginalJar = file('lib/' + archivesBaseName + '-' + upstreamVersion + '.jar')
 
 // Client flavour compilation: shared sources + src/client/java, compiled
 // WITHOUT the Bukkit/EventHelper jars on the classpath (proof of isolation).
