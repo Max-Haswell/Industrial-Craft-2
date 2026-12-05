@@ -34,6 +34,33 @@ jobs:
       - name: Static flavour-isolation check
         run: python3 scripts/check_variant_isolation.py
 
+      # ForgeGradle 1.2 downloads Minecraft 1.7.10 from the long-dead
+      # http://s3.amazonaws.com/Minecraft.Download/... URLs (404 today).
+      # Mirror that path locally: fetch the same files from Mojang's current
+      # piston-meta/piston-data endpoints and serve them on s3.amazonaws.com
+      # via /etc/hosts + a throwaway HTTP server on port 80.
+      - name: Mirror legacy Minecraft download URLs (ForgeGradle 1.2 bitrot)
+        run: |
+          echo "127.0.0.1 s3.amazonaws.com" | sudo tee -a /etc/hosts
+          mkdir -p /tmp/mcdownload/Minecraft.Download/versions/1.7.10
+          python3 - <<'PY'
+          import json, urllib.request
+          base = "/tmp/mcdownload/Minecraft.Download/versions/1.7.10"
+          manifest = json.load(urllib.request.urlopen("https://piston-meta.mojang.com/mc/game/version_manifest.json"))
+          entry = next(v for v in manifest["versions"] if v["id"] == "1.7.10")
+          info = json.load(urllib.request.urlopen(entry["url"]))
+          with open(f"{base}/1.7.10.json", "w") as f:
+              json.dump(info, f)
+          for key, name in [("client", "1.7.10.jar"), ("server", "minecraft_server.1.7.10.jar")]:
+              url = info["downloads"][key]["url"]
+              print(f"{key}: {url}")
+              urllib.request.urlretrieve(url, f"{base}/{name}")
+          print("downloaded Minecraft 1.7.10 client/server from piston-data")
+          PY
+          sudo nohup python3 -m http.server 80 --directory /tmp/mcdownload >/tmp/mcserver.log 2>&1 &
+          sleep 2
+          curl -sI http://s3.amazonaws.com/Minecraft.Download/versions/1.7.10/1.7.10.jar | head -3
+
       - name: Prepare ForgeGradle workspace (CI variant, no decompile)
         run: |
           bash ./gradlew setupCIWorkspace --stacktrace --no-daemon 2>&1 | tee gradle-setup.log
