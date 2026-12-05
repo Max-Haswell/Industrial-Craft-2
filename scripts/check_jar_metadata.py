@@ -237,6 +237,20 @@ def check_jar(path):
             if b"func_149662_c" not in obscurator_class:
                 problems.append("ItemObscurator does not check isOpaqueCube "
                                 "(scaffold retexture x-ray fix missing)")
+        # Content ported from 2.8.222 (AddedContent) must survive into the
+        # release jars: registration class, item textures and lang keys.
+        added_entries = (
+            "ic2/core/init/AddedContent.class",
+            "ic2/core/item/ItemAdded.class",
+            "assets/ic2/textures/items/resource/ingot/steel.png",
+        )
+        for entry in added_entries:
+            if entry not in names:
+                problems.append(f"added 2.8.222 content entry {entry} missing")
+        if "ic2/core/init/AddedContent.class" in names:
+            added_class = z.read("ic2/core/init/AddedContent.class")
+            if b"itemIngotSteel" not in added_class:
+                problems.append("AddedContent does not register the steel ingot")
         if CORE_ENTRY not in names:
             problems.append(f"{CORE_ENTRY} missing")
             return problems
