@@ -8,6 +8,7 @@ import ic2.core.block.BlockAddedMetal;
 import ic2.core.item.ItemAdded;
 import net.minecraft.block.Block;
 import net.minecraft.init.Items;
+import net.minecraftforge.oredict.OreDictionary;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.ShapedOreRecipe;
@@ -33,13 +34,18 @@ public class AddedContent
 	public static Item steelShaft;
 	public static Item steelCuttingBlade;
 
+	// Point 3: silver block.
+	public static Block silverBlock;
+
 	public static void initBlocks()
 	{
 		steelBlock = new BlockAddedMetal("blockSteel", "resource/steel_block");
+		silverBlock = new BlockAddedMetal("blockSilver", "resource/silver_block");
 	}
 
 	public static void initItems()
 	{
+		OreDictionary.registerOre("blockSilver", new ItemStack(silverBlock));
 		steelIngot = new ItemAdded("itemIngotSteel", "resource/ingot/steel");
 		steelPlate = new ItemAdded("itemPlateSteel", "resource/plate/steel");
 		steelDensePlate = new ItemAdded("itemDensePlateSteel", "resource/plate/dense_steel");
@@ -71,6 +77,13 @@ public class AddedContent
 				null, new ItemStack(steelCasing, 2));
 		Recipes.metalformerExtruding.addRecipe(new RecipeInputItemStack(new ItemStack(steelBlock)),
 				null, new ItemStack(steelShaft));
+		// Silver block: 9 silver ingots and back (mirrors the 2.8.222 recipe).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(silverBlock),
+				"MMM", "MMM", "MMM", 'M', Ic2Items.silverIngot.copy()));
+		ItemStack silverIngots = Ic2Items.silverIngot.copy();
+		silverIngots.stackSize = 9;
+		GameRegistry.addShapelessRecipe(silverIngots, new ItemStack(silverBlock));
+
 		// Block cutting blade (steel), same pattern as the refined iron one.
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelCuttingBlade),
 				"AAA", "ABA", "AAA", 'A', new ItemStack(steelPlate), 'B', new ItemStack(Items.iron_ingot)));
