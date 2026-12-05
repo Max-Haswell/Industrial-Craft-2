@@ -29,7 +29,11 @@ apply plugin: 'forge'
 
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 
-version = "2-2.2.828-experimental"
+// Release versioning: upstream build 2.2.828 plus one per changeset on top
+// of it (last number grows with every change). 829 = upstream 828 + the
+// EventHelper 1.13.8 update. Keep IC2.java VERSION strings and
+// src/main/resources/mcmod.info in sync with this value.
+version = "2-2.2.829-experimental"
 group = "ic2"
 archivesBaseName = "industrialcraft"
 
@@ -114,9 +118,9 @@ task compileClientJava(type: JavaCompile) {
 	}
 }
 
-// Release jar naming: Industrial.Craft.2-v2.2.828-client.jar /
-// Industrial.Craft.2-v2.2.828-server.jar. Derived from the upstream version
-// above ("2-2.2.828-experimental" -> "v2.2.828"); the lib/ upstream jars keep
+// Release jar naming: Industrial.Craft.2-v2.2.829-client.jar /
+// Industrial.Craft.2-v2.2.829-server.jar. Derived from the version above
+// ("2-2.2.829-experimental" -> "v2.2.829"); the lib/ upstream jars keep
 // their original industrialcraft-2-... names (see ic2OriginalJar).
 def releaseVersion = 'v' + version.replaceFirst('^2-', '').replaceFirst('-experimental$', '')
 
