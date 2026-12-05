@@ -35,10 +35,30 @@ jobs:
         run: python3 scripts/check_variant_isolation.py
 
       - name: Prepare ForgeGradle workspace (CI variant, no decompile)
-        run: bash ./gradlew setupCIWorkspace --stacktrace --no-daemon
+        run: |
+          bash ./gradlew setupCIWorkspace --stacktrace --no-daemon 2>&1 | tee gradle-setup.log
+          exit ${PIPESTATUS[0]}
 
       - name: Build release jars (client + server, with verification)
-        run: bash ./gradlew release --stacktrace --no-daemon
+        run: |
+          bash ./gradlew release --stacktrace --no-daemon 2>&1 | tee gradle-release.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Publish build log tail as a commit comment (on failure)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          : > build-failure.log
+          for f in gradle-setup.log gradle-release.log; do
+            if [ -f "$f" ]; then
+              echo "===== $f (tail) =====" >> build-failure.log
+              tail -c 25000 "$f" >> build-failure.log
+            fi
+          done
+          if [ -s build-failure.log ]; then
+            gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -f body="$(cat build-failure.log)" || true
+          fi
 
       - name: Upload jars as workflow artifacts
         uses: actions/upload-artifact@v4
