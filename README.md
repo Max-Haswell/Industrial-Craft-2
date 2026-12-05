@@ -50,36 +50,6 @@
 поведение точно: каждая проверка уходит в EventHelper, а без мода
 EventHelper jar отказывается работать.
 
-## Совместимость
-
-- **EventHelper 1.13.8** — серверная сборка компилируется против
-  [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8).
-  CI догружает `lib/EventHelper-v1.13.8.jar` из этого релиза при его
-  отсутствии (тот же приём, что и с IC2 `-dev` jar ниже). API 1.13.8
-  сохраняет все сигнатуры, которые использует серверный фасад, а его
-  нововведения (кэш фейков по мирам, зонды с учётом мира координат, кэш
-  профилей) применяются автоматически.
-- **HaswellCore** — прямой зависимости нет: мод общается с ядром только
-  через EventHelper. EventHelper 1.13.8 уже содержит мягкую совместимость
-  с HaswellCore (HC-08/HC-09: синтетические зонды и дешёвая фильтрация
-  слушателей для проверочных событий), поэтому на сервере HaswellCore
-  проверки IC2 идут по оптимизированному пути без лишнего кода здесь.
-  Рекомендуемый серверный стек: HaswellCore + EventHelper 1.13.8 +
-  серверный jar.
-- **NEI-GTNH 2.9.27** — в обоих jar'ах встроена собственная NEI-интеграция
-  IC2 (`ic2.neiIntegration`, хендлеры рецептов всех машин); она активируется
-  только когда NEI установлен на клиенте. Интеграция использует классический
-  NEI API (`API.registerRecipeHandler` / `registerUsageHandler` /
-  `registerGuiOverlay`, `TemplateRecipeHandler`, `CachedShapedRecipe`, …),
-  который [NEI-GTNH 2.9.27](https://github.com/GTNewHorizons/NotEnoughItems/releases/tag/2.9.27-GTNH)
-  сохраняет, — сборка работает с NEI-GTNH из коробки.
-- **Angelica 2.2.50-GTNH** — клиентская сборка проверена с Angelica:
-  конфликтов рендера нет, отдельная адаптация не требуется (IC2 использует
-  стандартный Forge-рендер).
-- **Русская локализация** — обе сборки содержат переводы `ru_RU` и `ru_IC`
-  (`ic2/lang/ru_RU.properties`, `ic2/lang/ru_IC.properties`,
-  `assets/minecraft/lang/ru_IC.lang`).
-
 ## Установка
 
 1. Клиент: `Industrial.Craft.2-v2.2.831-client.jar` в папку `mods`.
