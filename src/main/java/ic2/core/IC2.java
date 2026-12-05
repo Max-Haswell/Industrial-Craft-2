@@ -5,6 +5,7 @@ import cpw.mods.fml.common.IFuelHandler;
 import cpw.mods.fml.common.IWorldGenerator;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.Mod.EventHandler;
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.*;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -81,12 +82,12 @@ import java.util.Map.Entry;
 
 @Mod(modid = "IC2",
 	 name = "IndustrialCraft 2",
-	 version = "2.2.837-experimental",
+	 version = "2.2.838-experimental",
 	 useMetadata = true,
 	 dependencies = "required-after:Forge@[10.13.0.1200,)")
 public class IC2 implements IWorldGenerator, IFuelHandler
 {
-	public static final String VERSION = "2.2.837-experimental";
+	public static final String VERSION = "2.2.838-experimental";
 	public static final String MODID = "IC2";
 	private static IC2 instance;
 	@SidedProxy(clientSide = "ic2.core.PlatformClient", serverSide = "ic2.core.Platform")
@@ -446,6 +447,7 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 
 		Rezepte.loadFailedRecipes();
 		Localization.postInit();
+		hideTechnicalBlocksFromNEI(event);
 		if (loadSubModule("bcIntegration"))
 		{
 			log.debug(LogCategory.SubModule, "BuildCraft integration module loaded.");
@@ -523,7 +525,44 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 		platform.onPostInit();
 		platform.registerRenderers();
 		log.debug(LogCategory.General, "Finished post-init after %d ms.", (System.nanoTime() - startTime) / 1000000L);
-		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.837-experimental");
+		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.838-experimental");
+	}
+
+	// Technical blocks whose usable item forms are separate items (sticky resin,
+	// reinforced door, cables, dynamite). Their raw block items have no localized
+	// name in any language, so hide them from the NEI item panel only; the blocks
+	// themselves stay fully functional in game.
+	private static void hideTechnicalBlocksFromNEI(FMLPostInitializationEvent event)
+	{
+		if (event.getSide() != Side.CLIENT || !Loader.isModLoaded("NotEnoughItems"))
+		{
+			return;
+		}
+
+		String[] technicalBlocks = { "blockHarz", "blockDoorAlloy", "blockCable", "blockDynamite", "blockDynamiteRemote" };
+
+		try
+		{
+			java.lang.reflect.Method hideItem = Class.forName("codechicken.nei.api.API").getMethod("hideItem", ItemStack.class);
+			int hidden = 0;
+
+			for (String name : technicalBlocks)
+			{
+				Block block = (Block) Block.blockRegistry.getObject("IC2:" + name);
+
+				if (block != null && Item.getItemFromBlock(block) != null)
+				{
+					hideItem.invoke(null, new ItemStack(block, 1, OreDictionary.WILDCARD_VALUE));
+					hidden++;
+				}
+			}
+
+			log.info(LogCategory.General, "Hidden %d technical blocks from NEI.", hidden);
+		}
+		catch (Throwable e)
+		{
+			log.debug(LogCategory.General, "Could not hide technical blocks from NEI: %s", e);
+		}
 	}
 
 	private static boolean loadSubModule(String name)

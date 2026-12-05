@@ -191,6 +191,13 @@ def check_jar(path):
         for lang in LANG_ENTRIES:
             if lang not in names:
                 problems.append(f"bundled localization {lang} missing")
+        # The NEI hiding of nameless technical blocks must be wired into IC2.
+        if "ic2/core/IC2.class" in names:
+            ic2_class = z.read("ic2/core/IC2.class")
+            for token in (b"blockHarz", b"blockDoorAlloy", b"blockCable", b"blockDynamite",
+                          b"blockDynamiteRemote", b"NotEnoughItems", b"codechicken.nei.api.API"):
+                if token not in ic2_class:
+                    problems.append(f"IC2.class does not hide {token.decode()} from NEI")
         # The bundled Russian localization must cover the full en_US key set:
         # official ru_RU overlaid on en_US, missing keys translated.
         if "ic2/lang/en_US.properties" in names and "ic2/lang/ru_RU.properties" in names:
