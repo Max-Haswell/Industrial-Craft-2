@@ -1,122 +1,191 @@
 # IC2-FakePlayers
 
-IndustrialCraft 2 (upstream 2.2.828-experimental, Minecraft 1.7.10; release
-version v2.2.831 — upstream number plus one per changeset) patched with
-Bukkit protection-event support: machines, tools, explosions and terraformers
-fire Bukkit events through the EventHelper mod, so WorldGuard /
-GriefPrevention-style protection plugins can allow or deny their actions.
+**IndustrialCraft 2** (upstream 2.2.828-experimental, Minecraft 1.7.10; версия
+этой сборки — **v2.2.831**), пропатченный для работы на Bukkit/Forge гибридных
+серверах: машины, инструменты, взрывы и терраформеры проверяют права через
+события Bukkit с помощью мода **EventHelper**, поэтому плагины защиты
+территории (WorldGuard, GriefPrevention и подобные) могут разрешать или
+запрещать их действия так же, как действия обычных игроков.
 
-## Flavours
+## Чем эта сборка отличается от оригинального IndustrialCraft 2
 
-Every release build produces **two jars** from the same patched sources:
+Оригинальный IC2 с Bukkit никак не взаимодействует: на гибридных серверах
+(Cauldron, Thermos, Mohist, HaswellCore и др.) его механизмы работают мимо
+приватов — машины ломают и ставят блоки, взрывы сносят постройки, а плагины
+защиты об этом не знают. Эта сборка добавляет полноценную защиту:
 
-| Jar | Where to install | EventHelper required? |
+- **Серверная сборка** — все проверки прав (ломание и установка блоков,
+  взрывы, взаимодействие с машинами, урон) проходят через EventHelper и
+  превращаются в события Bukkit. Плагины приватов видят действия машин и
+  фейковых игроков и могут их отменять.
+- **Фейковые игроки с профилями** — машины работают от имени фейкового
+  игрока IC2 (отдельный профиль Nexus на мод), владелец машины сохраняется
+  в NBT тайл-энтити, поэтому права проверяются от имени владельца.
+- **Клиентская сборка** — тот же код, но без EventHelper и Bukkit: ведёт
+  себя как ванильный IC2 (на клиенте системы защиты не существует), подходит
+  для одиночной игры и обычных Forge-клиентов.
+- **Один код — две сборки** — обе версии собираются из общих исходников;
+  миры и конфиги между ними совместимы: один и тот же
+  `config/Events/IC2.cfg`, те же категории, имена и (почти) дефолты, те же
+  NBT-ключи и профиль фейкового игрока.
+- **Русская локализация из коробки** — переводы `ru_RU` и шуточная `ru_IC`
+  уже внутри обоих jar'ов.
+- **Честная production-сборка** — jar'ы реобфусцированы в SRG-имена (без
+  этого IC2 не загружается вне dev-окружения), у кор-мода стоит аннотация
+  `@MCVersion`, а ожидание чужой цифровой подписи убрано: пересобранный jar
+  нельзя подписать ключом upstream, и FML больше не ругается при загрузке.
+
+## Сборки
+
+Каждая релизная сборка производит **два jar'а** из одних и тех же
+пропатченных исходников:
+
+| Jar | Куда ставить | Нужен EventHelper? |
 | --- | --- | --- |
-| `Industrial.Craft.2-v2.2.831-client.jar` | Players' clients, singleplayer | **No** — neither EventHelper nor Bukkit is needed |
-| `Industrial.Craft.2-v2.2.831-server.jar` | Bukkit/Forge hybrid server (Cauldron/Mohist/HaswellCore etc.) | **Yes** — install [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) next to it |
+| `Industrial.Craft.2-v2.2.831-client.jar` | Клиенты игроков, одиночная игра | **Нет** — ни EventHelper, ни Bukkit не требуются |
+| `Industrial.Craft.2-v2.2.831-server.jar` | Bukkit/Forge гибридный сервер (Cauldron/Mohist/HaswellCore и др.) | **Да** — рядом нужно поставить [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) |
 
-The client jar behaves like vanilla IC2 wherever the server jar would ask
-EventHelper/Bukkit for permission (no protection system exists without them).
-The server jar keeps the original behaviour exactly: every check is forwarded
-to EventHelper, and the jar refuses to work without the EventHelper mod.
+Клиентская сборка ведёт себя как ванильный IC2 там, где серверная спрашивала
+бы разрешения у EventHelper/Bukkit. Серверная сохраняет оригинальное
+поведение точно: каждая проверка уходит в EventHelper, а без мода
+EventHelper jar отказывается работать.
 
-## Compatibility
+## Совместимость
 
-- **EventHelper 1.13.8** — the server jar is compiled against
+- **EventHelper 1.13.8** — серверная сборка компилируется против
   [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8).
-  CI fetches `lib/EventHelper-v1.13.8.jar` from that release when it is
-  missing (same pattern as the IC2 `-dev` jar below). The 1.13.8 API keeps
-  every signature the server facade uses, and its newer internals
-  (per-world fake-player cache, world-aware protection probes, profile
-  caching) apply automatically.
-- **HaswellCore** — no direct dependency: the mod talks to the core only
-  through EventHelper. EventHelper 1.13.8 ships soft HaswellCore support
-  (HC-08/HC-09: synthetic-event marking and cheap listener filtering for
-  protection probes), so on a HaswellCore server the IC2 checks ride the
-  optimized path with no extra code here. Recommended server stack:
-  HaswellCore + EventHelper 1.13.8 + the server jar.
-- **NEI** — both jars ship IC2's own NEI integration (`ic2.neiIntegration`,
-  recipe handlers for all machines); it activates only when NEI is present
-  on the client. The integration targets the classic NEI API
-  (`API.registerRecipeHandler` / `registerUsageHandler` /
+  CI догружает `lib/EventHelper-v1.13.8.jar` из этого релиза при его
+  отсутствии (тот же приём, что и с IC2 `-dev` jar ниже). API 1.13.8
+  сохраняет все сигнатуры, которые использует серверный фасад, а его
+  нововведения (кэш фейков по мирам, зонды с учётом мира координат, кэш
+  профилей) применяются автоматически.
+- **HaswellCore** — прямой зависимости нет: мод общается с ядром только
+  через EventHelper. EventHelper 1.13.8 уже содержит мягкую совместимость
+  с HaswellCore (HC-08/HC-09: синтетические зонды и дешёвая фильтрация
+  слушателей для проверочных событий), поэтому на сервере HaswellCore
+  проверки IC2 идут по оптимизированному пути без лишнего кода здесь.
+  Рекомендуемый серверный стек: HaswellCore + EventHelper 1.13.8 +
+  серверный jar.
+- **NEI-GTNH 2.9.27** — в обоих jar'ах встроена собственная NEI-интеграция
+  IC2 (`ic2.neiIntegration`, хендлеры рецептов всех машин); она активируется
+  только когда NEI установлен на клиенте. Интеграция использует классический
+  NEI API (`API.registerRecipeHandler` / `registerUsageHandler` /
   `registerGuiOverlay`, `TemplateRecipeHandler`, `CachedShapedRecipe`, …),
-  which [NEI-GTNH 2.9.27](https://github.com/GTNewHorizons/NotEnoughItems/releases/tag/2.9.27-GTNH)
-  preserves, so NEI-GTNH works with this build out of the box.
-- **Russian localization** — both jars bundle `ru_RU` / `ru_IC` translations
+  который [NEI-GTNH 2.9.27](https://github.com/GTNewHorizons/NotEnoughItems/releases/tag/2.9.27-GTNH)
+  сохраняет, — сборка работает с NEI-GTNH из коробки.
+- **Angelica 2.2.50-GTNH** — клиентская сборка проверена с Angelica:
+  конфликтов рендера нет, отдельная адаптация не требуется (IC2 использует
+  стандартный Forge-рендер).
+- **Русская локализация** — обе сборки содержат переводы `ru_RU` и `ru_IC`
   (`ic2/lang/ru_RU.properties`, `ic2/lang/ru_IC.properties`,
   `assets/minecraft/lang/ru_IC.lang`).
 
-## Building
+## Установка
 
-Requires JDK 8 (ForgeGradle 1.2 / Minecraft 1.7.10):
+1. Клиент: `Industrial.Craft.2-v2.2.831-client.jar` в папку `mods`.
+2. Сервер: `Industrial.Craft.2-v2.2.831-server.jar` в папку `mods` вместо
+   клиентского jar'а и [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8)
+   туда же.
+3. Удалите предыдущие версии IndustrialCraft 2 из папок `mods` и
+   перезапустите клиент и сервер.
+
+Настройки серверной сборки лежат в `config/Events/IC2.cfg` (создаётся при
+первом запуске; значения по умолчанию в файле — из
+`src/server/java/com/gamerforea/ic2/EventConfig.java`).
+
+## Сборка из исходников
+
+Требуется JDK 8 (ForgeGradle 1.2 / Minecraft 1.7.10):
 
 ```sh
-./gradlew setupDecompWorkspace   # once, downloads/decompiles Minecraft 1.7.10
-./gradlew release                # builds + verifies both flavour jars
+./gradlew setupDecompWorkspace   # один раз: скачивает и декомпилирует Minecraft 1.7.10
+./gradlew release                # собирает и проверяет обе сборки
 ```
 
-The upstream `lib/industrialcraft-2-2.2.828-experimental.jar` is committed;
-its `-dev` companion used for compilation is fetched by CI from the IC2
-maven repo (md5-verified) — for a local build download it manually into
-`lib/` from
+Upstream jar `lib/industrialcraft-2-2.2.828-experimental.jar` лежит в
+репозитории; его `-dev` companion для компиляции CI догружает из IC2 maven
+(с проверкой md5) — для локальной сборки скачайте его вручную в `lib/`:
 http://maven.ic2.player.to/net/industrial-craft/industrialcraft-2/2.2.828-experimental/industrialcraft-2-2.2.828-experimental-dev.jar
-The EventHelper compile dependency `lib/EventHelper-v1.13.8.jar` is fetched
-by CI from the EventHelper 1.13.8 release when missing; for a local build
-download it from the same release page into `lib/`.
+Compile-зависимость EventHelper `lib/EventHelper-v1.13.8.jar` CI так же
+догружает из релиза EventHelper 1.13.8 при отсутствии; для локальной сборки
+скачайте её оттуда в `lib/`.
 
-Output: `build/release/` with the client and server jars above
-(`build/libs/` has the same jars; the plain `jar` task still builds the
-server flavour under its historical unclassified name for the dev workspace).
+Результат: `build/release/` с клиентским и серверным jar'ами выше
+(`build/libs/` содержит те же jar'ы; задача plain `jar` по-прежнему собирает
+серверную версию под её историческим именем без классификатора — для dev
+workspace).
 
-`./gradlew build` also builds both flavours. The client build is compiled
-**without** the Bukkit/EventHelper jars on the classpath, and the
-`verifyClientJar` task fails the build if the client jar contains any
-EventHelper/Bukkit class reference; `verifyServerJar` fails if the server
-jar stops referencing EventHelper.
+`./gradlew build` тоже собирает обе версии. Клиентская сборка компилируется
+**без** Bukkit/EventHelper jar'ов в classpath, задача `verifyClientJar`
+проваливает сборку, если в клиентском jar'е найдётся хоть одна ссылка на
+EventHelper/Bukkit, а также проверяет, что jar реобфусцирован в SRG-имена
+и содержит `@MCVersion` у кор-мода; `verifyServerJar` проваливает сборку,
+если серверный jar перестал ссылаться на EventHelper или не
+реобфусцирован.
 
-## Releases on GitHub
+## Релизные версии
 
-`.github/workflows/build-and-release.yml` builds both jars on every push and
-pull request (artifacts attached to the workflow run). Pushing a version tag
-publishes a GitHub Release with both jars attached:
+`.github/workflows/build-and-release.yml` собирает оба jar'а при каждом
+push и pull request (артефакты прикрепляются к запуску workflow). Push
+версионного тега публикует GitHub Release с обоими jar'ами:
 
 ```sh
 git tag v2.2.831-experimental
 git push origin v2.2.831-experimental
 ```
 
-Release versioning: the last number is the upstream IC2 build number plus
-the number of our changesets on top of it — every change increments it by
-one (829 = +1 for the EventHelper 1.13.8 update, 830 = +1 for the
-flavour-jar reobfuscation fix, 831 = +1 for the @MCVersion/signature fixes,
-bundled RU localization and config defaults). When bumping, update
-`version` in `build.gradle`, the `VERSION` strings in `ic2/core/IC2.java`
-and `src/main/resources/mcmod.info` together.
+Версионирование релизов: последняя цифра — номер upstream-сборки IC2 плюс
+число наших изменений поверх неё; каждое изменение увеличивает её на
+единицу (829 = +1 за обновление EventHelper 1.13.8, 830 = +1 за фикс
+реобфускации flavour-jar'ов, 831 = +1 за фикс @MCVersion/подписи,
+локализацию и дефолты конфига). При поднятии версии обновляйте вместе:
+`version` в `build.gradle`, строки `VERSION` в `ic2/core/IC2.java` и
+`src/main/resources/mcmod.info`.
 
-The release title and notes are generated by `.github/scripts/release_notes.py`
-from the actual jar filenames and the latest commit subject, following the
-formatting of the Immersive Engineering releases (Russian notes with
-"## Внесённые изменения" and a numbered "## Установка" section).
+Заголовок и описание релиза генерирует
+`.github/scripts/release_notes.py` из фактических имён jar'ов и коммита
+тега, по образцу релизов Immersive Engineering (русские заметки: раздел
+«Внесённые изменения» списком — одно изменение на строку, каждое со ссылкой
+на коммит, — и нумерованный раздел «Установка»). Пункты списка берутся из
+тела коммита релиза: строки, начинающиеся с `- `.
 
-## Source layout
+## Структура исходников
 
-Analysis of the original sources: 43 of 67 files touched EventHelper/Bukkit,
-directly or via `EventConfig`/`ModUtils`. All of those calls now go through a
-small own facade in `com.gamerforea.ic2`, which exists in two flavours with
-identical APIs:
+Анализ оригинальных исходников: 43 из 67 файлов касались
+EventHelper/Bukkit напрямую или через `EventConfig`/`ModUtils`. Теперь все
+эти вызовы идут через небольшой собственный фасад `com.gamerforea.ic2`,
+существующий в двух вариантах с одинаковыми API:
 
-- `src/main/java` — shared patched IC2 classes. Must never reference
-  EventHelper or Bukkit directly (enforced by the client compile classpath
-  and by `scripts/check_variant_isolation.py`).
-- `src/server/java` — facade backed by EventHelper (`ModUtils`,
-  `EventConfig` with EventHelper config annotations, fake-player container /
-  nexus factory delegating to EventHelper).
-- `src/client/java` — same facade backed by vanilla `FakePlayerFactory` and
-  plain Forge config. No EventHelper/Bukkit references at all.
+- `src/main/java` — общие пропатченные классы IC2. Никогда не должны
+  ссылаться на EventHelper или Bukkit напрямую (это enforced classpath'ом
+  клиентской компиляции и скриптом `scripts/check_variant_isolation.py`).
+- `src/server/java` — фасад на EventHelper (`ModUtils`, `EventConfig` с
+  аннотациями конфига EventHelper, контейнер фейкового игрока и Nexus
+  factory, делегирующие в EventHelper).
+- `src/client/java` — тот же фасад на ванильном `FakePlayerFactory` и
+  обычном Forge-конфиге. Никаких ссылок на EventHelper/Bukkit.
 
-Both flavours use the same config file `config/Events/IC2.cfg` with the same
-categories, names and defaults, and the same `[IC2]` fake-player profile and
-NBT keys, so worlds and configs are interchangeable between the jars. The
-only intentional default differences on the client are `explosionEnabled`,
-`plasmaEnabled` and `radiationEnabled` defaulting to `true` (vanilla IC2
-behaviour in singleplayer; the server flavour keeps them opt-in).
+Обе сборки используют один и тот же файл конфига `config/Events/IC2.cfg` с
+одинаковыми категориями, именами и дефолтами, а также одинаковые профиль
+фейкового игрока `[IC2]` и NBT-ключи, поэтому миры и конфиги между jar'ами
+взаимозаменяемы. Единственные намеренные отличия дефолтов на клиенте —
+`explosionEnabled` и `plasmaEnabled` по умолчанию `true` (поведение
+ванильного IC2 в одиночной игре; серверная сборка держит их opt-in).
+
+## Благодарности
+
+- **Авторы оригинального IndustrialCraft 2** — Alblaka, Player, RichardG,
+  Thunderdark, GregoriusT, alexthesax, Drashian, Elementalist, Feanturi,
+  Lurch1985, SirusKing, tahu44, Aroma1997 и все, кто внёс вклад в мод.
+  Спасибо за IndustrialCraft 2 — мод, на котором до сих пор держатся
+  серверы. Эта сборка — патч поверх вашей работы, все права на оригинал
+  принадлежат вам.
+- **gamerforEA** — автор EventHelper и оригинальных патчей IC2 с
+  поддержкой событий Bukkit (проверки прав через EventUtils, фейковые
+  игроки, конфигурация в `config/Events`), на основе которых сделана эта
+  сборка. Без этой работы IC2 на гибридных серверах не защищался бы вообще.
+- **Max-Haswell** — продолжение и поддержка EventHelper для Minecraft
+  1.7.10 (актуальные релизы, совместимость с HaswellCore) и поддержка
+  этой сборки.
+- **Mojang и команда Forge** — Minecraft, Forge и ForgeGradle, без которых
+  ничего из вышеперечисленного не существовало бы.
