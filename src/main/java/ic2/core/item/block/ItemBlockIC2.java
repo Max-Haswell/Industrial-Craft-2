@@ -51,7 +51,7 @@ public class ItemBlockIC2 extends ItemBlock
 	}
 
 	@Override
-	public String getItemDisplayName(ItemStack stack)
+	public String getItemStackDisplayName(ItemStack stack)
 	{
 		return StatCollector.translateToLocal(this.getUnlocalizedName(stack));
 	}
