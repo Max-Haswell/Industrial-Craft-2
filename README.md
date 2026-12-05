@@ -1,7 +1,7 @@
 # IC2-FakePlayers
 
 **IndustrialCraft 2** (upstream 2.2.828-experimental, Minecraft 1.7.10; версия
-этой сборки — **v2.2.831**), пропатченный для работы на Bukkit/Forge гибридных
+этой сборки — **v2.2.832**), пропатченный для работы на Bukkit/Forge гибридных
 серверах: машины, инструменты, взрывы и терраформеры проверяют права через
 события Bukkit с помощью мода **EventHelper**, поэтому плагины защиты
 территории (WorldGuard, GriefPrevention и подобные) могут разрешать или
@@ -42,8 +42,8 @@
 
 | Jar | Куда ставить | Нужен EventHelper? |
 | --- | --- | --- |
-| `Industrial.Craft.2-v2.2.831-client.jar` | Клиенты игроков, одиночная игра | **Нет** — ни EventHelper, ни Bukkit не требуются |
-| `Industrial.Craft.2-v2.2.831-server.jar` | Bukkit/Forge гибридный сервер (Cauldron/Mohist/HaswellCore и др.) | **Да** — рядом нужно поставить [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) |
+| `Industrial.Craft.2-v2.2.832-client.jar` | Клиенты игроков, одиночная игра | **Нет** — ни EventHelper, ни Bukkit не требуются |
+| `Industrial.Craft.2-v2.2.832-server.jar` | Bukkit/Forge гибридный сервер (Cauldron/Mohist/HaswellCore и др.) | **Да** — рядом нужно поставить [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) |
 
 Клиентская сборка ведёт себя как ванильный IC2 там, где серверная спрашивала
 бы разрешения у EventHelper/Bukkit. Серверная сохраняет оригинальное
@@ -52,8 +52,8 @@ EventHelper jar отказывается работать.
 
 ## Установка
 
-1. Клиент: `Industrial.Craft.2-v2.2.831-client.jar` в папку `mods`.
-2. Сервер: `Industrial.Craft.2-v2.2.831-server.jar` в папку `mods` вместо
+1. Клиент: `Industrial.Craft.2-v2.2.832-client.jar` в папку `mods`.
+2. Сервер: `Industrial.Craft.2-v2.2.832-server.jar` в папку `mods` вместо
    клиентского jar'а и [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8)
    туда же.
 3. Удалите предыдущие версии IndustrialCraft 2 из папок `mods` и
@@ -62,85 +62,6 @@ EventHelper jar отказывается работать.
 Настройки серверной сборки лежат в `config/Events/IC2.cfg` (создаётся при
 первом запуске; значения по умолчанию в файле — из
 `src/server/java/com/gamerforea/ic2/EventConfig.java`).
-
-## Сборка из исходников
-
-Требуется JDK 8 (ForgeGradle 1.2 / Minecraft 1.7.10):
-
-```sh
-./gradlew setupDecompWorkspace   # один раз: скачивает и декомпилирует Minecraft 1.7.10
-./gradlew release                # собирает и проверяет обе сборки
-```
-
-Upstream jar `lib/industrialcraft-2-2.2.828-experimental.jar` лежит в
-репозитории; его `-dev` companion для компиляции CI догружает из IC2 maven
-(с проверкой md5) — для локальной сборки скачайте его вручную в `lib/`:
-http://maven.ic2.player.to/net/industrial-craft/industrialcraft-2/2.2.828-experimental/industrialcraft-2-2.2.828-experimental-dev.jar
-Compile-зависимость EventHelper `lib/EventHelper-v1.13.8.jar` CI так же
-догружает из релиза EventHelper 1.13.8 при отсутствии; для локальной сборки
-скачайте её оттуда в `lib/`.
-
-Результат: `build/release/` с клиентским и серверным jar'ами выше
-(`build/libs/` содержит те же jar'ы; задача plain `jar` по-прежнему собирает
-серверную версию под её историческим именем без классификатора — для dev
-workspace).
-
-`./gradlew build` тоже собирает обе версии. Клиентская сборка компилируется
-**без** Bukkit/EventHelper jar'ов в classpath, задача `verifyClientJar`
-проваливает сборку, если в клиентском jar'е найдётся хоть одна ссылка на
-EventHelper/Bukkit, а также проверяет, что jar реобфусцирован в SRG-имена
-и содержит `@MCVersion` у кор-мода; `verifyServerJar` проваливает сборку,
-если серверный jar перестал ссылаться на EventHelper или не
-реобфусцирован.
-
-## Релизные версии
-
-`.github/workflows/build-and-release.yml` собирает оба jar'а при каждом
-push и pull request (артефакты прикрепляются к запуску workflow). Push
-версионного тега публикует GitHub Release с обоими jar'ами:
-
-```sh
-git tag v2.2.831-experimental
-git push origin v2.2.831-experimental
-```
-
-Версионирование релизов: последняя цифра — номер upstream-сборки IC2 плюс
-число наших изменений поверх неё; каждое изменение увеличивает её на
-единицу (829 = +1 за обновление EventHelper 1.13.8, 830 = +1 за фикс
-реобфускации flavour-jar'ов, 831 = +1 за фикс @MCVersion/подписи,
-локализацию и дефолты конфига). При поднятии версии обновляйте вместе:
-`version` в `build.gradle`, строки `VERSION` в `ic2/core/IC2.java` и
-`src/main/resources/mcmod.info`.
-
-Заголовок и описание релиза генерирует
-`.github/scripts/release_notes.py` из фактических имён jar'ов и коммита
-тега, по образцу релизов Immersive Engineering (русские заметки: раздел
-«Внесённые изменения» списком — одно изменение на строку, каждое со ссылкой
-на коммит, — и нумерованный раздел «Установка»). Пункты списка берутся из
-тела коммита релиза: строки, начинающиеся с `- `.
-
-## Структура исходников
-
-Анализ оригинальных исходников: 43 из 67 файлов касались
-EventHelper/Bukkit напрямую или через `EventConfig`/`ModUtils`. Теперь все
-эти вызовы идут через небольшой собственный фасад `com.gamerforea.ic2`,
-существующий в двух вариантах с одинаковыми API:
-
-- `src/main/java` — общие пропатченные классы IC2. Никогда не должны
-  ссылаться на EventHelper или Bukkit напрямую (это enforced classpath'ом
-  клиентской компиляции и скриптом `scripts/check_variant_isolation.py`).
-- `src/server/java` — фасад на EventHelper (`ModUtils`, `EventConfig` с
-  аннотациями конфига EventHelper, контейнер фейкового игрока и Nexus
-  factory, делегирующие в EventHelper).
-- `src/client/java` — тот же фасад на ванильном `FakePlayerFactory` и
-  обычном Forge-конфиге. Никаких ссылок на EventHelper/Bukkit.
-
-Обе сборки используют один и тот же файл конфига `config/Events/IC2.cfg` с
-одинаковыми категориями, именами и дефолтами, а также одинаковые профиль
-фейкового игрока `[IC2]` и NBT-ключи, поэтому миры и конфиги между jar'ами
-взаимозаменяемы. Единственные намеренные отличия дефолтов на клиенте —
-`explosionEnabled` и `plasmaEnabled` по умолчанию `true` (поведение
-ванильного IC2 в одиночной игре; серверная сборка держит их opt-in).
 
 ## Благодарности
 

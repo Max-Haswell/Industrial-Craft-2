@@ -33,9 +33,11 @@ apply plugin: 'forge'
 // of it (last number grows with every change). 829 = +1 for the EventHelper
 // 1.13.8 update, 830 = +1 for the flavour-jar reobfuscation fix, 831 = +1
 // for the @MCVersion/signature fixes, bundled RU localization and config
-// defaults. Keep IC2.java VERSION strings and src/main/resources/mcmod.info
-// in sync.
-version = "2-2.2.831-experimental"
+// defaults, 832 = +1 for using the correct nested
+// IFMLLoadingPlugin.MCVersion annotation type (831 patched in
+// cpw.mods.fml.common.MCVersion, which FML's coremod check does not read).
+// Keep IC2.java VERSION strings and src/main/resources/mcmod.info in sync.
+version = "2-2.2.832-experimental"
 
 // Upstream IC2 build this patchset is based on. The lib/ artifacts keep
 // their original upstream names regardless of our release version above.
@@ -124,9 +126,9 @@ task compileClientJava(type: JavaCompile) {
 	}
 }
 
-// Release jar naming: Industrial.Craft.2-v2.2.831-client.jar /
-// Industrial.Craft.2-v2.2.831-server.jar. Derived from the version above
-// ("2-2.2.831-experimental" -> "v2.2.831"); the lib/ upstream jars keep
+// Release jar naming: Industrial.Craft.2-v2.2.832-client.jar /
+// Industrial.Craft.2-v2.2.832-server.jar. Derived from the version above
+// ("2-2.2.832-experimental" -> "v2.2.832"); the lib/ upstream jars keep
 // their original industrialcraft-2-... names (see ic2OriginalJar).
 def releaseVersion = 'v' + version.replaceFirst('^2-', '').replaceFirst('-experimental$', '')
 
@@ -235,8 +237,8 @@ task verifyClientJar {
 			if (coremodEntry != null)
 				coremodText = new String(zip.getInputStream(coremodEntry).bytes, 'ISO-8859-1')
 		}
-		if (coremodText == null || !coremodText.contains('MCVersion'))
-			throw new GradleException("Client jar ${jarFile.name} lacks @MCVersion on IC2core - patched class from resources is missing")
+		if (coremodText == null || !coremodText.contains('IFMLLoadingPlugin$MCVersion'))
+			throw new GradleException("Client jar ${jarFile.name} lacks IFMLLoadingPlugin.MCVersion on IC2core - patched class from resources is missing")
 		logger.lifecycle("verifyClientJar OK: ${jarFile.name} contains no EventHelper/Bukkit references")
 	}
 }
@@ -281,8 +283,8 @@ task verifyServerJar {
 			if (coremodEntry != null)
 				coremodText = new String(zip.getInputStream(coremodEntry).bytes, 'ISO-8859-1')
 		}
-		if (coremodText == null || !coremodText.contains('MCVersion'))
-			throw new GradleException("Server jar ${jarFile.name} lacks @MCVersion on IC2core - patched class from resources is missing")
+		if (coremodText == null || !coremodText.contains('IFMLLoadingPlugin$MCVersion'))
+			throw new GradleException("Server jar ${jarFile.name} lacks IFMLLoadingPlugin.MCVersion on IC2core - patched class from resources is missing")
 		logger.lifecycle("verifyServerJar OK: ${jarFile.name} references EventHelper as required")
 	}
 }

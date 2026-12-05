@@ -8,9 +8,11 @@ We do not have the IC2core source in this repo (the class comes from the
 upstream jar overlay), so instead of decompiling/rewriting it, this
 script patches the upstream bytecode in place:
 
-* appends five constant-pool entries (the MCVersion annotation type
-  descriptor, "value", "1.7.10", a String for it, and
-  "RuntimeVisibleAnnotations"),
+* appends five constant-pool entries (the annotation type descriptor
+  "Lcpw/mods/fml/relauncher/IFMLLoadingPlugin$MCVersion;" - FML's
+  coremod check reads the nested IFMLLoadingPlugin.MCVersion, NOT
+  cpw.mods.fml.common.MCVersion which is for regular mods - plus
+  "value", "1.7.10", a String for it, and "RuntimeVisibleAnnotations"),
 * appends a class-level RuntimeVisibleAnnotations attribute containing
   a single @MCVersion("1.7.10") annotation.
 
@@ -129,7 +131,7 @@ def patch(data):
     i_value = cp_count + 3       # String -> i_value_str
     i_rva = cp_count + 4         # Utf8: "RuntimeVisibleAnnotations"
     new_entries = b"".join([
-        utf8_entry("Lcpw/mods/fml/common/MCVersion;"),
+        utf8_entry("Lcpw/mods/fml/relauncher/IFMLLoadingPlugin$MCVersion;"),
         utf8_entry("value"),
         utf8_entry(MC_VERSION),
         b"\x08" + struct.pack(">H", i_value_str),  # CONSTANT_String
@@ -163,7 +165,7 @@ def verify(data):
         assert n == 1, f"expected 1 annotation, got {n}"
         type_idx, pairs = struct.unpack_from(">HH", data, off)
         off += 4
-        assert utf8[type_idx] == "Lcpw/mods/fml/common/MCVersion;", utf8.get(type_idx)
+        assert utf8[type_idx] == "Lcpw/mods/fml/relauncher/IFMLLoadingPlugin$MCVersion;", utf8.get(type_idx)
         assert pairs == 1
         name_idx2, tag, const_idx = struct.unpack_from(">HBH", data, off)
         assert utf8[name_idx2] == "value" and tag == 0x73
