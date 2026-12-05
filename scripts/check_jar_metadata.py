@@ -243,6 +243,13 @@ def check_jar(path):
             "ic2/core/init/AddedContent.class",
             "ic2/core/item/ItemAdded.class",
             "assets/ic2/textures/items/resource/ingot/steel.png",
+            "ic2/core/block/BlockAddedMetal.class",
+            "assets/ic2/textures/blocks/resource/steel_block.png",
+            "assets/ic2/textures/items/resource/plate/steel.png",
+            "assets/ic2/textures/items/resource/plate/dense_steel.png",
+            "assets/ic2/textures/items/resource/casing/steel.png",
+            "assets/ic2/textures/items/crafting/steel_shaft.png",
+            "assets/ic2/textures/items/crafting/steel_block_cutting_blade.png",
         )
         for entry in added_entries:
             if entry not in names:
@@ -251,6 +258,10 @@ def check_jar(path):
             added_class = z.read("ic2/core/init/AddedContent.class")
             if b"itemIngotSteel" not in added_class:
                 problems.append("AddedContent does not register the steel ingot")
+            for token in (b"blockSteel", b"itemPlateSteel", b"itemDensePlateSteel",
+                          b"itemCasingSteel", b"itemShaftSteel", b"itemBlockCuttingBladeSteel"):
+                if token not in added_class:
+                    problems.append(f"AddedContent does not register {token.decode()}")
         if CORE_ENTRY not in names:
             problems.append(f"{CORE_ENTRY} missing")
             return problems
