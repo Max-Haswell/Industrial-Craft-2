@@ -7,6 +7,8 @@ import ic2.api.item.ElectricItem;
 import ic2.api.recipe.RecipeInputItemStack;
 import ic2.api.recipe.Recipes;
 import ic2.core.Ic2Items;
+import ic2.core.Ic2Fluid;
+import ic2.core.block.BlockAddedFluid;
 import ic2.core.block.BlockAddedMetal;
 import ic2.core.item.ItemAdded;
 import ic2.core.item.ItemIodineTablet;
@@ -16,6 +18,9 @@ import ic2.core.item.reactor.ItemHeatpack;
 import ic2.core.item.reactor.ItemIridiumReflector;
 import ic2.core.item.resources.ItemBronzeRotor;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.MapColor;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialLiquid;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraftforge.common.MinecraftForge;
@@ -25,6 +30,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
+
+import java.util.Locale;
 
 /**
  * Content ported from IC2 2.8.222 (MC 1.12.2) that does not exist in the
@@ -49,6 +58,12 @@ public class AddedContent
 
 	// Point 3: silver block.
 	public static Block silverBlock;
+
+	// Point 11: hydrogen and oxygen fluids (electrolyzer products,
+	// point 12). Registered through the upstream Ic2Fluid class but with
+	// our own fluid block, since InternalName is fixed upstream.
+	public static Fluid hydrogen;
+	public static Fluid oxygen;
 
 	// Point 10: jetpack attachment plate + attaching jetpacks to armor.
 	public static Item jetpackAttachmentPlate;
@@ -85,6 +100,36 @@ public class AddedContent
 	{
 		steelBlock = new BlockAddedMetal("blockSteel", "resource/steel_block");
 		silverBlock = new BlockAddedMetal("blockSilver", "resource/silver_block");
+		initFluids();
+	}
+
+	public static void initFluids()
+	{
+		// Same steam-like gas material the upstream fluids use.
+		Material gas = new MaterialLiquid(MapColor.silverColor);
+		hydrogen = registerAddedFluid("fluidHydrogen", gas, 14474460, 0, 500, 0, 300, true);
+		oxygen = registerAddedFluid("fluidOxygen", gas, 14474460, 0, 500, 0, 300, true);
+	}
+
+	/**
+	 * Registers a fluid the way BlocksItems.registerIC2fluid does for the
+	 * upstream fluids (name "ic2" + lowercased suffix, Ic2Fluid instance,
+	 * fluid block, block-derived unlocalized name), except that the block
+	 * is our BlockAddedFluid because InternalName cannot be extended.
+	 */
+	private static Fluid registerAddedFluid(String name, Material material, int color, int density, int viscosity, int luminosity, int temperature, boolean isGaseous)
+	{
+		String fluidName = "ic2" + name.substring("fluid".length()).toLowerCase(Locale.ENGLISH);
+		Fluid fluid = new Ic2Fluid(fluidName).setDensity(density).setViscosity(viscosity).setLuminosity(luminosity).setTemperature(temperature).setGaseous(isGaseous);
+		if (!FluidRegistry.registerFluid(fluid))
+		{
+			return FluidRegistry.getFluid(fluidName);
+		}
+
+		Block block = new BlockAddedFluid(name, fluid, material, color, isGaseous);
+		fluid.setBlock(block);
+		fluid.setUnlocalizedName(block.getUnlocalizedName());
+		return fluid;
 	}
 
 	public static void initItems()
