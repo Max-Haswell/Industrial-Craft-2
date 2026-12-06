@@ -571,8 +571,12 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(refractoryBricks),
 				"CBC", "BWB", "CBC", 'C', new ItemStack(net.minecraft.init.Items.clay_ball),
 				'B', new ItemStack(net.minecraft.init.Items.brick), 'W', new ItemStack(net.minecraft.init.Items.water_bucket)));
-		GameRegistry.addShapelessRecipe(new ItemStack(cokeKilnBlock),
-				new ItemStack(refractoryBricks), "plateIron");
+		// NB: ore-dict shapeless recipes must go through ShapelessOreRecipe;
+		// GameRegistry.addShapelessRecipe delegates to the vanilla
+		// CraftingManager, which rejects String ingredients
+		// ("Invalid shapeless recipy!" startup crash).
+		GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(cokeKilnBlock),
+				new ItemStack(refractoryBricks), "plateIron"));
 		GameRegistry.addShapelessRecipe(new ItemStack(cokeKilnHatchBlock),
 				new ItemStack(refractoryBricks), new ItemStack(net.minecraft.init.Blocks.trapdoor));
 		GameRegistry.addShapelessRecipe(new ItemStack(cokeKilnGrateBlock),
