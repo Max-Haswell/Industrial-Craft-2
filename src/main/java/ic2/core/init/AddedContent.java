@@ -85,6 +85,13 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 16: storage boxes (five tiers, contents stay in the drop).
+	public static Block woodenStorageBox;
+	public static Block bronzeStorageBox;
+	public static Block ironStorageBox;
+	public static Block steelStorageBox;
+	public static Block iridiumStorageBox;
+
 	// Point 10: jetpack attachment plate + attaching jetpacks to armor.
 	public static Item jetpackAttachmentPlate;
 
@@ -122,6 +129,12 @@ public class AddedContent
 		silverBlock = new BlockAddedMetal("blockSilver", "resource/silver_block");
 		electrolyzerBlock = new BlockElectrolyzer();
 		GameRegistry.registerTileEntity(TileEntityFluidElectrolyzer.class, "FluidElectrolyzer");
+		woodenStorageBox = new ic2.core.block.BlockStorageBox("wooden_storage_box", 27, 0x9F844D, false, 1.0F, 10.0F, Material.wood);
+		bronzeStorageBox = new ic2.core.block.BlockStorageBox("bronze_storage_box", 45, 0xFF8000, false, 1.0F, 15.0F, Material.iron);
+		ironStorageBox = new ic2.core.block.BlockStorageBox("iron_storage_box", 45, 0xC8C8C8, false, 1.0F, 15.0F, Material.iron);
+		steelStorageBox = new ic2.core.block.BlockStorageBox("steel_storage_box", 63, 0x808080, false, 2.0F, 20.0F, Material.iron);
+		iridiumStorageBox = new ic2.core.block.BlockStorageBox("iridium_storage_box", 126, 0xFFFFFF, true, 3.0F, 100.0F, Material.iron);
+		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityStorageBox.class, "StorageBox");
 		initFluids();
 	}
 
@@ -314,6 +327,18 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(electrolyzerBlock),
 				"c c", "cCc", "EME", 'c', Ic2Items.insulatedCopperCableItem.copy(),
 				'C', "circuitBasic", 'E', Ic2Items.cell.copy(), 'M', Ic2Items.machine.copy()));
+
+		// Point 16: storage boxes (2.8.222 crafting patterns).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(woodenStorageBox),
+				"LPL", "P P", "LPL", 'L', "logWood", 'P', "plankWood"));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(bronzeStorageBox),
+				"PCP", "C C", "PCP", 'P', "plateBronze", 'C', Ic2Items.casingbronze.copy()));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ironStorageBox),
+				"PCP", "C C", "PCP", 'P', "plateIron", 'C', Ic2Items.casingiron.copy()));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelStorageBox),
+				"PCP", "C C", "PCP", 'P', "plateSteel", 'C', Ic2Items.casingadviron.copy()));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(iridiumStorageBox),
+				"ISI", "S S", "ISI", 'I', Ic2Items.iridiumPlate.copy(), 'S', "plateSteel"));
 	}
 
 	/**

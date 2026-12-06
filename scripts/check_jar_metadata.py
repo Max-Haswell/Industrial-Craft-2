@@ -295,6 +295,16 @@ def check_jar(path):
             "assets/ic2/textures/blocks/fluids/milk_still.png",
             "assets/ic2/textures/blocks/fluids/milk_flow.png",
             "ic2/core/init/AddedContent$FluidCellRecipeInput.class",
+            "ic2/core/block/BlockStorageBox.class",
+            "ic2/core/block/storage/tileentity/TileEntityStorageBox.class",
+            "ic2/core/block/storage/container/ContainerStorageBox.class",
+            "ic2/core/block/storage/gui/GuiStorageBox.class",
+            "assets/ic2/textures/blocks/storage/storage_box.png",
+            "assets/ic2/textures/blocks/storage/storage_box_iridium.png",
+            "assets/ic2/textures/gui/container/storage_box_27.png",
+            "assets/ic2/textures/gui/container/storage_box_45.png",
+            "assets/ic2/textures/gui/container/storage_box_63.png",
+            "assets/ic2/textures/gui/container/storage_box_iridium.png",
         )
         for entry in added_entries:
             if entry not in names:
@@ -309,7 +319,8 @@ def check_jar(path):
                           b"itemDustNetherrack", b"itemDustMilk", b"itemDustTinHydrated",
                           b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke",
                           b"itemIodine", b"itemJetpackAttachmentPlate",
-                          b"fluidHydrogen", b"fluidOxygen", b"FluidElectrolyzer", b"fluidCreosote", b"fluidHeavyWater", b"fluidMilk"):
+                          b"fluidHydrogen", b"fluidOxygen", b"FluidElectrolyzer", b"fluidCreosote", b"fluidHeavyWater", b"fluidMilk",
+                          b"wooden_storage_box", b"StorageBox"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
             # Items with their own classes carry their registry name in
