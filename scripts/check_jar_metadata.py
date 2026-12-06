@@ -288,6 +288,8 @@ def check_jar(path):
             "assets/ic2/textures/blocks/machine/electrolyzer_top.png",
             "assets/ic2/textures/blocks/machine/electrolyzer_bottom.png",
             "assets/ic2/textures/gui/GUIFluidElectrolyzer.png",
+            "assets/ic2/textures/blocks/fluids/creosote_still.png",
+            "assets/ic2/textures/blocks/fluids/creosote_flow.png",
         )
         for entry in added_entries:
             if entry not in names:
@@ -302,7 +304,7 @@ def check_jar(path):
                           b"itemDustNetherrack", b"itemDustMilk", b"itemDustTinHydrated",
                           b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke",
                           b"itemIodine", b"itemJetpackAttachmentPlate",
-                          b"fluidHydrogen", b"fluidOxygen", b"FluidElectrolyzer"):
+                          b"fluidHydrogen", b"fluidOxygen", b"FluidElectrolyzer", b"fluidCreosote"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
             # Items with their own classes carry their registry name in
