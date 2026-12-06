@@ -103,7 +103,7 @@ public class TileEntityBatchCrafterAdded extends TileEntityElectricMachine
         this.energyConsume = Math.max(1, (int) Math.ceil(DEFAULT_ENERGY_CONSUME * demand));
     }
 
-    private void updateRecipe() {
+    protected void updateRecipe() {
         for (int i = 0; i < 9; i++) {
             ItemStack ghost = this.craftingGrid.get(i);
             this.matrix.setInventorySlotContents(i, ghost == null ? null : StackUtil.copyWithSize(ghost, 1));
@@ -112,8 +112,13 @@ public class TileEntityBatchCrafterAdded extends TileEntityElectricMachine
         if (this.worldObj != null) {
             // Only the result matters; ingredient availability is
             // validated directly in canCraft().
-            this.recipeOutput = CraftingManager.getInstance().findMatchingRecipe(this.matrix, this.worldObj);
+            this.recipeOutput = findTemplateResult();
         }
+    }
+
+    /** Recipe lookup hook; the UU assembly bench overrides this. */
+    protected ItemStack findTemplateResult() {
+        return CraftingManager.getInstance().findMatchingRecipe(this.matrix, this.worldObj);
     }
 
     private boolean canCraft() {

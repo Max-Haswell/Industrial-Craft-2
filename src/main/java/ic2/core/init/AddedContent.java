@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 27: UU assembly bench.
+	public static Block uuAssemblyBenchBlock;
+
 	// Point 26: trading terminal.
 	public static Block tradingTerminalBlock;
 
@@ -211,6 +214,8 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityBatchCrafterAdded.class, "BatchCrafterAdded");
 		tradingTerminalBlock = new ic2.core.block.BlockTradingTerminal();
 		GameRegistry.registerTileEntity(ic2.core.block.personal.TileEntityTradingTerminalAdded.class, "TradingTerminalAdded");
+		uuAssemblyBenchBlock = new ic2.core.block.BlockUuAssemblyBench();
+		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityUuAssemblyBenchAdded.class, "UuAssemblyBenchAdded");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
 				{
@@ -504,6 +509,12 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(tradingTerminalBlock),
 				"CPC", "PMP", "CPC", 'C', "circuitAdvanced", 'P', Ic2Items.plateiron.copy(),
 				'M', Ic2Items.tradeOMat.copy()));
+
+		// Point 27: UU assembly bench (no 2.8.222 recipe exists in
+		// upstream ini files; this recipe is an addition of this port).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(uuAssemblyBenchBlock),
+				"PAP", "ABA", "PAP", 'P', Ic2Items.plateadviron.copy(), 'A', Ic2Items.advancedMachine.copy(),
+				'B', new ItemStack(batchCrafterBlock)));
 	}
 
 	/**
