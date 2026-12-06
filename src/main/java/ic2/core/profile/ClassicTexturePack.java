@@ -54,9 +54,11 @@ public class ClassicTexturePack implements IResourcePack {
         return Sets.newHashSet("ic2");
     }
 
+    // Raw signature on purpose: the mapped IResourcePack method in the
+    // 1.7.10 workspace does not accept a generic <T> implementation.
     @Override
     @SuppressWarnings("unchecked")
-    public <T extends IMetadataSection> T getPackMetadata(IMetadataSerializer serializer, String sectionName) throws IOException {
+    public IMetadataSection getPackMetadata(IMetadataSerializer serializer, String sectionName) throws IOException {
         return null;
     }
 
