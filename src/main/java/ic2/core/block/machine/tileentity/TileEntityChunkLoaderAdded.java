@@ -27,7 +27,8 @@ import ic2.core.upgrade.UpgradableProperty;
  * the upstream euPerChunk default), with upgrade and discharge slots.
  * The selection is also packed into two synced longs for the GUI.
  */
-public class TileEntityChunkLoaderAdded extends TileEntityElectricMachine implements IHasGui {
+public class TileEntityChunkLoaderAdded extends TileEntityElectricMachine
+        implements IHasGui, ic2.api.network.INetworkClientTileEntityEventListener, ic2.core.upgrade.IUpgradableBlock {
 
     public static final double EU_PER_CHUNK = 1.0;
     public static final int RANGE = 4;
@@ -184,23 +185,31 @@ public class TileEntityChunkLoaderAdded extends TileEntityElectricMachine implem
     }
 
     @Override
-    public void invalidate() {
+    public void onUnloaded() {
         releaseAllChunks();
         if (this.ticket != null) {
             ForgeChunkManager.releaseTicket(this.ticket);
             this.ticket = null;
         }
-        super.invalidate();
+        super.onUnloaded();
     }
 
     @Override
-    public void onChunkUnload() {
-        releaseAllChunks();
-        if (this.ticket != null) {
-            ForgeChunkManager.releaseTicket(this.ticket);
-            this.ticket = null;
+    public String getInventoryName() {
+        return "tile.chunk_loader.name";
+    }
+
+    // IUpgradableBlock
+    public double getEnergy() {
+        return this.energy;
+    }
+
+    public boolean useEnergy(double amount) {
+        if (this.energy >= amount) {
+            this.energy -= amount;
+            return true;
         }
-        super.onChunkUnload();
+        return false;
     }
 
     @Override
