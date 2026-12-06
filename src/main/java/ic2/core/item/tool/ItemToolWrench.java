@@ -1,6 +1,6 @@
 package ic2.core.item.tool;
 
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.ic2.ModUtils;
 import cpw.mods.fml.common.registry.GameData;
 import ic2.api.item.IBoxable;
 import ic2.api.tile.IWrenchable;
@@ -49,7 +49,7 @@ public class ItemToolWrench extends ItemIC2 implements IBoxable
 			else
 			{
 				// TODO gamerforEA code start
-				if (EventUtils.cantBreak(player, x, y, z))
+				if (ModUtils.cantBreak(player, x, y, z))
 					return false;
 				// TODO gamerforEA code end
 

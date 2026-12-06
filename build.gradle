@@ -3,6 +3,10 @@ buildscript {
 		mavenCentral()
 		maven {
 			name = "forge"
+			url = "https://maven.minecraftforge.net"
+		}
+		maven {
+			name = "forge-legacy"
 			url = "http://files.minecraftforge.net/maven"
 		}
 		maven {
@@ -25,8 +29,25 @@ apply plugin: 'forge'
 
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 
-version = "2-2.2.827-experimental"
-group= "ic2"
+// Release versioning: upstream build 2.2.828 plus one per changeset on top
+// of it (last number grows with every change). 829 = +1 for the EventHelper
+// 1.13.8 update, 830 = +1 for the flavour-jar reobfuscation fix, 831 = +1
+// for the @MCVersion/signature fixes, bundled RU localization and config
+// defaults, 832 = +1 for using the correct nested
+// IFMLLoadingPlugin.MCVersion annotation type (831 patched in
+// cpw.mods.fml.common.MCVersion, which FML's coremod check does not read),
+// 833 = +1 for injecting the patched IC2core after reobfuscation (the
+// reobf rewrite corrupted the annotation, FML ignored the coremod and
+// nested lib/ EJML never loaded), 834 = +1 for the JVMS-correct annotation
+// encoding ('s' element references CONSTANT_Utf8 directly, not
+// CONSTANT_String - the JVM threw AnnotationFormatError otherwise).
+// Keep IC2.java VERSION strings and src/main/resources/mcmod.info in sync.
+version = "2.2.884-experimental"
+
+// Upstream IC2 build this patchset is based on. The lib/ artifacts keep
+// their original upstream names regardless of our release version above.
+def upstreamVersion = "2-2.2.828-experimental"
+group = "ic2"
 archivesBaseName = "industrialcraft"
 
 sourceCompatibility = targetCompatibility = '1.8'
@@ -39,19 +60,376 @@ minecraft {
 	runDir = "eclipse"
 }
 
-dependencies {
-	compile name: 'bukkit-1.7.10'
-	compile name: 'EventHelper-1.7.10-1.10-dev'
-	compile name: 'EJML-core-0.26'
-	compile name: archivesBaseName + '-' + version + '-dev'
+// ---------------------------------------------------------------------------
+// Flavours
+//
+// The patched IC2 sources are split in three layers:
+//
+//   src/main/java    shared patched IC2 classes. They must NEVER reference
+//                    EventHelper or Bukkit directly; all protection checks go
+//                    through the com.gamerforea.ic2 facade (ModUtils,
+//                    EventConfig, fake.FakePlayerContainer, nexus.ModNexusFactory).
+//   src/server/java  server flavour of the facade. Delegates to EventHelper,
+//                    so jars built from it REQUIRE the EventHelper mod (and a
+//                    Bukkit-based server) at runtime. This is also what the
+//                    default compileJava/jar tasks (dev workspace) build.
+//   src/client/java  client flavour of the facade with the same API and the
+//                    same config file/defaults, but backed by vanilla
+//                    FakePlayer/Forge config only. Jars built from it need
+//                    neither EventHelper nor Bukkit.
+//
+// `./gradlew release` builds both jars (see clientJar/serverJar below) into
+// build/release/ and verifies that the client jar contains no EventHelper or
+// Bukkit references. The GitHub workflow in .github/workflows attaches both
+// jars to the GitHub Release created for a version tag.
+// ---------------------------------------------------------------------------
+
+sourceSets {
+	main {
+		java {
+			// Default (dev + server) compilation: shared + server flavour.
+			srcDirs = ['src/main/java', 'src/server/java']
+		}
+	}
 }
+
+dependencies {
+	// Server flavour only: Bukkit API and EventHelper. The client compile
+	// task below removes these two jars from its classpath, so any accidental
+	// EventHelper/Bukkit usage in shared/client sources fails compilation.
+	compile name: 'bukkit-1.7.10'
+	compile name: 'EventHelper-v1.13.8' // fetched by CI from the EventHelper 1.13.8 release if missing
+	compile name: 'EJML-core-0.26'
+	compile name: archivesBaseName + '-' + upstreamVersion + '-dev'
+}
+
+// The upstream (unpatched) IC2 jar that both flavours are overlaid onto,
+// exactly like the original single-jar build did.
+def ic2OriginalJar = file('lib/' + archivesBaseName + '-' + upstreamVersion + '.jar')
+
+// Client flavour compilation: shared sources + src/client/java, compiled
+// WITHOUT the Bukkit/EventHelper jars on the classpath (proof of isolation).
+task compileClientJava(type: JavaCompile) {
+	description = "Compiles the client flavour (shared sources + src/client/java, no EventHelper/Bukkit)"
+	group = "build"
+
+	sourceCompatibility = targetCompatibility = '1.8'
+	targetCompatibility = '1.8'
+	options.encoding = 'UTF-8'
+
+	source = fileTree('src/main/java') { include '**/*.java' } + fileTree('src/client/java') { include '**/*.java' }
+	destinationDir = file("$buildDir/classes/client")
+
+	// Same classpath as the server compile, minus the Bukkit/EventHelper
+	// jars. The filtered collection is live, so files ForgeGradle adds to
+	// the main compile classpath later are picked up automatically.
+	// Depends on compileJava to make sure the deobfuscated Minecraft
+	// workspace exists before compiling.
+	dependsOn compileJava
+	classpath = sourceSets.main.compileClasspath.filter { File f ->
+		!f.name.startsWith('bukkit-') && !f.name.startsWith('EventHelper-')
+	}
+}
+
+// Release jar naming: Industrial.Craft.2-v2.2.840-client.jar /
+// Industrial.Craft.2-v2.2.840-server.jar. Derived from the version above
+// ("2-2.2.850-experimental" -> "v2.2.840"); the lib/ upstream jars keep
+// their original industrialcraft-2-... names (see ic2OriginalJar).
+def releaseVersion = 'v' + version.replaceFirst('^2-', '').replaceFirst('-experimental$', '')
+
+task clientJar(type: Jar) {
+	description = "Client jar (Industrial.Craft.2-<releaseVersion>-client.jar): does NOT require EventHelper or Bukkit"
+	group = "build"
+
+	baseName = 'Industrial.Craft.2'
+	version = releaseVersion
+	classifier = 'client'
+	dependsOn compileClientJava, processResources
+
+	from(file("$buildDir/classes/client"))
+	// Resources (mcmod.info, bundled localizations) must come from our
+	// processed resources, not the upstream overlay. The IC2core class in
+	// here is replaced after reobfuscation by injectPatchedCoremod.
+	from(file("$buildDir/resources/main"))
+	from(zipTree(ic2OriginalJar))
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+	manifest {
+		attributes 'FMLCorePlugin': 'ic2.core.coremod.IC2core'
+		attributes 'FMLCorePluginContainsFMLMod': 'true'
+		attributes 'IC2-Variant': 'client'
+		attributes 'EventHelper-Required': 'false'
+	}
+}
+
+task serverJar(type: Jar) {
+	description = "Server jar (Industrial.Craft.2-<releaseVersion>-server.jar): REQUIRES the EventHelper mod"
+	group = "build"
+
+	baseName = 'Industrial.Craft.2'
+	version = releaseVersion
+	classifier = 'server'
+	dependsOn compileJava
+
+	// The IC2core class from here is replaced after reobfuscation by
+	// injectPatchedCoremod.
+	from(sourceSets.main.output)
+	from(zipTree(ic2OriginalJar))
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+	manifest {
+		attributes 'FMLCorePlugin': 'ic2.core.coremod.IC2core'
+		attributes 'FMLCorePluginContainsFMLMod': 'true'
+		attributes 'IC2-Variant': 'server'
+		attributes 'EventHelper-Required': 'true'
+	}
+}
+
+// Dev jar (requested by UniDict, IC2-FORK-TASK item 5): the same overlay
+// as the release jars but built on the upstream -dev jar and NOT
+// reobfuscated, so addons can compile against MCP 1.7.10 names. It is a
+// compile-time classpath only - putting it in a mods folder trips IC2's
+// own "use the normal IC2 version, not the dev one" probe by design.
+def ic2DevOverlayJar = file('lib/' + archivesBaseName + '-' + upstreamVersion + '-dev.jar')
+
+task devJar(type: Jar) {
+	description = "Dev jar (Industrial.Craft.2-<releaseVersion>-dev.jar): MCP-named, for addon compile classpaths (UniDict)"
+	group = "build"
+
+	baseName = 'Industrial.Craft.2'
+	version = releaseVersion
+	classifier = 'dev'
+	dependsOn compileJava, processResources
+
+	from(sourceSets.main.output)
+	from(zipTree(ic2DevOverlayJar))
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+	manifest {
+		attributes 'FMLCorePlugin': 'ic2.core.coremod.IC2core'
+		attributes 'FMLCorePluginContainsFMLMod': 'true'
+		attributes 'IC2-Variant': 'dev'
+		attributes 'EventHelper-Required': 'false'
+	}
+}
+
+// API-only jar (requested by UniDict, IC2-FORK-TASK-2 item P5): just
+// ic2/api/** + ic2/core/AdvRecipe*.class, so addons can compile against the
+// recipe API without the 6 MB dev jar on the classpath. Built from the same
+// two sources as the release jars: our compiled classes first (they carry
+// RecipeApiVersion, Info and Recipes incl. the blockCutter alias), then the
+// very same upstream zipTree the flavour jars overlay, with the same
+// EXCLUDE duplicate handling. Like the dev jar it is a compile-time
+// classpath only and is NOT reobfuscated - do not drop it into mods/.
+task apiJar(type: Jar) {
+	description = "API-only jar (Industrial.Craft.2-<releaseVersion>-api.jar): ic2/api/** + AdvRecipe classes, for addon compile classpaths (UniDict)"
+	group = "build"
+
+	baseName = 'Industrial.Craft.2'
+	version = releaseVersion
+	classifier = 'api'
+	dependsOn compileJava, processResources
+
+	from(sourceSets.main.output) {
+		include 'ic2/api/**'
+		include 'ic2/core/AdvRecipe*.class'
+		include 'ic2/core/AdvShapelessRecipe*.class'
+	}
+	from(zipTree(ic2OriginalJar)) {
+		include 'ic2/api/**'
+		include 'ic2/core/AdvRecipe*.class'
+		include 'ic2/core/AdvShapelessRecipe*.class'
+	}
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+	manifest {
+		attributes 'IC2-Variant': 'api'
+	}
+}
+
+// ForgeGradle 1.2 only reobfuscates the default `jar` task (registered in
+// its delayedTaskConfig). Register the flavour jars too: without MCP -> SRG
+// remapping they ship dev (MCP) names, and IC2's static environment probe
+// (ChunkCoordinates.getDistanceSquared under its MCP name) then aborts mod
+// loading in production with "use the normal IC2 version, not the dev one".
+// The reobf task dependsOn the jar tasks automatically and rewrites their
+// archives in place.
+tasks.getByName('reobf').reobf(clientJar) { spec ->
+	spec.classpath = sourceSets.main.compileClasspath
+}
+tasks.getByName('reobf').reobf(serverJar) { spec ->
+	spec.classpath = sourceSets.main.compileClasspath
+}
+
+// SpecialSource reobfuscation corrupts the @MCVersion annotation patched
+// into IC2core (the appended constant-pool entries are misread after the
+// rewrite: FML ends up with a garbage version string, ignores the coremod
+// entirely, and IC2core then never loads the nested lib/ jars - EJML
+// included - so the game crashes on the first world tick). Inject the
+// patched class into both flavour jars AFTER reobfuscation, verbatim,
+// replacing the upstream placeholder entry.
+task injectPatchedCoremod {
+	description = "Injects the @MCVersion-patched IC2core class into both flavour jars after reobfuscation"
+	group = "build"
+	dependsOn 'reobf', processResources
+
+	doLast {
+		File patched = file("$buildDir/resources/main/ic2/core/coremod/IC2core.class")
+		if (!patched.exists())
+			throw new GradleException("Patched IC2core.class not found at ${patched}")
+		[clientJar, serverJar].each { jarTask ->
+			File jarFile = jarTask.archivePath
+			File tmp = new File(jarFile.parentFile, jarFile.name + ".tmp")
+			new java.util.zip.ZipOutputStream(new FileOutputStream(tmp)).withCloseable { out ->
+				new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+					zip.entries().each { entry ->
+						out.putNextEntry(new java.util.zip.ZipEntry(entry.name))
+						if (entry.name == 'ic2/core/coremod/IC2core.class') {
+							out.write(patched.bytes)
+						} else if (!entry.isDirectory()) {
+							out.write(zip.getInputStream(entry).bytes)
+						}
+						out.closeEntry()
+					}
+				}
+			}
+			if (!tmp.renameTo(jarFile))
+				throw new GradleException("Failed to replace ${jarFile} with patched-coremod jar")
+			logger.lifecycle("injectPatchedCoremod: patched IC2core.class injected into ${jarFile.name}")
+		}
+	}
+}
+
+// Fail the release build if the client jar somehow references EventHelper or
+// Bukkit classes (entry names or constant-pool strings in .class files).
+task verifyClientJar {
+	description = "Fails if the client jar references EventHelper or Bukkit classes"
+	group = "verification"
+	dependsOn clientJar, 'reobf', injectPatchedCoremod
+
+	doLast {
+		File jarFile = clientJar.archivePath
+		def bad = []
+		new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+			zip.entries().each { entry ->
+				if (entry.name.startsWith('com/gamerforea/eventhelper/') || entry.name.startsWith('org/bukkit/'))
+				{
+					bad << entry.name
+				}
+				else if (entry.name.endsWith('.class'))
+				{
+					String text = new String(zip.getInputStream(entry).bytes, 'ISO-8859-1')
+					if (text.contains('com/gamerforea/eventhelper') || text.contains('org/bukkit/'))
+						bad << entry.name
+				}
+			}
+		}
+		if (!bad.isEmpty())
+			throw new GradleException("Client jar must not reference EventHelper/Bukkit, but found references in: ${bad.join(', ')}")
+		// The jar must be reobfuscated to SRG names: IC2's static probe calls
+		// ChunkCoordinates.getDistanceSquared under its MCP name, so an MCP
+		// jar aborts loading in production. Fail here instead of shipping a
+		// jar that crashes on startup.
+		String ic2Text = null
+		new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+			def ic2Entry = zip.getEntry('ic2/core/IC2.class')
+			if (ic2Entry != null)
+				ic2Text = new String(zip.getInputStream(ic2Entry).bytes, 'ISO-8859-1')
+		}
+		if (ic2Text == null || ic2Text.contains('getDistanceSquared') || !ic2Text.contains('func_'))
+			throw new GradleException("Client jar ${jarFile.name} is not reobfuscated to SRG names (IC2.class probe) - the reobf step did not run")
+		// The patched IC2core coremod class (with @MCVersion) comes from our
+		// resources; its absence means resources did not make it into the jar.
+		String coremodText = null
+		new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+			def coremodEntry = zip.getEntry('ic2/core/coremod/IC2core.class')
+			if (coremodEntry != null)
+				coremodText = new String(zip.getInputStream(coremodEntry).bytes, 'ISO-8859-1')
+		}
+		if (coremodText == null || !coremodText.contains('IFMLLoadingPlugin$MCVersion'))
+			throw new GradleException("Client jar ${jarFile.name} lacks IFMLLoadingPlugin.MCVersion on IC2core - patched class from resources is missing")
+		logger.lifecycle("verifyClientJar OK: ${jarFile.name} contains no EventHelper/Bukkit references")
+	}
+}
+
+// Sanity counterpart: the server jar MUST reference EventHelper, otherwise
+// the "server" flavour silently lost its protection-event behaviour.
+task verifyServerJar {
+	description = "Fails if the server jar does not reference EventHelper classes"
+	group = "verification"
+	dependsOn serverJar, 'reobf', injectPatchedCoremod
+
+	doLast {
+		File jarFile = serverJar.archivePath
+		boolean found = false
+		new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+			zip.entries().each { entry ->
+				if (!found && entry.name.endsWith('.class'))
+				{
+					String text = new String(zip.getInputStream(entry).bytes, 'ISO-8859-1')
+					if (text.contains('com/gamerforea/eventhelper'))
+						found = true
+				}
+			}
+		}
+		if (!found)
+			throw new GradleException("Server jar ${jarFile.name} does not reference EventHelper - the server flavour is broken")
+		// Same SRG reobfuscation assertion as in verifyClientJar: an MCP-named
+		// jar aborts IC2 loading in production via its static probe.
+		String ic2Text = null
+		new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+			def ic2Entry = zip.getEntry('ic2/core/IC2.class')
+			if (ic2Entry != null)
+				ic2Text = new String(zip.getInputStream(ic2Entry).bytes, 'ISO-8859-1')
+		}
+		if (ic2Text == null || ic2Text.contains('getDistanceSquared') || !ic2Text.contains('func_'))
+			throw new GradleException("Server jar ${jarFile.name} is not reobfuscated to SRG names (IC2.class probe) - the reobf step did not run")
+		// Same @MCVersion assertion as in verifyClientJar (patched IC2core
+		// class must come from our resources).
+		String coremodText = null
+		new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+			def coremodEntry = zip.getEntry('ic2/core/coremod/IC2core.class')
+			if (coremodEntry != null)
+				coremodText = new String(zip.getInputStream(coremodEntry).bytes, 'ISO-8859-1')
+		}
+		if (coremodText == null || !coremodText.contains('IFMLLoadingPlugin$MCVersion'))
+			throw new GradleException("Server jar ${jarFile.name} lacks IFMLLoadingPlugin.MCVersion on IC2core - patched class from resources is missing")
+		logger.lifecycle("verifyServerJar OK: ${jarFile.name} references EventHelper as required")
+	}
+}
+
+// Release build: both flavours, verified, copied to build/release/ ready
+// for publishing (the GitHub workflow attaches build/release/*.jar to the
+// GitHub Release for a version tag).
+task release {
+	description = "Builds the release jars: client (no EventHelper), server (EventHelper required), dev and API-only, into build/release/"
+	group = "release"
+	dependsOn clientJar, serverJar, devJar, apiJar, 'reobf', injectPatchedCoremod, verifyClientJar, verifyServerJar
+
+	doLast {
+		File outDir = file("$buildDir/release")
+		outDir.mkdirs()
+		[clientJar, serverJar, devJar, apiJar].each { jarTask ->
+			File target = new File(outDir, jarTask.archiveName)
+			target.bytes = jarTask.archivePath.bytes
+			logger.lifecycle("Release jar: ${target.path}")
+		}
+	}
+}
+
+// Make the default `build` produce both flavours as well; the plain `jar`
+// task keeps its historical meaning (server flavour, unclassified name) for
+// the dev workspace.
+build.dependsOn clientJar, serverJar, verifyClientJar, verifyServerJar
 
 jar {
 	manifest {
 		attributes 'FMLCorePlugin': 'ic2.core.coremod.IC2core'
 		attributes 'FMLCorePluginContainsFMLMod': 'true'
-    }
+		attributes 'IC2-Variant': 'server'
+		attributes 'EventHelper-Required': 'true'
+	}
 
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-	from zipTree('lib/' + archivesBaseName + '-' + version + '.jar')
+	from zipTree('lib/' + archivesBaseName + '-' + upstreamVersion + '.jar')
 }

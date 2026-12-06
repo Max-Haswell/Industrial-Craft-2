@@ -1,6 +1,5 @@
 package ic2.core.item.tool;
 
-import com.gamerforea.eventhelper.util.EventUtils;
 import com.gamerforea.ic2.EventConfig;
 import com.gamerforea.ic2.ModUtils;
 import ic2.api.item.IBoxable;
@@ -237,7 +236,7 @@ public class ItemSprayer extends ItemIC2FluidContainer implements IBoxable
 			for (ChunkPosition pos : place)
 			{
 				// TODO gamerforEA code start
-				if (EventConfig.sprayerEvent && EventUtils.cantBreak(player, pos.chunkPosX, pos.chunkPosY, pos.chunkPosZ))
+				if (EventConfig.sprayerEvent && ModUtils.cantBreak(player, pos.chunkPosX, pos.chunkPosY, pos.chunkPosZ))
 					continue;
 				// TODO gamerforEA code end
 

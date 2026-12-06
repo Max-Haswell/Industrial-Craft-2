@@ -1,6 +1,6 @@
 package ic2.core.item.tool;
 
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.ic2.ModUtils;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import ic2.api.event.PaintEvent;
 import ic2.api.item.IBoxable;
@@ -62,7 +62,7 @@ public class ItemToolPainter extends ItemIC2 implements IBoxable
 		else
 		{
 			// TODO gamerforEA code start
-			if (EventUtils.cantBreak(entityplayer, i, j, k))
+			if (ModUtils.cantBreak(entityplayer, i, j, k))
 				return false;
 			// TODO gamerforEA code end
 

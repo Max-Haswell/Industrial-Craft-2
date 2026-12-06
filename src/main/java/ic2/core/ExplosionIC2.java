@@ -1,7 +1,6 @@
 package ic2.core;
 
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.ic2.fake.FakePlayerContainer;
 import com.gamerforea.ic2.EventConfig;
 import com.gamerforea.ic2.ModUtils;
 import ic2.api.event.ExplosionEvent;
@@ -212,14 +211,17 @@ public class ExplosionIC2 extends Explosion
 							// TODO gamerforEA code start
 							if (this.denyBlockBreak)
 								continue;
-							if (EventConfig.explosionRegionOnly && !EventUtils.isInPrivate(this.worldObj, x, y, z))
+							if (EventConfig.explosionRegionOnly && !ModUtils.isInPrivate(this.worldObj, x, y, z))
 								continue;
 							if (EventConfig.explosionEvent && this.fake.cantBreak(x, y, z))
 								continue;
 							// TODO gamerforEA code end
 
-							Block block = this.chunkCache.getBlock(x, y, z);
-							if (this.power < 20.0F)
+						Block block = this.chunkCache.getBlock(x, y, z);
+						// Point 35: exploding your own machine earns the 2.8.222 achievement.
+						if (this.igniter instanceof EntityPlayer && this.worldObj.getTileEntity(x, y, z) instanceof ic2.core.block.machine.tileentity.TileEntityElectricMachine)
+							IC2.achievements.issueAchievement((EntityPlayer) this.igniter, "explodeMachine");
+						if (this.power < 20.0F)
 							{
 								double effectX = x + rng.nextFloat();
 								double effectY = y + rng.nextFloat();

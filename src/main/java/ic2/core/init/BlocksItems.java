@@ -116,6 +116,7 @@ public class BlocksItems
 		Ic2Items.dynamiteStickWithRemote = new ItemStack(new BlockDynamite(InternalName.blockDynamiteRemote));
 		new BlockCrop(InternalName.blockCrop);
 		new BlockBarrel(InternalName.blockBarrel);
+		AddedContent.initBlocks();
 	}
 
 	private static void initFluids()
@@ -354,6 +355,7 @@ public class BlocksItems
 		Ic2Items.advironblockcuttingblade = new ItemStack(new ItemBlockCuttingBlade(InternalName.itemAdvIronBlockCuttingBlade, 6));
 		Ic2Items.diamondblockcuttingblade = new ItemStack(new ItemBlockCuttingBlade(InternalName.itemDiamondBlockCuttingBlade, 9));
 		((BlockIC2Door) StackUtil.getBlock(Ic2Items.reinforcedDoorBlock)).setItemDropped(Ic2Items.reinforcedDoor.getItem());
+		AddedContent.initItems();
 	}
 
 	private static void initMigration()

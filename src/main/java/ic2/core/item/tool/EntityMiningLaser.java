@@ -1,6 +1,6 @@
 package ic2.core.item.tool;
 
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
+import com.gamerforea.ic2.fake.FakePlayerContainer;
 import com.gamerforea.ic2.EventConfig;
 import com.gamerforea.ic2.ModUtils;
 import cpw.mods.fml.common.registry.IThrowableEntity;

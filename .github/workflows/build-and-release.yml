@@ -1,0 +1,234 @@
+name: Build and release
+
+# Builds both flavours on every push / pull request:
+#   * Industrial.Craft.2-v<version>-client.jar - no EventHelper/Bukkit required
+#   * Industrial.Craft.2-v<version>-server.jar - EventHelper required
+# Pushing a version tag (e.g. v2.2.840-experimental) additionally publishes
+# a GitHub Release with both jars attached. Release title/notes are generated
+# by .github/scripts/release_notes.py, following the formatting of the
+# Immersive Engineering releases.
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build client + server jars
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v4
+        with:
+          # Full history + tags: the release-notes generator builds the
+          # "Внесённые изменения" table from all commits since the
+          # previous version tag.
+          fetch-depth: 0
+
+      - name: Set up JDK 8 (required by ForgeGradle 1.2 / Minecraft 1.7.10)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Static flavour-isolation check
+        run: python3 scripts/check_variant_isolation.py
+
+      # UniDict P2: API_FLAVOUR must match the recipe API layout in the
+      # tree. Fails the build before any compilation if someone adds the
+      # 1.12.2-layout classes (or flips the marker) without updating the
+      # other side - the marker change requires notifying UniDict first.
+      - name: Check API flavour consistency (UniDict)
+        run: |
+          python3 scripts/check_api_contract.py source 2>&1 | tee api-flavour.log
+          exit ${PIPESTATUS[0]}
+
+      # The upstream IC2 2.2.828 -dev jar is not committed to this repo
+      # (the main jar in lib/ is); fetch it from the IC2 maven repo when
+      # missing (md5 verified), for local builds download it manually from
+      # the same URL.
+      - name: Fetch upstream IC2 jars if missing
+        run: |
+          base="http://maven.ic2.player.to/net/industrial-craft/industrialcraft-2/2.2.828-experimental"
+          for f in industrialcraft-2-2.2.828-experimental.jar industrialcraft-2-2.2.828-experimental-dev.jar; do
+            if [ ! -f "lib/$f" ]; then
+              echo "Downloading $f from IC2 maven repo..."
+              curl -fL --retry 3 -o "lib/$f" "$base/$f"
+              expected=$(curl -fsSL "$base/$f.md5")
+              actual=$(md5sum "lib/$f" | cut -d' ' -f1)
+              if [ "$expected" != "$actual" ]; then
+                echo "MD5 mismatch for $f: expected $expected, got $actual" >&2
+                exit 1
+              fi
+              echo "MD5 OK: $f"
+            fi
+          done
+          ls -lh lib/industrialcraft-2-2.2.828-experimental*.jar
+
+      # Compile-time dependency of the server flavour, fetched from the
+      # EventHelper 1.13.8 release (same fetch-if-missing pattern as IC2).
+      - name: Fetch EventHelper 1.13.8 if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f lib/EventHelper-v1.13.8.jar ]; then
+            gh release download 1.7.10-1.13.8 --repo Max-Haswell/EventHelper \
+              --pattern 'EventHelper-v1.13.8.jar' --dir lib
+          fi
+          ls -lh lib/EventHelper-v1.13.8.jar
+
+      # ForgeGradle 1.2 downloads Minecraft 1.7.10 from the long-dead
+      # http://s3.amazonaws.com/Minecraft.Download/... URLs (404 today).
+      # Mirror that path locally: fetch the same files from Mojang's current
+      # piston-meta/piston-data endpoints and serve them on s3.amazonaws.com
+      # via /etc/hosts + a throwaway HTTP server on port 80.
+      - name: Mirror legacy Minecraft download URLs (ForgeGradle 1.2 bitrot)
+        run: |
+          echo "127.0.0.1 s3.amazonaws.com" | sudo tee -a /etc/hosts
+          mkdir -p /tmp/mcdownload/Minecraft.Download/versions/1.7.10
+          python3 - <<'PY'
+          import json, urllib.request
+          base = "/tmp/mcdownload/Minecraft.Download/versions/1.7.10"
+          manifest = json.load(urllib.request.urlopen("https://piston-meta.mojang.com/mc/game/version_manifest.json"))
+          entry = next(v for v in manifest["versions"] if v["id"] == "1.7.10")
+          info = json.load(urllib.request.urlopen(entry["url"]))
+          with open(f"{base}/1.7.10.json", "w") as f:
+              json.dump(info, f)
+          for key, name in [("client", "1.7.10.jar"), ("server", "minecraft_server.1.7.10.jar")]:
+              url = info["downloads"][key]["url"]
+              print(f"{key}: {url}")
+              urllib.request.urlretrieve(url, f"{base}/{name}")
+          print("downloaded Minecraft 1.7.10 client/server from piston-data")
+          PY
+          sudo nohup python3 -m http.server 80 --directory /tmp/mcdownload >/tmp/mcserver.log 2>&1 &
+          sleep 2
+          curl -sI http://s3.amazonaws.com/Minecraft.Download/versions/1.7.10/1.7.10.jar | head -3
+
+      - name: Prepare ForgeGradle workspace (CI variant, no decompile)
+        run: |
+          bash ./gradlew setupCIWorkspace --stacktrace --no-daemon 2>&1 | tee gradle-setup.log
+          exit ${PIPESTATUS[0]}
+
+      # Static audit of added content: every added block/item icon must
+      # resolve to a real PNG and every display-name key must exist in
+      # en_US/ru_RU. The server smoke test cannot catch magenta
+      # missing-texture cubes or raw unlocalized names (client-only).
+      - name: Check added content (icons + localization)
+        run: |
+          python3 scripts/check_added_content.py 2>&1 | tee content-check.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Build release jars (client + server, with verification)
+        run: |
+          bash ./gradlew release --stacktrace --no-daemon 2>&1 | tee gradle-release.log
+          exit ${PIPESTATUS[0]}
+
+      # Fully decode the coremod @MCVersion from the final jars: a substring
+      # check is not enough (reobfuscation once corrupted the annotation so
+      # FML read garbage and ignored the coremod, breaking nested lib/ EJML).
+      - name: Verify jar metadata (coremod @MCVersion, nested libs)
+        run: |
+          python3 scripts/check_jar_metadata.py build/release 2>&1 | tee checker.log
+          exit ${PIPESTATUS[0]}
+
+      # UniDict P1: the legacy recipe API reaches the release jars only via
+      # the upstream zipTree overlay, so its silent disappearance would not
+      # fail compilation. Verify the API classes, the Recipes fields and
+      # the API_FLAVOUR constant in EVERY jar (client, server, dev, api).
+      - name: Check API contract in release jars (UniDict)
+        run: |
+          python3 scripts/check_api_contract.py jars build/release 2>&1 | tee api-contract.log
+          exit ${PIPESTATUS[0]}
+
+      # UniDict P3: regression test that Recipes.<manager>.getRecipes()
+      # stays mutable through put() - UniDict replaces machine outputs
+      # that way and would silently stop working if it ever broke.
+      - name: Recipe API mutability test (UniDict)
+        run: |
+          bash scripts/test_recipe_api.sh 2>&1 | tee recipe-mutability.log
+          exit ${PIPESTATUS[0]}
+
+      # Boot a real dedicated server with the client flavour jar: several
+      # historical crashes (bad shapeless recipe, duplicate registration)
+      # only appear when the game actually runs, not at compile time.
+      - name: Runtime smoke test (dedicated server boot)
+        timeout-minutes: 25
+        run: |
+          bash scripts/smoke_test_server.sh "$(ls build/release/*-client.jar | head -1)" 2>&1 | tee smoke.log
+          exit ${PIPESTATUS[0]}
+
+      # UniDict P6 (optional, never blocks the release): boot the server
+      # with the latest UniDict release next to the fork and check UniDict
+      # accepts the legacy recipe API (flavour log line present, no
+      # 1.12.2-layout complaints, server reaches Done).
+      - name: Smoke test with UniDict (optional)
+        id: unidict_smoke
+        timeout-minutes: 25
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bash scripts/smoke_test_unidict.sh "$(ls build/release/*-client.jar | head -1)" 2>&1 | tee unidict-smoke.log
+          exit ${PIPESTATUS[0]}
+
+      # continue-on-error above absorbs a UniDict smoke failure into the
+      # step outcome; surface it as a commit comment so it cannot pass
+      # unnoticed (the release itself stays unblocked, per the task).
+      - name: Report UniDict smoke failure as a commit comment
+        if: always() && steps.unidict_smoke.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "UniDict smoke test FAILED (optional step, release not blocked). Log tail:"
+            echo
+            tail -c 20000 unidict-smoke.log 2>/dev/null || true
+            if [ -f unidict-server.log ]; then
+              echo
+              echo "===== unidict-server.log (tail) ====="
+              tail -c 20000 unidict-server.log
+            fi
+          } > unidict-failure.log
+          gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -f body="$(cat unidict-failure.log)" || true
+
+      - name: Publish build log tail as a commit comment (on failure)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          : > build-failure.log
+          for f in gradle-setup.log gradle-release.log checker.log content-check.log api-flavour.log api-contract.log recipe-mutability.log smoke.log smoke-server.log unidict-smoke.log unidict-server.log; do
+            if [ -f "$f" ]; then
+              echo "===== $f (tail) =====" >> build-failure.log
+              tail -c 25000 "$f" >> build-failure.log
+            fi
+          done
+          if [ -s build-failure.log ]; then
+            gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -f body="$(cat build-failure.log)" || true
+          fi
+
+      - name: Upload jars as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: industrialcraft-jars
+          path: build/release/*.jar
+          if-no-files-found: error
+
+      - name: Publish GitHub Release with both jars
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          title=$(python3 .github/scripts/release_notes.py)
+          echo "Release title: $title"
+          cat build/release/RELEASE_NOTES.md
+          gh release create "${{ github.ref_name }}" build/release/*.jar \
+            --verify-tag --title "$title" --notes-file build/release/RELEASE_NOTES.md
