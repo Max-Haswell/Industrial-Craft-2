@@ -52,7 +52,14 @@ public class BlockStorageBox extends BlockContainer {
     }
 
     public TileEntity createNewTileEntity(World world, int meta) {
-        return new TileEntityStorageBox(this.slots);
+        switch (this.slots) {
+            case 27: return new TileEntityStorageBox.Wooden();
+            case 45: return this.tintColor == 0xFF8000
+                    ? new TileEntityStorageBox.Bronze()
+                    : new TileEntityStorageBox.Iron();
+            case 63: return new TileEntityStorageBox.Steel();
+            default: return new TileEntityStorageBox.Iridium();
+        }
     }
 
     @SideOnly(Side.CLIENT)

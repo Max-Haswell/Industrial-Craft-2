@@ -85,6 +85,14 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 17: tanks (base electric-style + four storage tiers,
+	// contents stay in the drop).
+	public static Block baseTank;
+	public static Block bronzeTank;
+	public static Block ironTank;
+	public static Block steelTank;
+	public static Block iridiumTank;
+
 	// Point 16: storage boxes (five tiers, contents stay in the drop).
 	public static Block woodenStorageBox;
 	public static Block bronzeStorageBox;
@@ -134,7 +142,21 @@ public class AddedContent
 		ironStorageBox = new ic2.core.block.BlockStorageBox("iron_storage_box", 45, 0xC8C8C8, false, 1.0F, 15.0F, Material.iron);
 		steelStorageBox = new ic2.core.block.BlockStorageBox("steel_storage_box", 63, 0x808080, false, 2.0F, 20.0F, Material.iron);
 		iridiumStorageBox = new ic2.core.block.BlockStorageBox("iridium_storage_box", 126, 0xFFFFFF, true, 3.0F, 100.0F, Material.iron);
-		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityStorageBox.class, "StorageBox");
+		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityStorageBox.Wooden.class, "StorageBoxWooden");
+		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityStorageBox.Bronze.class, "StorageBoxBronze");
+		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityStorageBox.Iron.class, "StorageBoxIron");
+		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityStorageBox.Steel.class, "StorageBoxSteel");
+		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityStorageBox.Iridium.class, "StorageBoxIridium");
+		baseTank = new ic2.core.block.BlockTank("tank", 24000, 0xFFFFFF, true, 2.0F, 10.0F);
+		bronzeTank = new ic2.core.block.BlockTank("bronze_tank", 32000, 0xFF8000, false, 3.0F, 15.0F);
+		ironTank = new ic2.core.block.BlockTank("iron_tank", 32000, 0xC8C8C8, false, 3.0F, 15.0F);
+		steelTank = new ic2.core.block.BlockTank("steel_tank", 128000, 0x808080, false, 4.0F, 20.0F);
+		iridiumTank = new ic2.core.block.BlockTank("iridium_tank", 1024000, 0xE8E8FF, false, 5.0F, 100.0F);
+		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityTankAdded.Base.class, "Tank");
+		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityTankAdded.Bronze.class, "TankBronze");
+		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityTankAdded.Iron.class, "TankIron");
+		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityTankAdded.Steel.class, "TankSteel");
+		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityTankAdded.Iridium.class, "TankIridium");
 		initFluids();
 	}
 
@@ -339,6 +361,17 @@ public class AddedContent
 				"PCP", "C C", "PCP", 'P', "plateSteel", 'C', Ic2Items.casingadviron.copy()));
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(iridiumStorageBox),
 				"ISI", "S S", "ISI", 'I', Ic2Items.iridiumPlate.copy(), 'S', "plateSteel"));
+
+		// Point 17: tanks (2.8.222 crafting patterns; the base tank has
+		// no crafting recipe upstream, it is only an ingredient there).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(bronzeTank),
+				"PUP", "U U", "PUP", 'P', "plateBronze", 'U', Ic2Items.cell.copy()));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ironTank),
+				"PUP", "U U", "PUP", 'P', "plateIron", 'U', Ic2Items.cell.copy()));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelTank),
+				"PUP", "U U", "PUP", 'P', "plateSteel", 'U', Ic2Items.cell.copy()));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(iridiumTank),
+				"PUP", "U U", "PUP", 'P', Ic2Items.iridiumPlate.copy(), 'U', Ic2Items.cell.copy()));
 	}
 
 	/**

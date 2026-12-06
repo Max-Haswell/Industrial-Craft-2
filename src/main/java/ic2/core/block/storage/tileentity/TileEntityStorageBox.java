@@ -26,7 +26,30 @@ public class TileEntityStorageBox extends TileEntityInventory implements IHasGui
 
     public TileEntityStorageBox(int size) {
         this.invSize = size;
-        this.inventory = new InvSlot(this, "inventory", 512, InvSlot.Access.IO, size, InvSlot.InvSide.ANY);
+        this.inventory = new InvSlot(this, "inventory", 1, InvSlot.Access.IO, size, InvSlot.InvSide.ANY);
+    }
+
+    // Tier subclasses with public no-arg constructors: TileEntity loading
+    // re-instantiates the registered class reflectively, so the inventory
+    // size must be fixed by the class, not by a constructor argument.
+    public static class Wooden extends TileEntityStorageBox {
+        public Wooden() { super(27); }
+    }
+
+    public static class Bronze extends TileEntityStorageBox {
+        public Bronze() { super(45); }
+    }
+
+    public static class Iron extends TileEntityStorageBox {
+        public Iron() { super(45); }
+    }
+
+    public static class Steel extends TileEntityStorageBox {
+        public Steel() { super(63); }
+    }
+
+    public static class Iridium extends TileEntityStorageBox {
+        public Iridium() { super(126); }
     }
 
     public int getInvSize() {
