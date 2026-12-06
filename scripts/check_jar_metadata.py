@@ -430,6 +430,12 @@ def check_jar(path):
             "ic2/core/IC2Achievements.class",
             "ic2/core/block/machine/container/ContainerIronFurnace.class",
             "ic2/core/block/machine/container/ContainerIronFurnace$SlotExperience.class",
+            "ic2/core/profile/ClassicTexturePack.class",
+            "ic2/core/profile/TextureProfiles.class",
+            "assets/ic2classic/blocks/generator/blockGenerator.png",
+            "assets/ic2classic/blocks/machine/blockMacerator.png",
+            "assets/ic2classic/armor/hazmat_1.png",
+            "assets/ic2classic/items/itemToolDrill.png",
         )
         for entry in added_entries:
             if entry not in names:
