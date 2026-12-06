@@ -85,6 +85,11 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 33: crop harvest items.
+	public static Item bobsBerry;
+	public static Item milkWartItem;
+	public static Item oilBerryItem;
+
 	// Point 31: advanced upgrades.
 	public static Item advancedUpgradeItem;
 
@@ -289,7 +294,10 @@ public class AddedContent
 	public static void initItems()
 	{
 		OreDictionary.registerOre("blockSilver", new ItemStack(silverBlock));
-		advancedUpgradeItem = new ic2.core.item.upgrade.ItemAdvancedUpgradeAdded();
+		bobsBerry = new ItemAdded("itemBobsBerry", "crop/bobs_yer_uncle_ranks_berry");
+	milkWartItem = new ItemAdded("itemMilkWart", "crop/milk_wart");
+	oilBerryItem = new ItemAdded("itemOilBerry", "crop/oil_berry");
+	advancedUpgradeItem = new ic2.core.item.upgrade.ItemAdvancedUpgradeAdded();
 	pumpCoverItem = new ic2.core.item.logistics.ItemPumpCoverAdded();
 	steelIngot = new ItemAdded("itemIngotSteel", "resource/ingot/steel");
 		steelPlate = new ItemAdded("itemPlateSteel", "resource/plate/steel");
@@ -325,6 +333,47 @@ public class AddedContent
 		ElectricItem.registerBackupManager(JetpackHandler.instance);
 		FMLCommonHandler.instance().bus().register(JetpackHandler.instance);
 		MinecraftForge.EVENT_BUS.register(JetpackHandler.instance);
+	}
+
+	/** Point 33: crops ported from 2.8.222 (ids 40+ avoid the 0-28 range of 828). */
+	public static void initCrops()
+	{
+		ic2.core.crop.GenericCropAdded[] cards = {
+			new ic2.core.crop.GenericCropAdded("blazereed", "Mr. Brain", 6, new int[]{0,4,1,0,0}, new String[]{"Fire","Blaze","Reed","Sulfur"}, 4, 1, 700, () -> new ItemStack(net.minecraft.init.Items.blaze_powder), () -> new ItemStack(net.minecraft.init.Items.blaze_rod), () -> Ic2Items.sulfurDust.copy()),
+			new ic2.core.crop.GenericCropAdded("bobs_yer_uncle_ranks_berries", "GenerikB", 11, new int[]{4,0,8,2,9}, new String[]{"Shiny","Vine","Emerald","Berylium","Crystal"}, 4, 1, 700, () -> new ItemStack(bobsBerry), () -> new ItemStack(net.minecraft.init.Items.emerald)),
+			new ic2.core.crop.GenericCropAdded("corium", "Gregorius Techneticies", 6, new int[]{0,2,3,1,0}, new String[]{"Cow","Silk","Vine"}, 4, 1, 700, () -> new ItemStack(net.minecraft.init.Items.leather)),
+			new ic2.core.crop.GenericCropAdded("corpse_plant", "Mr. Kenny", 5, new int[]{0,2,1,0,3}, new String[]{"Toxic","Undead","Vine","Edible","Rotten"}, 4, 1, 700, () -> new ItemStack(net.minecraft.init.Items.rotten_flesh), () -> new ItemStack(net.minecraft.init.Items.bone)),
+			new ic2.core.crop.GenericCropAdded("creeper_weed", "General Spaz", 7, new int[]{3,0,5,1,3}, new String[]{"Creeper","Vine","Explosive","Fire","Sulfur","Saltpeter","Coal"}, 4, 1, 700, () -> new ItemStack(net.minecraft.init.Items.gunpowder)),
+			new ic2.core.crop.GenericCropAdded("diareed", "Diareed", 12, new int[]{5,0,10,2,10}, new String[]{"Fire","Shiny","Reed","Coal","Diamond","Crystal"}, 4, 1, 700, () -> Ic2Items.diamondDust.copy(), () -> new ItemStack(net.minecraft.init.Items.diamond)),
+			new ic2.core.crop.GenericCropAdded("egg_plant", "Link", 6, new int[]{0,4,1,0,0}, new String[]{"Chicken","Egg","Edible","Feather","Flower","Addictive"}, 3, 2, 900, () -> new ItemStack(net.minecraft.init.Items.egg), () -> new ItemStack(net.minecraft.init.Items.chicken), () -> new ItemStack(net.minecraft.init.Items.feather)),
+			new ic2.core.crop.GenericCropAdded("ender_blossom", "RichardG", 10, new int[]{5,0,2,1,6}, new String[]{"Ender","Flower","Shiny"}, 4, 1, 700, () -> new ItemStack(enderPearlDust), () -> new ItemStack(net.minecraft.init.Items.ender_pearl), () -> new ItemStack(net.minecraft.init.Items.ender_eye)),
+			new ic2.core.crop.GenericCropAdded("meat_rose", "VintageBeef", 7, new int[]{0,4,1,3,0}, new String[]{"Edible","Flower","Cow","Chicken","Pig","Sheep"}, 4, 1, 1500, () -> new ItemStack(net.minecraft.init.Items.dye, 1, 1), () -> new ItemStack(net.minecraft.init.Items.beef), () -> new ItemStack(net.minecraft.init.Items.porkchop), () -> new ItemStack(net.minecraft.init.Items.chicken)),
+			new ic2.core.crop.GenericCropAdded("milk_wart", "Mr. Brain", 6, new int[]{0,3,0,1,0}, new String[]{"Edible","Milk","Cow"}, 3, 1, 900, () -> new ItemStack(milkWartItem)),
+			new ic2.core.crop.GenericCropAdded("oil_berries", "Spacetoad", 9, new int[]{6,1,2,1,12}, new String[]{"Fire","Dark","Reed","Rotten","Coal","Oil"}, 3, 1, 700, () -> new ItemStack(oilBerryItem)),
+			new ic2.core.crop.GenericCropAdded("slime_plant", "Neowulf", 6, new int[]{3,0,0,0,2}, new String[]{"Slime","Bouncy","Sticky","Bush"}, 4, 3, 700, () -> new ItemStack(net.minecraft.init.Items.slime_ball)),
+			new ic2.core.crop.GenericCropAdded("spidernip", "Mr. Kenny", 4, new int[]{2,1,4,1,3}, new String[]{"Toxic","Silk","Spider","Flower","Ingredient","Addictive"}, 4, 1, 600, () -> new ItemStack(net.minecraft.init.Items.string), () -> new ItemStack(net.minecraft.init.Items.spider_eye), () -> new ItemStack(net.minecraft.init.Blocks.web)),
+			new ic2.core.crop.GenericCropAdded("tearstalks", "Neowulf", 8, new int[]{1,2,0,0,0}, new String[]{"Healing","Nether","Ingredient","Reed","Ghast"}, 4, 1, 700, () -> new ItemStack(net.minecraft.init.Items.ghast_tear)),
+			new ic2.core.crop.GenericCropAdded("withereed", "CovertJaguar", 8, new int[]{2,0,4,1,3}, new String[]{"Fire","Undead","Reed","Coal","Rotten","Wither"}, 4, 1, 700, () -> Ic2Items.coalDust.copy(), () -> new ItemStack(net.minecraft.init.Items.coal)),
+			new ic2.core.crop.GenericCropAdded("flax", "Unknown", 4, new int[]{0,0,1,2,0}, new String[]{"Flax","Vine","String"}, 4, 1, 700, () -> new ItemStack(net.minecraft.init.Items.string)),
+		};
+		for (int i = 0; i < cards.length; i++)
+		{
+			ic2.api.crops.Crops.instance.registerCrop(cards[i], 40 + i);
+		}
+		Object[][] seeds = {
+			{new ItemStack(net.minecraft.init.Items.blaze_powder, 1, 32767), 0},
+			{new ItemStack(net.minecraft.init.Items.leather, 1, 32767), 2},
+			{new ItemStack(net.minecraft.init.Items.gunpowder, 1, 32767), 4},
+			{new ItemStack(net.minecraft.init.Items.egg, 1, 32767), 6},
+			{new ItemStack(net.minecraft.init.Items.slime_ball, 1, 32767), 11},
+			{new ItemStack(net.minecraft.init.Items.string, 1, 32767), 12},
+			{new ItemStack(net.minecraft.init.Items.ghast_tear, 1, 32767), 13},
+			{new ItemStack(net.minecraft.init.Items.string, 1, 32767), 15},
+		};
+		for (Object[] seed : seeds)
+		{
+			ic2.api.crops.Crops.instance.registerBaseSeed((ItemStack) seed[0], cards[(Integer) seed[1]], 1, 1, 1, 1);
+		}
 	}
 
 	public static void loadRecipes()
