@@ -164,6 +164,7 @@ jobs:
       # accepts the legacy recipe API (flavour log line present, no
       # 1.12.2-layout complaints, server reaches Done).
       - name: Smoke test with UniDict (optional)
+        id: unidict_smoke
         timeout-minutes: 25
         continue-on-error: true
         env:
@@ -171,6 +172,26 @@ jobs:
         run: |
           bash scripts/smoke_test_unidict.sh "$(ls build/release/*-client.jar | head -1)" 2>&1 | tee unidict-smoke.log
           exit ${PIPESTATUS[0]}
+
+      # continue-on-error above absorbs a UniDict smoke failure into the
+      # step outcome; surface it as a commit comment so it cannot pass
+      # unnoticed (the release itself stays unblocked, per the task).
+      - name: Report UniDict smoke failure as a commit comment
+        if: always() && steps.unidict_smoke.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "UniDict smoke test FAILED (optional step, release not blocked). Log tail:"
+            echo
+            tail -c 20000 unidict-smoke.log 2>/dev/null || true
+            if [ -f unidict-server.log ]; then
+              echo
+              echo "===== unidict-server.log (tail) ====="
+              tail -c 20000 unidict-server.log
+            fi
+          } > unidict-failure.log
+          gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -f body="$(cat unidict-failure.log)" || true
 
       - name: Publish build log tail as a commit comment (on failure)
         if: failure()
