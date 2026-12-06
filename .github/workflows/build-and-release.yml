@@ -102,6 +102,15 @@ jobs:
           bash ./gradlew setupCIWorkspace --stacktrace --no-daemon 2>&1 | tee gradle-setup.log
           exit ${PIPESTATUS[0]}
 
+      # Static audit of added content: every added block/item icon must
+      # resolve to a real PNG and every display-name key must exist in
+      # en_US/ru_RU. The server smoke test cannot catch magenta
+      # missing-texture cubes or raw unlocalized names (client-only).
+      - name: Check added content (icons + localization)
+        run: |
+          python3 scripts/check_added_content.py 2>&1 | tee content-check.log
+          exit ${PIPESTATUS[0]}
+
       - name: Build release jars (client + server, with verification)
         run: |
           bash ./gradlew release --stacktrace --no-daemon 2>&1 | tee gradle-release.log
@@ -130,7 +139,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           : > build-failure.log
-          for f in gradle-setup.log gradle-release.log checker.log smoke.log smoke-server.log; do
+          for f in gradle-setup.log gradle-release.log checker.log content-check.log smoke.log smoke-server.log; do
             if [ -f "$f" ]; then
               echo "===== $f (tail) =====" >> build-failure.log
               tail -c 25000 "$f" >> build-failure.log

@@ -40,7 +40,7 @@ public class BlockTradingTerminal extends BlockContainer {
 
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        String base = "ic2:blocks/personal/trading_terminal_";
+        String base = "ic2:personal/trading_terminal_";
         this.frontIcon = register.registerIcon(base + "front");
         this.sideIcon = register.registerIcon(base + "leftrightback");
         this.topIcon = register.registerIcon(base + "top");

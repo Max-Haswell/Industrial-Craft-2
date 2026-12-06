@@ -38,9 +38,9 @@ public class BlockSteamRepressurizer extends BlockContainer {
 
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        this.sideIcon = register.registerIcon("ic2:blocks/machine/fluid/tank_side");
-        this.topIcon = register.registerIcon("ic2:blocks/machine/fluid/tank_top");
-        this.bottomIcon = register.registerIcon("ic2:blocks/machine/fluid/tank_bottom");
+        this.sideIcon = register.registerIcon("ic2:machine/fluid/tank_side");
+        this.topIcon = register.registerIcon("ic2:machine/fluid/tank_top");
+        this.bottomIcon = register.registerIcon("ic2:machine/fluid/tank_bottom");
     }
 
     @SideOnly(Side.CLIENT)

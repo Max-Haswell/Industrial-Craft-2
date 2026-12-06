@@ -60,11 +60,11 @@ public class BlockTank extends BlockContainer {
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
         if (this.baseTextures) {
-            this.sideIcon = register.registerIcon("ic2:blocks/machine/fluid/tank_side");
-            this.capIcon = register.registerIcon("ic2:blocks/machine/fluid/tank_bottom");
+            this.sideIcon = register.registerIcon("ic2:machine/fluid/tank_side");
+            this.capIcon = register.registerIcon("ic2:machine/fluid/tank_bottom");
         } else {
-            this.sideIcon = register.registerIcon("ic2:blocks/storage/bronze_tank_side");
-            this.capIcon = register.registerIcon("ic2:blocks/storage/bronze_tank_cap");
+            this.sideIcon = register.registerIcon("ic2:storage/bronze_tank_side");
+            this.capIcon = register.registerIcon("ic2:storage/bronze_tank_cap");
         }
     }
 

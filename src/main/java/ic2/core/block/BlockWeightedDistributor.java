@@ -48,8 +48,8 @@ public class BlockWeightedDistributor extends BlockContainer {
         String base = this.fluid
                 ? "machine/fluid/weighted_fluid_distributor"
                 : "machine/misc/weighted_item_distributor";
-        this.inIcon = register.registerIcon("ic2:blocks/" + base + "_in");
-        this.outIcon = register.registerIcon("ic2:blocks/" + base + "_out");
+        this.inIcon = register.registerIcon("ic2:" + base + "_in");
+        this.outIcon = register.registerIcon("ic2:" + base + "_out");
     }
 
     @SideOnly(Side.CLIENT)

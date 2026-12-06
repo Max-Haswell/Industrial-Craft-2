@@ -36,7 +36,7 @@ public class BlockUuAssemblyBench extends BlockContainer {
 
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        String base = "ic2:blocks/machine/uu/uu_assembly_bench_";
+        String base = "ic2:machine/uu/uu_assembly_bench_";
         this.sideIcon = register.registerIcon(base + "side");
         this.topIcon = register.registerIcon(base + "top");
         this.bottomIcon = register.registerIcon(base + "bottom");

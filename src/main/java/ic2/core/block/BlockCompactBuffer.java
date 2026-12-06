@@ -33,7 +33,7 @@ public class BlockCompactBuffer extends BlockContainer {
 
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        this.blockIcon = register.registerIcon("ic2:blocks/machine/misc/item_buffer_2");
+        this.blockIcon = register.registerIcon("ic2:machine/misc/item_buffer_2");
     }
 
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player,

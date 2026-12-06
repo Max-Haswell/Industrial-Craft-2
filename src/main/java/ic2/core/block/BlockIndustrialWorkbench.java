@@ -45,7 +45,7 @@ public class BlockIndustrialWorkbench extends BlockContainer {
 
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        String base = "ic2:blocks/machine/misc/industrial_workbench_";
+        String base = "ic2:machine/misc/industrial_workbench_";
         this.frontIcon = register.registerIcon(base + "front");
         this.backIcon = register.registerIcon(base + "back");
         this.leftIcon = register.registerIcon(base + "left");

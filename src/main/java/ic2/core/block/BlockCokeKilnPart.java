@@ -40,7 +40,7 @@ public class BlockCokeKilnPart extends BlockContainer {
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
         this.blockIcon = register.registerIcon(
-                "ic2:blocks/steam/" + (this.grate ? "coke_kiln_grate" : "coke_kiln_hatch"));
+                "ic2:steam/" + (this.grate ? "coke_kiln_grate" : "coke_kiln_hatch"));
     }
 
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player,

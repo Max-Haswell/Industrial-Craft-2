@@ -43,10 +43,10 @@ public class BlockChunkLoader extends BlockContainer {
 
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        this.sideIcon = register.registerIcon("ic2:blocks/machine/chunk_loader_side");
-        this.sideActiveIcon = register.registerIcon("ic2:blocks/machine/chunk_loader_side_active");
-        this.topIcon = register.registerIcon("ic2:blocks/machine/chunk_loader_top");
-        this.bottomIcon = register.registerIcon("ic2:blocks/machine/chunk_loader_bottom");
+        this.sideIcon = register.registerIcon("ic2:machine/chunk_loader_side");
+        this.sideActiveIcon = register.registerIcon("ic2:machine/chunk_loader_side_active");
+        this.topIcon = register.registerIcon("ic2:machine/chunk_loader_top");
+        this.bottomIcon = register.registerIcon("ic2:machine/chunk_loader_bottom");
     }
 
     @SideOnly(Side.CLIENT)

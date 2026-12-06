@@ -46,7 +46,7 @@ public class BlockReactorCoolantInjector extends BlockContainer {
 
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        String base = "ic2:blocks/machine/misc/" + (this.lapis ? "rci_lzh_" : "rci_rsh_");
+        String base = "ic2:machine/misc/" + (this.lapis ? "rci_lzh_" : "rci_rsh_");
         this.sidesIcon = register.registerIcon(base + "sides");
         this.backIcon = register.registerIcon(base + "back");
     }

@@ -43,9 +43,9 @@ public class BlockCokeKiln extends BlockContainer {
 
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        this.frontIcon = register.registerIcon("ic2:blocks/steam/coke_kiln");
-        this.frontActiveIcon = register.registerIcon("ic2:blocks/steam/coke_kiln_active");
-        this.bricksIcon = register.registerIcon("ic2:blocks/steam/refractory_bricks");
+        this.frontIcon = register.registerIcon("ic2:steam/coke_kiln");
+        this.frontActiveIcon = register.registerIcon("ic2:steam/coke_kiln_active");
+        this.bricksIcon = register.registerIcon("ic2:steam/refractory_bricks");
     }
 
     @SideOnly(Side.CLIENT)

@@ -65,7 +65,7 @@ public class BlockStorageBox extends BlockContainer {
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
         String base = this.iridium ? "storage_box_iridium" : "storage_box";
-        this.blockIcon = register.registerIcon("ic2:blocks/storage/" + base);
+        this.blockIcon = register.registerIcon("ic2:storage/" + base);
     }
 
     @SideOnly(Side.CLIENT)

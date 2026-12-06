@@ -61,9 +61,9 @@ public class BlockFluidPipe extends BlockContainer {
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
         for (int i = 0; i < 4; i++) {
-            this.sizeIcons[i] = register.registerIcon("ic2:blocks/transport/pipe_" + SIZES[i]);
+            this.sizeIcons[i] = register.registerIcon("ic2:transport/pipe_" + SIZES[i]);
         }
-        this.sideIcon = register.registerIcon("ic2:blocks/transport/pipe_side");
+        this.sideIcon = register.registerIcon("ic2:transport/pipe_side");
     }
 
     @SideOnly(Side.CLIENT)
