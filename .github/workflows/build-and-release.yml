@@ -115,13 +115,22 @@ jobs:
           python3 scripts/check_jar_metadata.py build/release 2>&1 | tee checker.log
           exit ${PIPESTATUS[0]}
 
+      # Boot a real dedicated server with the client flavour jar: several
+      # historical crashes (bad shapeless recipe, duplicate registration)
+      # only appear when the game actually runs, not at compile time.
+      - name: Runtime smoke test (dedicated server boot)
+        timeout-minutes: 25
+        run: |
+          bash scripts/smoke_test_server.sh "$(ls build/release/*-client.jar | head -1)" 2>&1 | tee smoke.log
+          exit ${PIPESTATUS[0]}
+
       - name: Publish build log tail as a commit comment (on failure)
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           : > build-failure.log
-          for f in gradle-setup.log gradle-release.log checker.log; do
+          for f in gradle-setup.log gradle-release.log checker.log smoke.log smoke-server.log; do
             if [ -f "$f" ]; then
               echo "===== $f (tail) =====" >> build-failure.log
               tail -c 25000 "$f" >> build-failure.log
