@@ -22,9 +22,26 @@ public class TextureProfiles {
         }
     }
 
+    @SuppressWarnings("unchecked")
     public static void applyClient() {
-        if (isClassicSelected()) {
-            Minecraft.getMinecraft().defaultResourcePacks.add(new ClassicTexturePack());
+        if (!isClassicSelected()) {
+            return;
+        }
+        try {
+            java.lang.reflect.Field packs = null;
+            for (String name : new String[]{"defaultResourcePacks", "field_110449_ao"}) {
+                try {
+                    packs = Minecraft.class.getDeclaredField(name);
+                    break;
+                } catch (NoSuchFieldException ignored) {
+                }
+            }
+            if (packs == null) {
+                return;
+            }
+            packs.setAccessible(true);
+            ((java.util.List) packs.get(Minecraft.getMinecraft())).add(new ClassicTexturePack());
+        } catch (Throwable ignored) {
         }
     }
 }
