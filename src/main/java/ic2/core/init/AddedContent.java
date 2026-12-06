@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 26: trading terminal.
+	public static Block tradingTerminalBlock;
+
 	// Point 25: batch crafter.
 	public static Block batchCrafterBlock;
 
@@ -206,6 +209,8 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityIndustrialWorkbenchAdded.class, "IndustrialWorkbenchAdded");
 		batchCrafterBlock = new ic2.core.block.BlockBatchCrafter();
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityBatchCrafterAdded.class, "BatchCrafterAdded");
+		tradingTerminalBlock = new ic2.core.block.BlockTradingTerminal();
+		GameRegistry.registerTileEntity(ic2.core.block.personal.TileEntityTradingTerminalAdded.class, "TradingTerminalAdded");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
 				{
@@ -493,6 +498,12 @@ public class AddedContent
 				" I ", "ACA", "HWH", 'I', new ItemStack(industrialWorkbenchBlock),
 				'A', Ic2Items.advancedMachine.copy(), 'C', "circuitAdvanced", 'H', Ic2Items.ForgeHammer.copy(),
 				'W', Ic2Items.wrench.copy()));
+
+		// Point 26: trading terminal (no 2.8.222 recipe exists in
+		// upstream ini files; this recipe is an addition of this port).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(tradingTerminalBlock),
+				"CPC", "PMP", "CPC", 'C', "circuitAdvanced", 'P', Ic2Items.plateiron.copy(),
+				'M', Ic2Items.tradeOMat.copy()));
 	}
 
 	/**
