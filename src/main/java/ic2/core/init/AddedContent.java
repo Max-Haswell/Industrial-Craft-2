@@ -539,17 +539,17 @@ public class AddedContent
 
 		// Point 29: fluid pipes (2.8.222 crafting patterns, meta = type*4+size).
 		GameRegistry.addRecipe(new ItemStack(fluidPipeBlock, 6, 0),
-				"CCC", "   ", "CCC", 'C', Ic2Items.casingbronze.copy()));
+				"CCC", "   ", "CCC", 'C', Ic2Items.casingbronze.copy());
 		GameRegistry.addRecipe(new ItemStack(fluidPipeBlock, 3, 1),
-				"C C", "C C", "C C", 'C', Ic2Items.casingbronze.copy()));
+				"C C", "C C", "C C", 'C', Ic2Items.casingbronze.copy());
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(fluidPipeBlock, 2, 2),
 				"PPP", "   ", "PPP", 'P', "plateBronze"));
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(fluidPipeBlock, 1, 3),
 				"P P", "P P", "P P", 'P', "plateBronze"));
 		GameRegistry.addRecipe(new ItemStack(fluidPipeBlock, 6, 4),
-				"CCC", "   ", "CCC", 'C', new ItemStack(steelCasing)));
+				"CCC", "   ", "CCC", 'C', new ItemStack(steelCasing));
 		GameRegistry.addRecipe(new ItemStack(fluidPipeBlock, 3, 5),
-				"C C", "C C", "C C", 'C', new ItemStack(steelCasing)));
+				"C C", "C C", "C C", 'C', new ItemStack(steelCasing));
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(fluidPipeBlock, 2, 6),
 				"PPP", "   ", "PPP", 'P', new ItemStack(steelPlate)));
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(fluidPipeBlock, 1, 7),
