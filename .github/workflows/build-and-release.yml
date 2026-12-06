@@ -36,6 +36,15 @@ jobs:
       - name: Static flavour-isolation check
         run: python3 scripts/check_variant_isolation.py
 
+      # UniDict P2: API_FLAVOUR must match the recipe API layout in the
+      # tree. Fails the build before any compilation if someone adds the
+      # 1.12.2-layout classes (or flips the marker) without updating the
+      # other side - the marker change requires notifying UniDict first.
+      - name: Check API flavour consistency (UniDict)
+        run: |
+          python3 scripts/check_api_contract.py source 2>&1 | tee api-flavour.log
+          exit ${PIPESTATUS[0]}
+
       # The upstream IC2 2.2.828 -dev jar is not committed to this repo
       # (the main jar in lib/ is); fetch it from the IC2 maven repo when
       # missing (md5 verified), for local builds download it manually from
@@ -124,6 +133,23 @@ jobs:
           python3 scripts/check_jar_metadata.py build/release 2>&1 | tee checker.log
           exit ${PIPESTATUS[0]}
 
+      # UniDict P1: the legacy recipe API reaches the release jars only via
+      # the upstream zipTree overlay, so its silent disappearance would not
+      # fail compilation. Verify the API classes, the Recipes fields and
+      # the API_FLAVOUR constant in EVERY jar (client, server, dev, api).
+      - name: Check API contract in release jars (UniDict)
+        run: |
+          python3 scripts/check_api_contract.py jars build/release 2>&1 | tee api-contract.log
+          exit ${PIPESTATUS[0]}
+
+      # UniDict P3: regression test that Recipes.<manager>.getRecipes()
+      # stays mutable through put() - UniDict replaces machine outputs
+      # that way and would silently stop working if it ever broke.
+      - name: Recipe API mutability test (UniDict)
+        run: |
+          bash scripts/test_recipe_api.sh 2>&1 | tee recipe-mutability.log
+          exit ${PIPESTATUS[0]}
+
       # Boot a real dedicated server with the client flavour jar: several
       # historical crashes (bad shapeless recipe, duplicate registration)
       # only appear when the game actually runs, not at compile time.
@@ -133,13 +159,26 @@ jobs:
           bash scripts/smoke_test_server.sh "$(ls build/release/*-client.jar | head -1)" 2>&1 | tee smoke.log
           exit ${PIPESTATUS[0]}
 
+      # UniDict P6 (optional, never blocks the release): boot the server
+      # with the latest UniDict release next to the fork and check UniDict
+      # accepts the legacy recipe API (flavour log line present, no
+      # 1.12.2-layout complaints, server reaches Done).
+      - name: Smoke test with UniDict (optional)
+        timeout-minutes: 25
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bash scripts/smoke_test_unidict.sh "$(ls build/release/*-client.jar | head -1)" 2>&1 | tee unidict-smoke.log
+          exit ${PIPESTATUS[0]}
+
       - name: Publish build log tail as a commit comment (on failure)
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           : > build-failure.log
-          for f in gradle-setup.log gradle-release.log checker.log content-check.log smoke.log smoke-server.log; do
+          for f in gradle-setup.log gradle-release.log checker.log content-check.log api-flavour.log api-contract.log recipe-mutability.log smoke.log smoke-server.log unidict-smoke.log unidict-server.log; do
             if [ -f "$f" ]; then
               echo "===== $f (tail) =====" >> build-failure.log
               tail -c 25000 "$f" >> build-failure.log

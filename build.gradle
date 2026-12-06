@@ -42,7 +42,7 @@ apply plugin: 'forge'
 // encoding ('s' element references CONSTANT_Utf8 directly, not
 // CONSTANT_String - the JVM threw AnnotationFormatError otherwise).
 // Keep IC2.java VERSION strings and src/main/resources/mcmod.info in sync.
-version = "2.2.881-experimental"
+version = "2.2.882-experimental"
 
 // Upstream IC2 build this patchset is based on. The lib/ artifacts keep
 // their original upstream names regardless of our release version above.
@@ -213,6 +213,38 @@ task devJar(type: Jar) {
 	}
 }
 
+// API-only jar (requested by UniDict, IC2-FORK-TASK-2 item P5): just
+// ic2/api/** + ic2/core/AdvRecipe*.class, so addons can compile against the
+// recipe API without the 6 MB dev jar on the classpath. Built from the same
+// two sources as the release jars: our compiled classes first (they carry
+// RecipeApiVersion, Info and Recipes incl. the blockCutter alias), then the
+// very same upstream zipTree the flavour jars overlay, with the same
+// EXCLUDE duplicate handling. Like the dev jar it is a compile-time
+// classpath only and is NOT reobfuscated - do not drop it into mods/.
+task apiJar(type: Jar) {
+	description = "API-only jar (Industrial.Craft.2-<releaseVersion>-api.jar): ic2/api/** + AdvRecipe classes, for addon compile classpaths (UniDict)"
+	group = "build"
+
+	baseName = 'Industrial.Craft.2'
+	version = releaseVersion
+	classifier = 'api'
+	dependsOn compileJava, processResources
+
+	from(sourceSets.main.output) {
+		include 'ic2/api/**'
+		include 'ic2/core/AdvRecipe*.class'
+	}
+	from(zipTree(ic2OriginalJar)) {
+		include 'ic2/api/**'
+		include 'ic2/core/AdvRecipe*.class'
+	}
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+	manifest {
+		attributes 'IC2-Variant': 'api'
+	}
+}
+
 // ForgeGradle 1.2 only reobfuscates the default `jar` task (registered in
 // its delayedTaskConfig). Register the flavour jars too: without MCP -> SRG
 // remapping they ship dev (MCP) names, and IC2's static environment probe
@@ -368,14 +400,14 @@ task verifyServerJar {
 // for publishing (the GitHub workflow attaches build/release/*.jar to the
 // GitHub Release for a version tag).
 task release {
-	description = "Builds the release jars: client (no EventHelper) + server (EventHelper required), into build/release/"
+	description = "Builds the release jars: client (no EventHelper), server (EventHelper required), dev and API-only, into build/release/"
 	group = "release"
-	dependsOn clientJar, serverJar, devJar, 'reobf', injectPatchedCoremod, verifyClientJar, verifyServerJar
+	dependsOn clientJar, serverJar, devJar, apiJar, 'reobf', injectPatchedCoremod, verifyClientJar, verifyServerJar
 
 	doLast {
 		File outDir = file("$buildDir/release")
 		outDir.mkdirs()
-		[clientJar, serverJar, devJar].each { jarTask ->
+		[clientJar, serverJar, devJar, apiJar].each { jarTask ->
 			File target = new File(outDir, jarTask.archiveName)
 			target.bytes = jarTask.archivePath.bytes
 			logger.lifecycle("Release jar: ${target.path}")

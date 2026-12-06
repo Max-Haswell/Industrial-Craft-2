@@ -13,6 +13,15 @@
 # a plain Forge server does not provide). All mod-init code paths that
 # crashed in the past (registrations, recipes, crops, achievements) are
 # shared between the flavours.
+#
+# Optional environment:
+#   SMOKE_EXTRA_MODS  colon-separated extra jar paths to drop into mods/
+#   SMOKE_REQUIRE     semicolon-separated substrings that MUST appear in
+#                     the server log
+#   SMOKE_FORBID      semicolon-separated extra substrings that must NOT
+#                     appear in the server log
+#   SMOKE_FAIL_LOG    file name for the copied server log on failure
+#                     (default: smoke-server.log)
 set -uo pipefail
 
 IC2_JAR="$(realpath "${1:?usage: smoke_test_server.sh <ic2-jar>}")"
@@ -31,6 +40,13 @@ java -jar installer.jar --installServer > install.log 2>&1 || {
 
 mkdir -p mods
 cp "$IC2_JAR" mods/
+if [ -n "${SMOKE_EXTRA_MODS:-}" ]; then
+    IFS=':' read -ra extra_mods <<< "$SMOKE_EXTRA_MODS"
+    for mod in "${extra_mods[@]}"; do
+        echo "== extra mod: $mod =="
+        cp "$mod" mods/
+    done
+fi
 echo "eula=true" > eula.txt
 printf 'online-mode=false\nlevel-name=world\n' > server.properties
 
@@ -96,11 +112,32 @@ for pattern in "has been registered twice" "Invalid shapeless recipy" \
         fail=1
     fi
 done
+if [ -n "${SMOKE_FORBID:-}" ]; then
+    IFS=';' read -ra forbid_patterns <<< "$SMOKE_FORBID"
+    for pattern in "${forbid_patterns[@]}"; do
+        if grep -qF "$pattern" server.log; then
+            echo "FAIL: log must not contain '$pattern':"
+            grep -m3 -nF "$pattern" server.log
+            fail=1
+        fi
+    done
+fi
+if [ -n "${SMOKE_REQUIRE:-}" ]; then
+    IFS=';' read -ra require_patterns <<< "$SMOKE_REQUIRE"
+    for pattern in "${require_patterns[@]}"; do
+        if grep -qF "$pattern" server.log; then
+            echo "OK: log contains '$pattern'"
+        else
+            echo "FAIL: log does not contain required '$pattern'"
+            fail=1
+        fi
+    done
+fi
 
 if [ "$fail" = 1 ]; then
     echo "===== server.log (tail) ====="
     tail -120 server.log
-    cp server.log "$OLDPWD/smoke-server.log" 2>/dev/null || true
+    cp server.log "$OLDPWD/${SMOKE_FAIL_LOG:-smoke-server.log}" 2>/dev/null || true
     exit 1
 fi
 echo "SMOKE TEST OK: server booted, soaked and stopped cleanly"

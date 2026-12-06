@@ -499,6 +499,27 @@ def main():
         raise SystemExit(f"No JARs found in {release_dir}")
     failed = False
     for jar in jars:
+        if jar.name.endswith("-api.jar"):
+            # API-only jar (UniDict, IC2-FORK-TASK-2 P5): carries just
+            # ic2/api/** + AdvRecipe classes by design, so the full-mod
+            # checks (nested EJML, mcmod.info, content) do not apply. The
+            # API contract itself is verified by check_api_contract.py.
+            with zipfile.ZipFile(jar) as z:
+                names = z.namelist()
+                problems = []
+                if "ic2/api/recipe/RecipeApiVersion.class" not in names:
+                    problems.append("api jar misses ic2/api/recipe/RecipeApiVersion.class")
+                if "ic2/api/recipe/Recipes.class" not in names:
+                    problems.append("api jar misses ic2/api/recipe/Recipes.class")
+                if "ic2/core/IC2.class" in names:
+                    problems.append("api jar must not contain the full mod (ic2/core/IC2.class found)")
+            if problems:
+                failed = True
+                for problem in problems:
+                    print(f"FAIL {jar.name}: {problem}")
+            else:
+                print(f"OK {jar.name}: API-only jar (full-mod checks skipped)")
+            continue
         if jar.name.endswith("-dev.jar"):
             # Dev jar (UniDict, IC2-FORK-TASK): MCP-named by design, so the
             # SRG-oriented checks in check_jar do not apply. It only has to
