@@ -350,6 +350,11 @@ def check_jar(path):
             "assets/ic2/textures/blocks/steam/coke_kiln_active.png",
             "assets/ic2/textures/blocks/steam/refractory_bricks.png",
             "assets/ic2/textures/gui/container/coke_kiln.png",
+            "ic2/core/block/BlockSteamRepressurizer.class",
+            "ic2/core/block/machine/tileentity/TileEntitySteamRepressurizerAdded.class",
+            "ic2/core/block/machine/container/ContainerSteamRepressurizer.class",
+            "ic2/core/block/machine/gui/GuiSteamRepressurizer.class",
+            "assets/ic2/textures/gui/container/steam_repressurizer.png",
         )
         for entry in added_entries:
             if entry not in names:
@@ -365,7 +370,7 @@ def check_jar(path):
                           b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke",
                           b"itemIodine", b"itemJetpackAttachmentPlate",
                           b"fluidHydrogen", b"fluidOxygen", b"FluidElectrolyzer", b"fluidCreosote", b"fluidHeavyWater", b"fluidMilk",
-                          b"wooden_storage_box", b"StorageBox", b"bronze_tank", b"TankIridium", b"chunkLoaderBlock", b"ChunkLoaderAdded", b"compactBufferBlock", b"CompactItemBuffer", b"weightedItemDistributorBlock", b"WeightedItemDistributorAdded", b"weightedFluidDistributorBlock", b"WeightedFluidDistributorAdded", b"cokeKilnBlock", b"CokeKilnAdded", b"refractory_bricks"):
+                          b"wooden_storage_box", b"StorageBox", b"bronze_tank", b"TankIridium", b"chunkLoaderBlock", b"ChunkLoaderAdded", b"compactBufferBlock", b"CompactItemBuffer", b"weightedItemDistributorBlock", b"WeightedItemDistributorAdded", b"weightedFluidDistributorBlock", b"WeightedFluidDistributorAdded", b"cokeKilnBlock", b"CokeKilnAdded", b"refractory_bricks", b"steamRepressurizerBlock", b"SteamRepressurizerAdded"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
             # Items with their own classes carry their registry name in

@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 23: steam re-pressurizer.
+	public static Block steamRepressurizerBlock;
+
 	// Point 22: coke kiln multiblock (controller, hatch, grate and
 	// refractory bricks).
 	public static Block refractoryBricks;
@@ -191,6 +194,8 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.steam.tileentity.TileEntityCokeKilnAdded.class, "CokeKilnAdded");
 		GameRegistry.registerTileEntity(ic2.core.block.steam.tileentity.TileEntityCokeKilnHatchAdded.class, "CokeKilnHatchAdded");
 		GameRegistry.registerTileEntity(ic2.core.block.steam.tileentity.TileEntityCokeKilnGrateAdded.class, "CokeKilnGrateAdded");
+		steamRepressurizerBlock = new ic2.core.block.BlockSteamRepressurizer();
+		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntitySteamRepressurizerAdded.class, "SteamRepressurizerAdded");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
 				{
@@ -457,6 +462,15 @@ public class AddedContent
 				new ItemStack(refractoryBricks), new ItemStack(net.minecraft.init.Blocks.trapdoor));
 		GameRegistry.addShapelessRecipe(new ItemStack(cokeKilnGrateBlock),
 				new ItemStack(refractoryBricks), new ItemStack(net.minecraft.init.Blocks.iron_bars));
+
+		// Point 23: steam re-pressurizer (2.8.222 crafting pattern,
+		// both tank variants upstream accepts).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steamRepressurizerBlock),
+				"III", "TBT", "ICI", 'I', Ic2Items.casingiron.copy(), 'T', new ItemStack(ironTank),
+				'B', Ic2Items.copperboiler.copy(), 'C', Ic2Items.heatconductor.copy()));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steamRepressurizerBlock),
+				"III", "TBT", "ICI", 'I', Ic2Items.casingiron.copy(), 'T', new ItemStack(baseTank),
+				'B', Ic2Items.copperboiler.copy(), 'C', Ic2Items.heatconductor.copy()));
 	}
 
 	/**

@@ -42,7 +42,7 @@ apply plugin: 'forge'
 // encoding ('s' element references CONSTANT_Utf8 directly, not
 // CONSTANT_String - the JVM threw AnnotationFormatError otherwise).
 // Keep IC2.java VERSION strings and src/main/resources/mcmod.info in sync.
-version = "2-2.2.862-experimental"
+version = "2-2.2.863-experimental"
 
 // Upstream IC2 build this patchset is based on. The lib/ artifacts keep
 // their original upstream names regardless of our release version above.
