@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 18: chunk loader.
+	public static Block chunkLoaderBlock;
+
 	// Point 17: tanks (base electric-style + four storage tiers,
 	// contents stay in the drop).
 	public static Block baseTank;
@@ -157,6 +160,24 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityTankAdded.Iron.class, "TankIron");
 		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityTankAdded.Steel.class, "TankSteel");
 		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityTankAdded.Iridium.class, "TankIridium");
+		chunkLoaderBlock = new ic2.core.block.BlockChunkLoader();
+		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityChunkLoaderAdded.class, "ChunkLoaderAdded");
+		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
+				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
+				{
+					public void ticketsLoaded(java.util.List<net.minecraftforge.common.ForgeChunkManager.Ticket> tickets, net.minecraft.world.World world)
+					{
+						for (net.minecraftforge.common.ForgeChunkManager.Ticket ticket : tickets)
+						{
+							net.minecraft.nbt.NBTTagCompound data = ticket.getModData();
+							net.minecraft.tileentity.TileEntity te = world.getTileEntity(data.getInteger("x"), data.getInteger("y"), data.getInteger("z"));
+							if (te instanceof ic2.core.block.machine.tileentity.TileEntityChunkLoaderAdded)
+							{
+								((ic2.core.block.machine.tileentity.TileEntityChunkLoaderAdded) te).attachTicket(ticket);
+							}
+						}
+					}
+				});
 		initFluids();
 	}
 
@@ -372,6 +393,11 @@ public class AddedContent
 				"PUP", "U U", "PUP", 'P', "plateSteel", 'U', Ic2Items.cell.copy()));
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(iridiumTank),
 				"PUP", "U U", "PUP", 'P', Ic2Items.iridiumPlate.copy(), 'U', Ic2Items.cell.copy()));
+
+		// Point 18: chunk loader (2.8.222 crafting pattern).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(chunkLoaderBlock),
+				"TET", "LML", "TCT", 'T', "plateTin", 'E', new ItemStack(net.minecraft.init.Items.ender_pearl),
+				'L', new ItemStack(net.minecraft.init.Items.dye, 1, 4), 'M', Ic2Items.machine.copy(), 'C', "circuitBasic"));
 	}
 
 	/**

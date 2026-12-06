@@ -2,7 +2,6 @@ package ic2.core.block.storage.tileentity;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import ic2.api.energy.tile.IEnergySink;
 import ic2.core.IHasGui;
 import ic2.core.Ic2Items;
 import ic2.core.block.TileEntityInventory;

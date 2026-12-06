@@ -313,6 +313,13 @@ def check_jar(path):
             "assets/ic2/textures/blocks/storage/bronze_tank_cap.png",
             "assets/ic2/textures/blocks/machine/fluid/tank_side.png",
             "assets/ic2/textures/gui/container/tank.png",
+            "ic2/core/block/BlockChunkLoader.class",
+            "ic2/core/block/machine/tileentity/TileEntityChunkLoaderAdded.class",
+            "ic2/core/block/machine/container/ContainerChunkLoader.class",
+            "ic2/core/block/machine/gui/GuiChunkLoader.class",
+            "assets/ic2/textures/blocks/machine/chunk_loader_side.png",
+            "assets/ic2/textures/blocks/machine/chunk_loader_side_active.png",
+            "assets/ic2/textures/gui/container/chunk_loader.png",
         )
         for entry in added_entries:
             if entry not in names:
@@ -328,7 +335,7 @@ def check_jar(path):
                           b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke",
                           b"itemIodine", b"itemJetpackAttachmentPlate",
                           b"fluidHydrogen", b"fluidOxygen", b"FluidElectrolyzer", b"fluidCreosote", b"fluidHeavyWater", b"fluidMilk",
-                          b"wooden_storage_box", b"StorageBox", b"bronze_tank", b"TankIridium"):
+                          b"wooden_storage_box", b"StorageBox", b"bronze_tank", b"TankIridium", b"chunk_loader", b"ChunkLoaderAdded"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
             # Items with their own classes carry their registry name in
