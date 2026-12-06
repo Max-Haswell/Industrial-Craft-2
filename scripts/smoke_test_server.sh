@@ -105,6 +105,7 @@ if ls crash-reports/*.txt >/dev/null 2>&1; then
 fi
 for pattern in "has been registered twice" "Invalid shapeless recipy" \
                "Encountered an unexpected exception" "Failed to register" \
+               "Unknown recipe class!" \
                "NoClassDefFoundError" "NoSuchMethodError" "NoSuchFieldError"; do
     if grep -q "$pattern" server.log; then
         echo "FAIL: log contains '$pattern':"
