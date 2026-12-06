@@ -111,11 +111,18 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         if (!world.isRemote) {
-            int next = (getSide(stack) + 1) % (SIDE_ALL + 1);
-            setSide(stack, next);
-            player.addChatMessage(new net.minecraft.util.ChatComponentText(
-                    "Side: " + (next == SIDE_ALL ? "all"
-                            : ForgeDirection.getOrientation(next).name().toLowerCase())));
+            if (player.isSneaking()) {
+                int next = (getSide(stack) + 1) % (SIDE_ALL + 1);
+                setSide(stack, next);
+                player.addChatMessage(new net.minecraft.util.ChatComponentText(
+                        "Side: " + (next == SIDE_ALL ? "all"
+                                : ForgeDirection.getOrientation(next).name().toLowerCase())));
+            } else if (stack.getItemDamage() % TYPES.length != 5) {
+                // Point 32: filter configuration GUI (not for the
+                // remote interface, which takes no filter).
+                ic2.core.IC2.platform.launchGui(player,
+                        new ic2.core.item.upgrade.HandHeldUpgradeFilter(player, stack));
+            }
         }
         return stack;
     }
@@ -129,13 +136,89 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
         return ItemStack.loadItemStackFromNBT(tag.getCompoundTag("filter"));
     }
 
+    /**
+     * Filter matching (point 32 settings): direct match against the
+     * filter stack, property comparison, or property range. Properties:
+     * 0 meta, 1 damage, 2 charge (EU), 3 ore dictionary, 4 NBT.
+     * NBT modes: 0 ignored, 1 fuzzy (ignores charge), 2 exact.
+     */
     public static boolean matchesFilter(ItemStack upgrade, ItemStack candidate) {
         ItemStack filter = getFilter(upgrade);
         if (filter == null || candidate == null) {
             return true;
         }
-        return candidate.getItem() == filter.getItem()
-                && candidate.getItemDamage() == filter.getItemDamage();
+        NBTTagCompound tag = upgrade.getTagCompound();
+        int mode = tag == null ? 0 : tag.getInteger("fMode");
+        int property = tag == null ? 0 : tag.getInteger("fProp");
+        int nbtMode = tag == null ? 0 : tag.getInteger("fNbt");
+        if (property == 3) {
+            return sharesOreEntry(filter, candidate);
+        }
+        if (candidate.getItem() != filter.getItem()) {
+            return false;
+        }
+        if (!nbtMatches(filter, candidate, nbtMode)) {
+            return false;
+        }
+        int candidateValue = propertyValue(property, candidate);
+        switch (mode) {
+            case 1: {
+                int op = tag == null ? 0 : tag.getInteger("fOp");
+                int value = tag == null ? 0 : tag.getInteger("fValue");
+                switch (op) {
+                    case 0: return candidateValue < value;
+                    case 1: return candidateValue <= value;
+                    case 2: return candidateValue > value;
+                    default: return candidateValue >= value;
+                }
+            }
+            case 2: {
+                int min = tag == null ? 0 : tag.getInteger("fMin");
+                int max = tag == null ? 0 : tag.getInteger("fMax");
+                return candidateValue >= min && candidateValue <= max;
+            }
+            default:
+                return property == 4 || candidate.getItemDamage() == filter.getItemDamage();
+        }
+    }
+
+    private static int propertyValue(int property, ItemStack stack) {
+        if (property == 2) {
+            return (int) ic2.api.item.ElectricItem.manager.getCharge(stack);
+        }
+        return stack.getItemDamage();
+    }
+
+    private static boolean nbtMatches(ItemStack filter, ItemStack candidate, int nbtMode) {
+        if (nbtMode == 0) {
+            return true;
+        }
+        NBTTagCompound a = filter.getTagCompound();
+        NBTTagCompound b = candidate.getTagCompound();
+        if (a == null || b == null) {
+            return a == b;
+        }
+        if (nbtMode == 2) {
+            return a.equals(b);
+        }
+        NBTTagCompound copyA = (NBTTagCompound) a.copy();
+        NBTTagCompound copyB = (NBTTagCompound) b.copy();
+        copyA.removeTag("charge");
+        copyB.removeTag("charge");
+        return copyA.equals(copyB);
+    }
+
+    private static boolean sharesOreEntry(ItemStack a, ItemStack b) {
+        int[] idsA = net.minecraftforge.oredict.OreDictionary.getOreIDs(a);
+        int[] idsB = net.minecraftforge.oredict.OreDictionary.getOreIDs(b);
+        for (int x : idsA) {
+            for (int y : idsB) {
+                if (x == y) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // IUpgradeItem

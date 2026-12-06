@@ -411,6 +411,10 @@ def check_jar(path):
             "assets/ic2/textures/items/upgrade/advanced_fluid_pulling.png",
             "assets/ic2/textures/items/upgrade/fluid_pulling.png",
             "assets/ic2/textures/items/upgrade/remote_interface.png",
+            "ic2/core/item/upgrade/HandHeldUpgradeFilter.class",
+            "ic2/core/item/upgrade/container/ContainerUpgradeFilter.class",
+            "ic2/core/item/upgrade/gui/GuiUpgradeFilter.class",
+            "assets/ic2/textures/gui/container/upgrade_filter.png",
         )
         for entry in added_entries:
             if entry not in names:
