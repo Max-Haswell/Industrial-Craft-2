@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 34: beetroot item.
+	public static Item beetrootItem;
+
 	// Point 33: crop harvest items.
 	public static Item bobsBerry;
 	public static Item milkWartItem;
@@ -294,7 +297,8 @@ public class AddedContent
 	public static void initItems()
 	{
 		OreDictionary.registerOre("blockSilver", new ItemStack(silverBlock));
-		bobsBerry = new ItemAdded("itemBobsBerry", "crop/bobs_yer_uncle_ranks_berry");
+		beetrootItem = new ic2.core.item.ItemAddedFood("itemBeetroot", "crop/beetroot", 1, 0.6F);
+	bobsBerry = new ItemAdded("itemBobsBerry", "crop/bobs_yer_uncle_ranks_berry");
 	milkWartItem = new ItemAdded("itemMilkWart", "crop/milk_wart");
 	oilBerryItem = new ItemAdded("itemOilBerry", "crop/oil_berry");
 	advancedUpgradeItem = new ic2.core.item.upgrade.ItemAdvancedUpgradeAdded();
@@ -374,6 +378,27 @@ public class AddedContent
 		{
 			ic2.api.crops.Crops.instance.registerBaseSeed((ItemStack) seed[0], cards[(Integer) seed[1]], 1, 1, 1, 1);
 		}
+
+		// Point 34: tree saplings on crops and beetroot.
+		String[] saplingNames = {"oak_sapling", "spruce_sapling", "birch_sapling", "jungle_sapling", "acacia_sapling", "dark_oak_sapling"};
+		for (int i = 0; i < saplingNames.length; i++)
+		{
+			final int meta = i;
+			ic2.core.crop.GenericCropAdded card = new ic2.core.crop.GenericCropAdded(
+					saplingNames[i], "Notch", 2, new int[]{0, 0, 1, 2, 0},
+					new String[]{"Tree", "Sapling", "Wood"}, 5, 1, 800,
+					() -> new ItemStack(net.minecraft.init.Blocks.sapling, 1, meta),
+					() -> new ItemStack(net.minecraft.init.Items.stick),
+					() -> new ItemStack(net.minecraft.init.Blocks.log, 1, meta % 4));
+			ic2.api.crops.Crops.instance.registerCrop(card, 56 + i);
+			ic2.api.crops.Crops.instance.registerBaseSeed(new ItemStack(net.minecraft.init.Blocks.sapling, 1, meta), card, 1, 1, 1, 1);
+		}
+		ic2.core.crop.GenericCropAdded beetroot = new ic2.core.crop.GenericCropAdded(
+				"beetroots", "Notch", 3, new int[]{0, 4, 0, 1, 0},
+				new String[]{"Food", "Red", "Root"}, 4, 1, 700,
+				() -> new ItemStack(beetrootItem));
+		ic2.api.crops.Crops.instance.registerCrop(beetroot, 62);
+		ic2.api.crops.Crops.instance.registerBaseSeed(new ItemStack(beetrootItem, 1, 32767), beetroot, 1, 1, 1, 1);
 	}
 
 	public static void loadRecipes()
