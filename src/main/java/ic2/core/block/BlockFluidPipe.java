@@ -132,10 +132,39 @@ public class BlockFluidPipe extends BlockContainer {
     }
 
     @Override
+    public boolean onBlockActivated(World world, int x, int y, int z,
+                                    net.minecraft.entity.player.EntityPlayer player,
+                                    int side, float hitX, float hitY, float hitZ) {
+        TileEntity te = world.getTileEntity(x, y, z);
+        if (te instanceof TileEntityFluidPipeAdded && player.isSneaking()
+                && player.getHeldItem() == null) {
+            TileEntityFluidPipeAdded pipe = (TileEntityFluidPipeAdded) te;
+            ItemStack cover = pipe.getCover(side);
+            if (cover != null) {
+                if (!world.isRemote) {
+                    pipe.setCover(side, null);
+                    if (!player.capabilities.isCreativeMode) {
+                        ic2.core.util.StackUtil.dropAsEntity(world, x, y, z, cover);
+                    }
+                }
+                return true;
+            }
+        }
+        return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
+    }
+
+    @Override
     public void breakBlock(World world, int x, int y, int z, net.minecraft.block.Block block, int meta) {
         TileEntity te = world.getTileEntity(x, y, z);
         if (te instanceof TileEntityFluidPipeAdded && !world.isRemote) {
-            // Pipe contents are lost on break (upstream behaves alike).
+            // Pipe contents are lost on break (upstream behaves alike),
+            // but attached pump covers drop.
+            TileEntityFluidPipeAdded pipe = (TileEntityFluidPipeAdded) te;
+            for (int i = 0; i < 6; i++) {
+                if (pipe.covers[i] != null) {
+                    ic2.core.util.StackUtil.dropAsEntity(world, x, y, z, pipe.covers[i]);
+                }
+            }
         }
         super.breakBlock(world, x, y, z, block, meta);
     }

@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 30: pump covers.
+	public static Item pumpCoverItem;
+
 	// Point 29: fluid pipes.
 	public static Block fluidPipeBlock;
 
@@ -283,7 +286,8 @@ public class AddedContent
 	public static void initItems()
 	{
 		OreDictionary.registerOre("blockSilver", new ItemStack(silverBlock));
-		steelIngot = new ItemAdded("itemIngotSteel", "resource/ingot/steel");
+		pumpCoverItem = new ic2.core.item.logistics.ItemPumpCoverAdded();
+	steelIngot = new ItemAdded("itemIngotSteel", "resource/ingot/steel");
 		steelPlate = new ItemAdded("itemPlateSteel", "resource/plate/steel");
 		steelDensePlate = new ItemAdded("itemDensePlateSteel", "resource/plate/dense_steel");
 		steelCasing = new ItemAdded("itemCasingSteel", "resource/casing/steel");
@@ -554,6 +558,21 @@ public class AddedContent
 				"PPP", "   ", "PPP", 'P', new ItemStack(steelPlate)));
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(fluidPipeBlock, 1, 7),
 				"P P", "P P", "P P", 'P', new ItemStack(steelPlate)));
+
+		// Point 30: pump covers (2.8.222 shapeless patterns for LV/MV;
+		// HV/EV continue the series and are additions of this port).
+		GameRegistry.addShapelessRecipe(new ItemStack(pumpCoverItem, 1, 0),
+				new ItemStack(fluidPipeBlock, 1, 2), new ItemStack(net.minecraft.init.Blocks.piston),
+				Ic2Items.insulatedCopperCableItem.copy()));
+		GameRegistry.addShapelessRecipe(new ItemStack(pumpCoverItem, 1, 1),
+				new ItemStack(fluidPipeBlock, 1, 6), new ItemStack(net.minecraft.init.Blocks.piston),
+				Ic2Items.insulatedGoldCableItem.copy()));
+		GameRegistry.addShapelessRecipe(new ItemStack(pumpCoverItem, 1, 2),
+				new ItemStack(fluidPipeBlock, 1, 6), new ItemStack(net.minecraft.init.Blocks.piston),
+				Ic2Items.insulatedIronCableItem.copy()));
+		GameRegistry.addShapelessRecipe(new ItemStack(pumpCoverItem, 1, 3),
+				new ItemStack(fluidPipeBlock, 1, 6), new ItemStack(net.minecraft.init.Blocks.piston),
+				Ic2Items.glassFiberCableItem.copy()));
 	}
 
 	/**

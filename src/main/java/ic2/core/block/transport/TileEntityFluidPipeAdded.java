@@ -1,6 +1,7 @@
 package ic2.core.block.transport;
 
 import ic2.core.block.TileEntityInventory;
+import net.minecraft.item.ItemStack;
 import java.util.List;
 import java.util.Vector;
 import net.minecraft.nbt.NBTTagCompound;
@@ -28,6 +29,31 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
     public int pipeSize;
     public FluidTank tank = new FluidTank(capacityFor(0, 0));
 
+    /** Pump covers per face (ForgeDirection ordinal), point 30. */
+    public final ItemStack[] covers = new ItemStack[6];
+    /** Packed cover state for client sync: 3 bits per face (type+1). */
+    public int coverSync;
+
+    public ItemStack getCover(int side) {
+        return this.covers[side];
+    }
+
+    public void setCover(int side, ItemStack cover) {
+        this.covers[side] = cover;
+        refreshCoverSync();
+        this.markDirty();
+    }
+
+    private void refreshCoverSync() {
+        int packed = 0;
+        for (int i = 0; i < 6; i++) {
+            if (this.covers[i] != null) {
+                packed |= ((this.covers[i].getItemDamage() & 3) + 1) << (i * 3);
+            }
+        }
+        this.coverSync = packed;
+    }
+
     public static int capacityFor(int type, int size) {
         return Math.round(TYPE_RATE[type] * SIZE_MULTIPLIER[size]);
     }
@@ -54,6 +80,7 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
         ret.add("pipeType");
         ret.add("pipeSize");
         ret.add("tank");
+        ret.add("coverSync");
         ret.addAll(super.getNetworkedFields());
         return ret;
     }
@@ -67,6 +94,15 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
         if (tag.hasKey("tank")) {
             this.tank.readFromNBT(tag.getCompoundTag("tank"));
         }
+        net.minecraft.nbt.NBTTagList coverList = tag.getTagList("covers", 10);
+        for (int i = 0; i < coverList.tagCount(); i++) {
+            NBTTagCompound entry = coverList.getCompoundTagAt(i);
+            int side = entry.getByte("side");
+            if (side >= 0 && side < 6) {
+                this.covers[side] = ItemStack.loadItemStackFromNBT(entry);
+            }
+        }
+        refreshCoverSync();
     }
 
     @Override
@@ -77,11 +113,22 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
         NBTTagCompound tankTag = new NBTTagCompound();
         this.tank.writeToNBT(tankTag);
         tag.setTag("tank", tankTag);
+        net.minecraft.nbt.NBTTagList coverList = new net.minecraft.nbt.NBTTagList();
+        for (int i = 0; i < 6; i++) {
+            if (this.covers[i] != null) {
+                NBTTagCompound entry = new NBTTagCompound();
+                entry.setByte("side", (byte) i);
+                this.covers[i].writeToNBT(entry);
+                coverList.appendTag(entry);
+            }
+        }
+        tag.setTag("covers", coverList);
     }
 
     @Override
     protected void updateEntityServer() {
         super.updateEntityServer();
+        runPumpCovers();
         FluidStack fluid = this.tank.getFluid();
         if (fluid == null || fluid.amount <= 0) {
             // Still pull from fuller neighbors.
@@ -127,6 +174,34 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
         }
         if (this.tank.getFluidAmount() < this.tank.getCapacity()) {
             pullFromNeighbors();
+        }
+    }
+
+    /** Pump covers pull fluid from the faced handler into this pipe. */
+    private void runPumpCovers() {
+        for (int i = 0; i < 6; i++) {
+            if (this.covers[i] == null
+                    || this.tank.getFluidAmount() >= this.tank.getCapacity()) {
+                continue;
+            }
+            ForgeDirection dir = ForgeDirection.getOrientation(i);
+            TileEntity te = getNeighbor(dir);
+            if (te == null || te instanceof TileEntityFluidPipeAdded
+                    || !(te instanceof IFluidHandler)) {
+                continue;
+            }
+            IFluidHandler handler = (IFluidHandler) te;
+            int rate = ic2.core.item.logistics.ItemPumpCoverAdded.getRate(this.covers[i]);
+            FluidStack drained = handler.drain(dir.getOpposite(), rate, false);
+            if (drained == null || drained.amount <= 0) {
+                continue;
+            }
+            if (this.tank.getFluid() != null && !fluidsEqual(this.tank.getFluid(), drained)) {
+                continue;
+            }
+            FluidStack taken = handler.drain(dir.getOpposite(),
+                    Math.min(rate, drained.amount), true);
+            this.tank.fill(taken, true);
         }
     }
 
