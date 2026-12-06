@@ -82,7 +82,7 @@ public class IC2Achievements {
         if (special) {
             achievement.setSpecial();
         }
-        achievement.registerAchievement();
+        achievement.registerStat();
         this.achievementList.put(name, achievement);
         return achievement;
     }
