@@ -404,6 +404,13 @@ def check_jar(path):
             "ic2/core/item/logistics/ItemPumpCoverAdded.class",
             "assets/ic2/textures/items/cover/pump_background.png",
             "assets/ic2/textures/items/cover/pump_foreground.png",
+            "ic2/core/item/upgrade/ItemAdvancedUpgradeAdded.class",
+            "assets/ic2/textures/items/upgrade/advanced_ejector.png",
+            "assets/ic2/textures/items/upgrade/advanced_pulling.png",
+            "assets/ic2/textures/items/upgrade/advanced_fluid_ejector.png",
+            "assets/ic2/textures/items/upgrade/advanced_fluid_pulling.png",
+            "assets/ic2/textures/items/upgrade/fluid_pulling.png",
+            "assets/ic2/textures/items/upgrade/remote_interface.png",
         )
         for entry in added_entries:
             if entry not in names:
@@ -419,7 +426,7 @@ def check_jar(path):
                           b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke",
                           b"itemIodine", b"itemJetpackAttachmentPlate",
                           b"fluidHydrogen", b"fluidOxygen", b"FluidElectrolyzer", b"fluidCreosote", b"fluidHeavyWater", b"fluidMilk",
-                          b"wooden_storage_box", b"StorageBox", b"bronze_tank", b"TankIridium", b"chunkLoaderBlock", b"ChunkLoaderAdded", b"compactBufferBlock", b"CompactItemBuffer", b"weightedItemDistributorBlock", b"WeightedItemDistributorAdded", b"weightedFluidDistributorBlock", b"WeightedFluidDistributorAdded", b"cokeKilnBlock", b"CokeKilnAdded", b"refractory_bricks", b"steamRepressurizerBlock", b"SteamRepressurizerAdded", b"industrialWorkbenchBlock", b"IndustrialWorkbenchAdded", b"batchCrafterBlock", b"BatchCrafterAdded", b"tradingTerminalBlock", b"TradingTerminalAdded", b"uuAssemblyBenchBlock", b"UuAssemblyBenchAdded", b"rciRshBlock", b"RciRshAdded", b"rciLzhBlock", b"RciLzhAdded", b"fluidPipeBlock", b"FluidPipeAdded", b"pumpCoverItem"):
+                          b"wooden_storage_box", b"StorageBox", b"bronze_tank", b"TankIridium", b"chunkLoaderBlock", b"ChunkLoaderAdded", b"compactBufferBlock", b"CompactItemBuffer", b"weightedItemDistributorBlock", b"WeightedItemDistributorAdded", b"weightedFluidDistributorBlock", b"WeightedFluidDistributorAdded", b"cokeKilnBlock", b"CokeKilnAdded", b"refractory_bricks", b"steamRepressurizerBlock", b"SteamRepressurizerAdded", b"industrialWorkbenchBlock", b"IndustrialWorkbenchAdded", b"batchCrafterBlock", b"BatchCrafterAdded", b"tradingTerminalBlock", b"TradingTerminalAdded", b"uuAssemblyBenchBlock", b"UuAssemblyBenchAdded", b"rciRshBlock", b"RciRshAdded", b"rciLzhBlock", b"RciLzhAdded", b"fluidPipeBlock", b"FluidPipeAdded", b"pumpCoverItem", b"advancedUpgradeItem"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
             # Items with their own classes carry their registry name in

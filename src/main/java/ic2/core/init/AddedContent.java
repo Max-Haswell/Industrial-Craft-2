@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 31: advanced upgrades.
+	public static Item advancedUpgradeItem;
+
 	// Point 30: pump covers.
 	public static Item pumpCoverItem;
 
@@ -286,7 +289,8 @@ public class AddedContent
 	public static void initItems()
 	{
 		OreDictionary.registerOre("blockSilver", new ItemStack(silverBlock));
-		pumpCoverItem = new ic2.core.item.logistics.ItemPumpCoverAdded();
+		advancedUpgradeItem = new ic2.core.item.upgrade.ItemAdvancedUpgradeAdded();
+	pumpCoverItem = new ic2.core.item.logistics.ItemPumpCoverAdded();
 	steelIngot = new ItemAdded("itemIngotSteel", "resource/ingot/steel");
 		steelPlate = new ItemAdded("itemPlateSteel", "resource/plate/steel");
 		steelDensePlate = new ItemAdded("itemDensePlateSteel", "resource/plate/dense_steel");
@@ -573,6 +577,25 @@ public class AddedContent
 		GameRegistry.addShapelessRecipe(new ItemStack(pumpCoverItem, 1, 3),
 				new ItemStack(fluidPipeBlock, 1, 6), new ItemStack(net.minecraft.init.Blocks.piston),
 				Ic2Items.glassFiberCableItem.copy());
+
+		// Point 31: advanced upgrades. Fluid pulling follows the
+		// 2.8.222 pattern; the advanced variants and the remote
+		// interface have no upstream ini recipes, so their recipes
+		// (base upgrade + advanced circuit) are port additions.
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(advancedUpgradeItem, 1, 4),
+				"TXT", " E ", "T T", 'T', "plateTin", 'X', Ic2Items.treetap.copy(),
+				'E', Ic2Items.elemotor.copy()));
+		GameRegistry.addShapelessRecipe(new ItemStack(advancedUpgradeItem, 1, 0),
+				Ic2Items.ejectorUpgrade.copy(), Ic2Items.advancedCircuit.copy());
+		GameRegistry.addShapelessRecipe(new ItemStack(advancedUpgradeItem, 1, 1),
+				Ic2Items.pullingUpgrade.copy(), Ic2Items.advancedCircuit.copy());
+		GameRegistry.addShapelessRecipe(new ItemStack(advancedUpgradeItem, 1, 2),
+				Ic2Items.fluidEjectorUpgrade.copy(), Ic2Items.advancedCircuit.copy());
+		GameRegistry.addShapelessRecipe(new ItemStack(advancedUpgradeItem, 1, 3),
+				new ItemStack(advancedUpgradeItem, 1, 4), Ic2Items.advancedCircuit.copy());
+		GameRegistry.addShapelessRecipe(new ItemStack(advancedUpgradeItem, 1, 5),
+				Ic2Items.advancedCircuit.copy(), Ic2Items.glassFiberCableItem.copy(),
+				Ic2Items.advancedMachine.copy());
 	}
 
 	/**
