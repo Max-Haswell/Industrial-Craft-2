@@ -56,7 +56,7 @@ public class ClassicTexturePack implements IResourcePack {
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T extends IMetadataSection> T getPackMetadata(MetadataSerializer serializer, String sectionName) throws IOException {
+    public <T extends IMetadataSection> T getPackMetadata(IMetadataSerializer serializer, String sectionName) throws IOException {
         return null;
     }
 
