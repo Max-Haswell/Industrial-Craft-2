@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 25: batch crafter.
+	public static Block batchCrafterBlock;
+
 	// Point 24: industrial workbench.
 	public static Block industrialWorkbenchBlock;
 
@@ -201,6 +204,8 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntitySteamRepressurizerAdded.class, "SteamRepressurizerAdded");
 		industrialWorkbenchBlock = new ic2.core.block.BlockIndustrialWorkbench();
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityIndustrialWorkbenchAdded.class, "IndustrialWorkbenchAdded");
+		batchCrafterBlock = new ic2.core.block.BlockBatchCrafter();
+		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityBatchCrafterAdded.class, "BatchCrafterAdded");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
 				{
@@ -482,6 +487,12 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(industrialWorkbenchBlock),
 				" T ", "HMC", 'T', new ItemStack(net.minecraft.init.Blocks.crafting_table),
 				'H', Ic2Items.ForgeHammer.copy(), 'M', Ic2Items.machine.copy(), 'C', Ic2Items.cutter.copy()));
+
+		// Point 25: batch crafter (2.8.222 crafting pattern).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(batchCrafterBlock),
+				" I ", "ACA", "HWH", 'I', new ItemStack(industrialWorkbenchBlock),
+				'A', Ic2Items.advancedMachine.copy(), 'C', "circuitAdvanced", 'H', Ic2Items.ForgeHammer.copy(),
+				'W', Ic2Items.wrench.copy()));
 	}
 
 	/**
