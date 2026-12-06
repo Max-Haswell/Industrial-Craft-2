@@ -83,13 +83,13 @@ import java.util.Map.Entry;
 
 @Mod(modid = "IC2",
 	 name = "IndustrialCraft 2",
-	 version = "2.2.884-experimental",
+	 version = "2.2.885-experimental",
 	 useMetadata = true,
 	 guiFactory = "ic2.core.config.ConfigGuiFactory",
 	 dependencies = "required-after:Forge@[10.13.0.1200,)")
 public class IC2 implements IWorldGenerator, IFuelHandler
 {
-	public static final String VERSION = "2.2.884-experimental";
+	public static final String VERSION = "2.2.885-experimental";
 	public static final String MODID = "IC2";
 	private static IC2 instance;
 	@SidedProxy(clientSide = "ic2.core.PlatformClient", serverSide = "ic2.core.Platform")
@@ -265,6 +265,14 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 		MinecraftForge.EVENT_BUS.register(this);
 		RecipeSorter.register("ic2:shaped", AdvRecipe.class, Category.SHAPED, "after:minecraft:shapeless");
 		RecipeSorter.register("ic2:shapeless", AdvShapelessRecipe.class, Category.SHAPELESS, "after:ic2:shaped");
+		// Ported jetpack-attachment recipe (AddedContent): registered here
+		// in pre-init, next to upstream's own sorter entries. Doing it in
+		// AddedContent.loadRecipes() (init phase) proved too late in real
+		// modpacks: if any mod forces RecipeSorter.sortCrafting() during
+		// the init phase, the class is not registered yet at sort time and
+		// Forge logs "Unknown recipe class!". The recipe matches its three
+		// ingredients in any grid slots, so it sorts with the shapeless ones.
+		RecipeSorter.register("ic2:jetpack_attachment", ic2.core.item.armor.jetpack.JetpackAttachmentRecipe.class, Category.SHAPELESS, "after:minecraft:shapeless");
 
 		for (String oreName : OreDictionary.getOreNames())
 		{
@@ -538,7 +546,7 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 		platform.onPostInit();
 		platform.registerRenderers();
 		log.debug(LogCategory.General, "Finished post-init after %d ms.", (System.nanoTime() - startTime) / 1000000L);
-		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.884-experimental");
+		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.885-experimental");
 	}
 
 	// Technical blocks whose usable item forms are separate items (sticky resin,

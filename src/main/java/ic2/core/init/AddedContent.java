@@ -33,8 +33,6 @@ import net.minecraftforge.oredict.OreDictionary;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
-import net.minecraftforge.oredict.RecipeSorter;
-import net.minecraftforge.oredict.RecipeSorter.Category;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 import net.minecraftforge.fluids.Fluid;
@@ -504,14 +502,10 @@ public class AddedContent
 				"IAI", "CRC", "IAI", 'I', Ic2Items.iridiumShard.copy(),
 				'A', Ic2Items.advancedAlloy.copy(), 'C', Ic2Items.carbonPlate.copy(),
 				'R', new ItemStack(steelPlate)));
-		// Attaching the electric jetpack to a chestplate. The recipe class
-		// must be known to the RecipeSorter (same as IC2 does for
-		// AdvRecipe/AdvShapelessRecipe), otherwise Forge logs
-		// "Unknown recipe class! ... Modder please refer to
-		// net.minecraftforge.oredict.RecipeSorter" at every sort. The
-		// recipe matches its three ingredients in any grid slots, so it
-		// sorts with the shapeless recipes.
-		RecipeSorter.register("ic2:jetpack_attachment", JetpackAttachmentRecipe.class, Category.SHAPELESS, "after:minecraft:shapeless");
+		// Attaching the electric jetpack to a chestplate. (The recipe
+		// class is registered with the RecipeSorter in IC2.load, next to
+		// upstream's own sorter registrations - see there for why it must
+		// happen in pre-init rather than here.)
 		GameRegistry.addRecipe(new JetpackAttachmentRecipe());
 
 		// Block cutting blade (steel), same pattern as the refined iron one.
