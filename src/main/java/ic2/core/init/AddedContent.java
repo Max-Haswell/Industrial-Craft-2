@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 19: compact item buffer.
+	public static Block compactBufferBlock;
+
 	// Point 18: chunk loader.
 	public static Block chunkLoaderBlock;
 
@@ -162,6 +165,8 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.storage.tileentity.TileEntityTankAdded.Iridium.class, "TankIridium");
 		chunkLoaderBlock = new ic2.core.block.BlockChunkLoader();
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityChunkLoaderAdded.class, "ChunkLoaderAdded");
+		compactBufferBlock = new ic2.core.block.BlockCompactBuffer();
+		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityCompactBuffer.class, "CompactItemBuffer");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
 				{
@@ -398,6 +403,11 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(chunkLoaderBlock),
 				"TET", "LML", "TCT", 'T', "plateTin", 'E', new ItemStack(net.minecraft.init.Items.ender_pearl),
 				'L', new ItemStack(net.minecraft.init.Items.dye, 1, 4), 'M', Ic2Items.machine.copy(), 'C', "circuitBasic"));
+
+		// Point 19: compact item buffer (2.8.222 crafting pattern).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(compactBufferBlock),
+				"ICI", "IMI", "ICI", 'I', Ic2Items.casingiron.copy(),
+				'C', new ItemStack(net.minecraft.init.Blocks.chest), 'M', Ic2Items.machine.copy()));
 	}
 
 	/**

@@ -173,6 +173,24 @@ public class BlockTank extends BlockContainer {
         return stack;
     }
 
+    public void breakBlock(World world, int x, int y, int z, net.minecraft.block.Block block, int meta) {
+        // Upgrade items spill; the fluid itself stays in the dropped tank.
+        TileEntity te = world.getTileEntity(x, y, z);
+        if (te instanceof TileEntityTankAdded) {
+            TileEntityTankAdded tank = (TileEntityTankAdded) te;
+            for (int i = 0; i < tank.upgradeSlot.size(); i++) {
+                ItemStack stack = tank.upgradeSlot.get(i);
+                if (stack != null) {
+                    tank.upgradeSlot.put(i, null);
+                    if (!world.isRemote) {
+                        ic2.core.util.StackUtil.dropAsEntity(world, x, y, z, stack);
+                    }
+                }
+            }
+        }
+        super.breakBlock(world, x, y, z, block, meta);
+    }
+
     public void harvestBlock(World world, EntityPlayer player, int x, int y, int z, int meta) {
         TileEntity te = world.getTileEntity(x, y, z);
         java.util.ArrayList<ItemStack> drops = getDrops(world, x, y, z, meta, 0);
