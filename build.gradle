@@ -185,6 +185,34 @@ task serverJar(type: Jar) {
 	}
 }
 
+// Dev jar (requested by UniDict, IC2-FORK-TASK item 5): the same overlay
+// as the release jars but built on the upstream -dev jar and NOT
+// reobfuscated, so addons can compile against MCP 1.7.10 names. It is a
+// compile-time classpath only - putting it in a mods folder trips IC2's
+// own "use the normal IC2 version, not the dev one" probe by design.
+def ic2DevOverlayJar = file('lib/' + archivesBaseName + '-' + upstreamVersion + '-dev.jar')
+
+task devJar(type: Jar) {
+	description = "Dev jar (Industrial.Craft.2-<releaseVersion>-dev.jar): MCP-named, for addon compile classpaths (UniDict)"
+	group = "build"
+
+	baseName = 'Industrial.Craft.2'
+	version = releaseVersion
+	classifier = 'dev'
+	dependsOn compileJava, processResources
+
+	from(sourceSets.main.output)
+	from(zipTree(ic2DevOverlayJar))
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+	manifest {
+		attributes 'FMLCorePlugin': 'ic2.core.coremod.IC2core'
+		attributes 'FMLCorePluginContainsFMLMod': 'true'
+		attributes 'IC2-Variant': 'dev'
+		attributes 'EventHelper-Required': 'false'
+	}
+}
+
 // ForgeGradle 1.2 only reobfuscates the default `jar` task (registered in
 // its delayedTaskConfig). Register the flavour jars too: without MCP -> SRG
 // remapping they ship dev (MCP) names, and IC2's static environment probe

@@ -432,6 +432,8 @@ def check_jar(path):
             "ic2/core/block/machine/container/ContainerIronFurnace$SlotExperience.class",
             "ic2/core/profile/ClassicTexturePack.class",
             "ic2/core/profile/TextureProfiles.class",
+            "ic2/api/recipe/RecipeApiVersion.class",
+            "ic2/api/info/Info.class",
             "assets/ic2classic/blocks/generator/blockGenerator.png",
             "assets/ic2classic/blocks/machine/blockMacerator.png",
             "assets/ic2classic/armor/hazmat_1.png",
@@ -494,6 +496,28 @@ def main():
         raise SystemExit(f"No JARs found in {release_dir}")
     failed = False
     for jar in jars:
+        if jar.name.endswith("-dev.jar"):
+            # Dev jar (UniDict, IC2-FORK-TASK): MCP-named by design, so the
+            # SRG-oriented checks in check_jar do not apply. It only has to
+            # carry the API flavour marker and the ported content classes.
+            with zipfile.ZipFile(jar) as z:
+                names = z.namelist()
+                problems = []
+                if "ic2/api/recipe/RecipeApiVersion.class" not in names:
+                    problems.append("dev jar misses ic2/api/recipe/RecipeApiVersion.class")
+                elif b"API_FLAVOUR" not in z.read("ic2/api/recipe/RecipeApiVersion.class"):
+                    problems.append("RecipeApiVersion misses the API_FLAVOUR marker")
+                if "ic2/api/info/Info.class" not in names or b"API_FLAVOUR" not in z.read("ic2/api/info/Info.class"):
+                    problems.append("Info misses the API_FLAVOUR marker")
+                if "ic2/core/init/AddedContent.class" not in names:
+                    problems.append("dev jar misses AddedContent")
+            if problems:
+                failed = True
+                for problem in problems:
+                    print(f"FAIL {jar.name}: {problem}")
+            else:
+                print(f"OK {jar.name}: dev jar with API_FLAVOUR marker (MCP names, checks skipped)")
+            continue
         problems = check_jar(jar)
         if problems:
             failed = True
