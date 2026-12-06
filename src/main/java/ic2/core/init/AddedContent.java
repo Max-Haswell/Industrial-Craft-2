@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 29: fluid pipes.
+	public static Block fluidPipeBlock;
+
 	// Point 28: reactor coolant injectors (RSH and LZH).
 	public static Block rciRshBlock;
 	public static Block rciLzhBlock;
@@ -224,6 +227,8 @@ public class AddedContent
 		rciLzhBlock = new ic2.core.block.BlockReactorCoolantInjector(true);
 		GameRegistry.registerTileEntity(ic2.core.block.reactor.tileentity.TileEntityRciRshAdded.class, "RciRshAdded");
 		GameRegistry.registerTileEntity(ic2.core.block.reactor.tileentity.TileEntityRciLzhAdded.class, "RciLzhAdded");
+		fluidPipeBlock = new ic2.core.block.BlockFluidPipe();
+		GameRegistry.registerTileEntity(ic2.core.block.transport.TileEntityFluidPipeAdded.class, "FluidPipeAdded");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
 				{
@@ -531,6 +536,24 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(rciLzhBlock),
 				"ECE", "CMC", "EBE", 'E', Ic2Items.ejectorUpgrade.copy(), 'C', Ic2Items.reactorCondensatorLap.copy(),
 				'M', Ic2Items.advancedMachine.copy(), 'B', new ItemStack(compactBufferBlock)));
+
+		// Point 29: fluid pipes (2.8.222 crafting patterns, meta = type*4+size).
+		GameRegistry.addRecipe(new ItemStack(fluidPipeBlock, 6, 0),
+				"CCC", "   ", "CCC", 'C', Ic2Items.casingbronze.copy()));
+		GameRegistry.addRecipe(new ItemStack(fluidPipeBlock, 3, 1),
+				"C C", "C C", "C C", 'C', Ic2Items.casingbronze.copy()));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(fluidPipeBlock, 2, 2),
+				"PPP", "   ", "PPP", 'P', "plateBronze"));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(fluidPipeBlock, 1, 3),
+				"P P", "P P", "P P", 'P', "plateBronze"));
+		GameRegistry.addRecipe(new ItemStack(fluidPipeBlock, 6, 4),
+				"CCC", "   ", "CCC", 'C', new ItemStack(steelCasing)));
+		GameRegistry.addRecipe(new ItemStack(fluidPipeBlock, 3, 5),
+				"C C", "C C", "C C", 'C', new ItemStack(steelCasing)));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(fluidPipeBlock, 2, 6),
+				"PPP", "   ", "PPP", 'P', new ItemStack(steelPlate)));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(fluidPipeBlock, 1, 7),
+				"P P", "P P", "P P", 'P', new ItemStack(steelPlate)));
 	}
 
 	/**
