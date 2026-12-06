@@ -56,8 +56,8 @@ public class ItemPumpCoverAdded extends ItemAdded {
     @Override
     @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister reg) {
-        this.backgroundIcon = reg.registerIcon("ic2:items/cover/pump_background");
-        this.foregroundIcon = reg.registerIcon("ic2:items/cover/pump_foreground");
+        this.backgroundIcon = reg.registerIcon("ic2:cover/pump_background");
+        this.foregroundIcon = reg.registerIcon("ic2:cover/pump_foreground");
         this.itemIcon = this.foregroundIcon;
     }
 

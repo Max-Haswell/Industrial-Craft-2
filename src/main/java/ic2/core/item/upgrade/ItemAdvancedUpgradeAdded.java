@@ -72,11 +72,11 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
     @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister reg) {
         for (int t = 0; t < TYPES.length; t++) {
-            this.icons[t][SIDE_ALL] = reg.registerIcon("ic2:items/upgrade/" + TYPES[t]);
+            this.icons[t][SIDE_ALL] = reg.registerIcon("ic2:upgrade/" + TYPES[t]);
             if (!TYPES[t].equals("remote_interface")) {
                 for (int s = 0; s < 6; s++) {
                     this.icons[t][s] = reg.registerIcon(
-                            "ic2:items/upgrade/" + TYPES[t] + SIDE_SUFFIX[s]);
+                            "ic2:upgrade/" + TYPES[t] + SIDE_SUFFIX[s]);
                 }
             }
         }

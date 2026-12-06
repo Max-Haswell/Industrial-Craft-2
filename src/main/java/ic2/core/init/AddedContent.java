@@ -94,6 +94,10 @@ public class AddedContent
 	public static Item oilBerryItem;
 
 	// Point 31: advanced upgrades.
+	// Point 38: creative generator and debug item.
+	public static ic2.core.block.BlockCreativeGeneratorAdded creativeGeneratorBlock;
+	public static Item debugItem;
+
 	public static Item advancedUpgradeItem;
 
 	// Point 30: pump covers.
@@ -242,6 +246,8 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.reactor.tileentity.TileEntityRciRshAdded.class, "RciRshAdded");
 		GameRegistry.registerTileEntity(ic2.core.block.reactor.tileentity.TileEntityRciLzhAdded.class, "RciLzhAdded");
 		fluidPipeBlock = new ic2.core.block.BlockFluidPipe();
+		creativeGeneratorBlock = new ic2.core.block.BlockCreativeGeneratorAdded();
+		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityCreativeGeneratorAdded.class, "CreativeGeneratorAdded");
 		GameRegistry.registerTileEntity(ic2.core.block.transport.TileEntityFluidPipeAdded.class, "FluidPipeAdded");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
@@ -301,6 +307,7 @@ public class AddedContent
 	bobsBerry = new ItemAdded("itemBobsBerry", "crop/bobs_yer_uncle_ranks_berry");
 	milkWartItem = new ItemAdded("itemMilkWart", "crop/milk_wart");
 	oilBerryItem = new ItemAdded("itemOilBerry", "crop/oil_berry");
+	debugItem = new ic2.core.item.ItemDebugAdded();
 	advancedUpgradeItem = new ic2.core.item.upgrade.ItemAdvancedUpgradeAdded();
 	pumpCoverItem = new ic2.core.item.logistics.ItemPumpCoverAdded();
 	steelIngot = new ItemAdded("itemIngotSteel", "resource/ingot/steel");

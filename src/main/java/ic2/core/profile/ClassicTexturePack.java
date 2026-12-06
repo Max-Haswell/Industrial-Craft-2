@@ -46,7 +46,11 @@ public class ClassicTexturePack implements IResourcePack {
         if (!"ic2".equals(location.getResourceDomain())) {
             return null;
         }
-        return ClassicTexturePack.class.getResourceAsStream("/assets/ic2classic/" + location.getResourcePath());
+        String path = location.getResourcePath();
+        if (path.startsWith("textures/")) {
+            path = path.substring("textures/".length());
+        }
+        return ClassicTexturePack.class.getResourceAsStream("/assets/ic2classic/" + path);
     }
 
     @Override
