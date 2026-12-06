@@ -563,16 +563,16 @@ public class AddedContent
 		// HV/EV continue the series and are additions of this port).
 		GameRegistry.addShapelessRecipe(new ItemStack(pumpCoverItem, 1, 0),
 				new ItemStack(fluidPipeBlock, 1, 2), new ItemStack(net.minecraft.init.Blocks.piston),
-				Ic2Items.insulatedCopperCableItem.copy()));
+				Ic2Items.insulatedCopperCableItem.copy());
 		GameRegistry.addShapelessRecipe(new ItemStack(pumpCoverItem, 1, 1),
 				new ItemStack(fluidPipeBlock, 1, 6), new ItemStack(net.minecraft.init.Blocks.piston),
-				Ic2Items.insulatedGoldCableItem.copy()));
+				Ic2Items.insulatedGoldCableItem.copy());
 		GameRegistry.addShapelessRecipe(new ItemStack(pumpCoverItem, 1, 2),
 				new ItemStack(fluidPipeBlock, 1, 6), new ItemStack(net.minecraft.init.Blocks.piston),
-				Ic2Items.insulatedIronCableItem.copy()));
+				Ic2Items.insulatedIronCableItem.copy());
 		GameRegistry.addShapelessRecipe(new ItemStack(pumpCoverItem, 1, 3),
 				new ItemStack(fluidPipeBlock, 1, 6), new ItemStack(net.minecraft.init.Blocks.piston),
-				Ic2Items.glassFiberCableItem.copy()));
+				Ic2Items.glassFiberCableItem.copy());
 	}
 
 	/**
