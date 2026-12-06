@@ -4,7 +4,6 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ic2.core.block.personal.TileEntityTradingTerminalAdded;
 import ic2.core.block.personal.container.ContainerTradingTerminal;
-import ic2.core.network.NetworkManager;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.player.EntityPlayer;
@@ -45,7 +44,7 @@ public class GuiTradingTerminal extends GuiContainer {
     @Override
     protected void actionPerformed(GuiButton button) {
         super.actionPerformed(button);
-        ((NetworkManager) ic2.core.IC2.network).initiateClientTileEntityEvent(
+        ic2.core.IC2.network.get().initiateClientTileEntityEvent(
                 this.tile, button.id);
         this.mc.playerController.sendEnchantPacket(this.inventorySlots.windowId, 0);
     }

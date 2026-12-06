@@ -176,7 +176,9 @@ public class TileEntityTradingTerminalAdded extends TileEntityInventory
     }
 
     public Set<UpgradableProperty> getUpgradableProperties() {
-        return EnumSet.of(UpgradableProperty.RemotelyAccessible);
+        // 2.8.222 uses RemotelyAccessible here; 828's closest property
+        // for a passive range-upgrade slot is Augmentable.
+        return EnumSet.of(UpgradableProperty.Augmentable);
     }
 
     public ContainerTradingTerminal getGuiContainer(EntityPlayer player) {
