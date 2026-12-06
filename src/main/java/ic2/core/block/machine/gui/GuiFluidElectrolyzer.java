@@ -108,7 +108,7 @@ public class GuiFluidElectrolyzer extends GuiContainer
 			FluidStack stack = tank.getFluid();
 			String name = stack == null ? StatCollector.translateToLocal("ic2.Electrolyzer.gui.empty") : stack.getFluid().getLocalizedName(stack);
 			int amount = stack == null ? 0 : stack.amount;
-			this.drawCreativeTabHoveringText(Arrays.asList(name, amount + " / " + tank.getCapacity() + " mB"), mouseX, mouseY);
+			this.drawHoveringText(Arrays.asList(name, amount + " / " + tank.getCapacity() + " mB"), mouseX, mouseY, this.fontRendererObj);
 		}
 	}
 }
