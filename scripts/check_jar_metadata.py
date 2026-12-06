@@ -428,6 +428,8 @@ def check_jar(path):
             "assets/ic2/textures/blocks/crop/beetroots.1.png",
             "assets/ic2/textures/items/crop/beetroot.png",
             "ic2/core/IC2Achievements.class",
+            "ic2/core/block/machine/container/ContainerIronFurnace.class",
+            "ic2/core/block/machine/container/ContainerIronFurnace$SlotExperience.class",
         )
         for entry in added_entries:
             if entry not in names:
