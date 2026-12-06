@@ -233,10 +233,12 @@ task apiJar(type: Jar) {
 	from(sourceSets.main.output) {
 		include 'ic2/api/**'
 		include 'ic2/core/AdvRecipe*.class'
+		include 'ic2/core/AdvShapelessRecipe*.class'
 	}
 	from(zipTree(ic2OriginalJar)) {
 		include 'ic2/api/**'
 		include 'ic2/core/AdvRecipe*.class'
+		include 'ic2/core/AdvShapelessRecipe*.class'
 	}
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
