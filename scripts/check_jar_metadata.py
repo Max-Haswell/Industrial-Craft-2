@@ -443,7 +443,7 @@ def check_jar(path):
                           b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke",
                           b"itemIodine", b"itemJetpackAttachmentPlate",
                           b"fluidHydrogen", b"fluidOxygen", b"FluidElectrolyzer", b"fluidCreosote", b"fluidHeavyWater", b"fluidMilk",
-                          b"wooden_storage_box", b"StorageBox", b"bronze_tank", b"TankIridium", b"chunkLoaderBlock", b"ChunkLoaderAdded", b"compactBufferBlock", b"CompactItemBuffer", b"weightedItemDistributorBlock", b"WeightedItemDistributorAdded", b"weightedFluidDistributorBlock", b"WeightedFluidDistributorAdded", b"cokeKilnBlock", b"CokeKilnAdded", b"refractory_bricks", b"steamRepressurizerBlock", b"SteamRepressurizerAdded", b"industrialWorkbenchBlock", b"IndustrialWorkbenchAdded", b"batchCrafterBlock", b"BatchCrafterAdded", b"tradingTerminalBlock", b"TradingTerminalAdded", b"uuAssemblyBenchBlock", b"UuAssemblyBenchAdded", b"rciRshBlock", b"RciRshAdded", b"rciLzhBlock", b"RciLzhAdded", b"fluidPipeBlock", b"FluidPipeAdded", b"pumpCoverItem", b"advancedUpgradeItem", b"bobsBerry", b"blazereed", b"initCrops", b"beetrootItem", b"oak_sapling", b"buildIDrill", b"replicateObject", b"explodeMachine", b"getZapped", b"fallWithJetpack"):
+                          b"wooden_storage_box", b"StorageBox", b"bronze_tank", b"TankIridium", b"chunkLoaderBlock", b"ChunkLoaderAdded", b"compactBufferBlock", b"CompactItemBuffer", b"weightedItemDistributorBlock", b"WeightedItemDistributorAdded", b"weightedFluidDistributorBlock", b"WeightedFluidDistributorAdded", b"cokeKilnBlock", b"CokeKilnAdded", b"refractory_bricks", b"steamRepressurizerBlock", b"SteamRepressurizerAdded", b"industrialWorkbenchBlock", b"IndustrialWorkbenchAdded", b"batchCrafterBlock", b"BatchCrafterAdded", b"tradingTerminalBlock", b"TradingTerminalAdded", b"uuAssemblyBenchBlock", b"UuAssemblyBenchAdded", b"rciRshBlock", b"RciRshAdded", b"rciLzhBlock", b"RciLzhAdded", b"fluidPipeBlock", b"FluidPipeAdded", b"pumpCoverItem", b"advancedUpgradeItem", b"bobsBerry", b"blazereed", b"initCrops", b"beetrootItem", b"oak_sapling"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
             # Items with their own classes carry their registry name in
@@ -456,6 +456,14 @@ def check_jar(path):
                     ("ic2/core/block/BlockElectrolyzer.class", b"blockElectrolyzer")):
                 if entry in names and token not in z.read(entry):
                     problems.append(f"{entry} does not register {token.decode()}")
+            # Point 35: achievement names live in the achievements class.
+            if "ic2/core/IC2Achievements.class" in names:
+                ach_class = z.read("ic2/core/IC2Achievements.class")
+                for token in (b"buildIDrill", b"buildJetpack", b"fallWithJetpack",
+                              b"replicateObject", b"explodeMachine", b"getZapped",
+                              b"compressUranium", b"acquireMatter"):
+                    if token not in ach_class:
+                        problems.append(f"IC2Achievements does not register {token.decode()}")
         if CORE_ENTRY not in names:
             problems.append(f"{CORE_ENTRY} missing")
             return problems
