@@ -85,6 +85,13 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 22: coke kiln multiblock (controller, hatch, grate and
+	// refractory bricks).
+	public static Block refractoryBricks;
+	public static Block cokeKilnBlock;
+	public static Block cokeKilnHatchBlock;
+	public static Block cokeKilnGrateBlock;
+
 	// Point 21: weighted fluid distributor.
 	public static Block weightedFluidDistributorBlock;
 
@@ -177,6 +184,13 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityWeightedItemDistributorAdded.class, "WeightedItemDistributorAdded");
 		weightedFluidDistributorBlock = new ic2.core.block.BlockWeightedDistributor(true);
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityWeightedFluidDistributorAdded.class, "WeightedFluidDistributorAdded");
+		refractoryBricks = new ic2.core.block.BlockAddedMetal("refractory_bricks", "steam/refractory_bricks");
+		cokeKilnBlock = new ic2.core.block.BlockCokeKiln();
+		cokeKilnHatchBlock = new ic2.core.block.BlockCokeKilnPart(false);
+		cokeKilnGrateBlock = new ic2.core.block.BlockCokeKilnPart(true);
+		GameRegistry.registerTileEntity(ic2.core.block.steam.tileentity.TileEntityCokeKilnAdded.class, "CokeKilnAdded");
+		GameRegistry.registerTileEntity(ic2.core.block.steam.tileentity.TileEntityCokeKilnHatchAdded.class, "CokeKilnHatchAdded");
+		GameRegistry.registerTileEntity(ic2.core.block.steam.tileentity.TileEntityCokeKilnGrateAdded.class, "CokeKilnGrateAdded");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
 				{
@@ -429,6 +443,20 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(weightedFluidDistributorBlock),
 				"CUC", "UMU", "CIC", 'C', Ic2Items.cell.copy(), 'M', Ic2Items.machine.copy(),
 				'U', Ic2Items.fluidEjectorUpgrade.copy(), 'I', Ic2Items.pullingUpgrade.copy()));
+
+		// Point 22: coke kiln (2.8.222 crafting patterns; the iron
+		// trapdoor does not exist in 1.7.10, so the hatch uses the
+		// wooden trapdoor). Refractory bricks are also the structure
+		// material checked by the controller.
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(refractoryBricks),
+				"CBC", "BWB", "CBC", 'C', new ItemStack(net.minecraft.init.Items.clay_ball),
+				'B', new ItemStack(net.minecraft.init.Items.brick), 'W', new ItemStack(net.minecraft.init.Items.water_bucket)));
+		GameRegistry.addShapelessRecipe(new ItemStack(cokeKilnBlock),
+				new ItemStack(refractoryBricks), "plateIron");
+		GameRegistry.addShapelessRecipe(new ItemStack(cokeKilnHatchBlock),
+				new ItemStack(refractoryBricks), new ItemStack(net.minecraft.init.Blocks.trapdoor));
+		GameRegistry.addShapelessRecipe(new ItemStack(cokeKilnGrateBlock),
+				new ItemStack(refractoryBricks), new ItemStack(net.minecraft.init.Blocks.iron_bars));
 	}
 
 	/**
