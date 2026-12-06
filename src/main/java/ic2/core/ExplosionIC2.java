@@ -217,8 +217,11 @@ public class ExplosionIC2 extends Explosion
 								continue;
 							// TODO gamerforEA code end
 
-							Block block = this.chunkCache.getBlock(x, y, z);
-							if (this.power < 20.0F)
+						Block block = this.chunkCache.getBlock(x, y, z);
+						// Point 35: exploding your own machine earns the 2.8.222 achievement.
+						if (this.igniter instanceof EntityPlayer && this.worldObj.getTileEntity(x, y, z) instanceof ic2.core.block.machine.tileentity.TileEntityElectricMachine)
+							IC2.achievements.issueAchievement((EntityPlayer) this.igniter, "explodeMachine");
+						if (this.power < 20.0F)
 							{
 								double effectX = x + rng.nextFloat();
 								double effectY = y + rng.nextFloat();
