@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 21: weighted fluid distributor.
+	public static Block weightedFluidDistributorBlock;
+
 	// Point 20: weighted item distributor.
 	public static Block weightedItemDistributorBlock;
 
@@ -172,6 +175,8 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityCompactBuffer.class, "CompactItemBuffer");
 		weightedItemDistributorBlock = new ic2.core.block.BlockWeightedDistributor(false);
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityWeightedItemDistributorAdded.class, "WeightedItemDistributorAdded");
+		weightedFluidDistributorBlock = new ic2.core.block.BlockWeightedDistributor(true);
+		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityWeightedFluidDistributorAdded.class, "WeightedFluidDistributorAdded");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
 				{
@@ -418,6 +423,12 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(weightedItemDistributorBlock),
 				"CUC", "UMU", "CIC", 'C', new ItemStack(net.minecraft.init.Blocks.chest), 'M', Ic2Items.machine.copy(),
 				'U', Ic2Items.ejectorUpgrade.copy(), 'I', Ic2Items.pullingUpgrade.copy()));
+
+		// Point 21: weighted fluid distributor (2.8.222 pattern with
+		// fluid ejector/pulling upgrades and empty cells).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(weightedFluidDistributorBlock),
+				"CUC", "UMU", "CIC", 'C', Ic2Items.cell.copy(), 'M', Ic2Items.machine.copy(),
+				'U', Ic2Items.fluidEjectorUpgrade.copy(), 'I', Ic2Items.pullingUpgrade.copy()));
 	}
 
 	/**

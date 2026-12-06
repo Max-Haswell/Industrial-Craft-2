@@ -334,6 +334,11 @@ def check_jar(path):
             "ic2/core/block/machine/gui/GuiWeightedItemDistributor.class",
             "assets/ic2/textures/blocks/machine/misc/weighted_item_distributor_in.png",
             "assets/ic2/textures/gui/container/weighted_item_distributor.png",
+            "ic2/core/block/machine/tileentity/TileEntityWeightedFluidDistributorAdded.class",
+            "ic2/core/block/machine/container/ContainerWeightedFluidDistributor.class",
+            "ic2/core/block/machine/gui/GuiWeightedFluidDistributor.class",
+            "assets/ic2/textures/blocks/machine/fluid/weighted_fluid_distributor_in.png",
+            "assets/ic2/textures/gui/container/weighted_fluid_distributor.png",
         )
         for entry in added_entries:
             if entry not in names:
@@ -349,7 +354,7 @@ def check_jar(path):
                           b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke",
                           b"itemIodine", b"itemJetpackAttachmentPlate",
                           b"fluidHydrogen", b"fluidOxygen", b"FluidElectrolyzer", b"fluidCreosote", b"fluidHeavyWater", b"fluidMilk",
-                          b"wooden_storage_box", b"StorageBox", b"bronze_tank", b"TankIridium", b"chunkLoaderBlock", b"ChunkLoaderAdded", b"compactBufferBlock", b"CompactItemBuffer", b"weightedItemDistributorBlock", b"WeightedItemDistributorAdded"):
+                          b"wooden_storage_box", b"StorageBox", b"bronze_tank", b"TankIridium", b"chunkLoaderBlock", b"ChunkLoaderAdded", b"compactBufferBlock", b"CompactItemBuffer", b"weightedItemDistributorBlock", b"WeightedItemDistributorAdded", b"weightedFluidDistributorBlock", b"WeightedFluidDistributorAdded"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
             # Items with their own classes carry their registry name in
