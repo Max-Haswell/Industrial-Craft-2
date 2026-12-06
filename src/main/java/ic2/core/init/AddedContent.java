@@ -85,6 +85,10 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 28: reactor coolant injectors (RSH and LZH).
+	public static Block rciRshBlock;
+	public static Block rciLzhBlock;
+
 	// Point 27: UU assembly bench.
 	public static Block uuAssemblyBenchBlock;
 
@@ -216,6 +220,10 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.personal.TileEntityTradingTerminalAdded.class, "TradingTerminalAdded");
 		uuAssemblyBenchBlock = new ic2.core.block.BlockUuAssemblyBench();
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityUuAssemblyBenchAdded.class, "UuAssemblyBenchAdded");
+		rciRshBlock = new ic2.core.block.BlockReactorCoolantInjector(false);
+		rciLzhBlock = new ic2.core.block.BlockReactorCoolantInjector(true);
+		GameRegistry.registerTileEntity(ic2.core.block.reactor.tileentity.TileEntityRciRshAdded.class, "RciRshAdded");
+		GameRegistry.registerTileEntity(ic2.core.block.reactor.tileentity.TileEntityRciLzhAdded.class, "RciLzhAdded");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
 				{
@@ -515,6 +523,14 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(uuAssemblyBenchBlock),
 				"PAP", "ABA", "PAP", 'P', Ic2Items.plateadviron.copy(), 'A', Ic2Items.advancedMachine.copy(),
 				'B', new ItemStack(batchCrafterBlock)));
+
+		// Point 28: reactor coolant injectors (2.8.222 crafting patterns).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(rciRshBlock),
+				"ECE", "CMC", "EBE", 'E', Ic2Items.ejectorUpgrade.copy(), 'C', Ic2Items.reactorCondensator.copy(),
+				'M', Ic2Items.advancedMachine.copy(), 'B', new ItemStack(compactBufferBlock)));
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(rciLzhBlock),
+				"ECE", "CMC", "EBE", 'E', Ic2Items.ejectorUpgrade.copy(), 'C', Ic2Items.reactorCondensatorLap.copy(),
+				'M', Ic2Items.advancedMachine.copy(), 'B', new ItemStack(compactBufferBlock)));
 	}
 
 	/**
