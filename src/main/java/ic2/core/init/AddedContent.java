@@ -4,6 +4,7 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.IFuelHandler;
 import cpw.mods.fml.common.registry.GameRegistry;
 import ic2.api.item.ElectricItem;
+import ic2.api.recipe.IRecipeInput;
 import ic2.api.recipe.RecipeInputItemStack;
 import ic2.api.recipe.Recipes;
 import ic2.core.Ic2Items;
@@ -12,6 +13,8 @@ import ic2.core.block.BlockAddedFluid;
 import ic2.core.block.BlockElectrolyzer;
 import ic2.core.block.BlockAddedMetal;
 import ic2.core.item.ItemAdded;
+import ic2.core.item.ItemFluidCell;
+import ic2.core.item.ItemIC2FluidContainer;
 import ic2.core.item.ItemIodineTablet;
 import ic2.core.item.armor.jetpack.JetpackAttachmentRecipe;
 import ic2.core.item.armor.jetpack.JetpackHandler;
@@ -34,7 +37,10 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -72,6 +78,9 @@ public class AddedContent
 
 	// Point 14: heavy water fluid.
 	public static Fluid heavyWater;
+
+	// Point 15: milk as a fluid (milk powder from it, see loadRecipes).
+	public static Fluid milk;
 
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
@@ -124,6 +133,7 @@ public class AddedContent
 		oxygen = registerAddedFluid("fluidOxygen", gas, 14474460, 0, 500, 0, 300, true);
 		creosote = registerAddedFluid("fluidCreosote", Material.water, 4012298, 10000, 50000, 0, 300, false);
 		heavyWater = registerAddedFluid("fluidHeavyWater", Material.water, 4413173, 1000, 1000, 0, 300, false);
+		milk = registerAddedFluid("fluidMilk", Material.water, 16579836, 1050, 1000, 0, 300, false);
 	}
 
 	/**
@@ -289,12 +299,61 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelCuttingBlade),
 				"AAA", "ABA", "AAA", 'A', new ItemStack(steelPlate), 'B', new ItemStack(Items.iron_ingot)));
 
+		// Point 15: milk powder from the milk fluid - a full universal
+		// fluid cell of milk in the extractor (the point 4 milk bucket
+		// recipe stays as the manual route; the cell itself is the
+		// automation cost, as with other filled containers here).
+		Recipes.extractor.addRecipe(new FluidCellRecipeInput(milk, 1000), null, new ItemStack(milkPowder));
+		// And the milk fluid itself is bottled from a milk bucket.
+		GameRegistry.addShapelessRecipe(ItemFluidCell.getUniversalFluidCell(new FluidStack(milk, 1000)),
+				new ItemStack(Items.milk_bucket));
+
 		// Point 12: fluid electrolyzer, the 2.8.222 crafting pattern
 		// (empty cells + insulated copper cable around a basic machine
 		// casing with a basic circuit).
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(electrolyzerBlock),
 				"c c", "cCc", "EME", 'c', Ic2Items.insulatedCopperCableItem.copy(),
 				'C', "circuitBasic", 'E', Ic2Items.cell.copy(), 'M', Ic2Items.machine.copy()));
+	}
+
+	/**
+	 * Machine recipe input matching a universal fluid cell filled with
+	 * at least the given amount of a fluid. RecipeInputItemStack cannot
+	 * be used for this: it only compares item and metadata, not the
+	 * cell contents.
+	 */
+	public static class FluidCellRecipeInput implements IRecipeInput
+	{
+		private final Fluid fluid;
+		private final int amount;
+
+		public FluidCellRecipeInput(Fluid fluid, int amount)
+		{
+			this.fluid = fluid;
+			this.amount = amount;
+		}
+
+		@Override
+		public boolean matches(ItemStack stack)
+		{
+			if (stack == null || !(stack.getItem() instanceof ItemIC2FluidContainer))
+				return false;
+
+			FluidStack contents = ((ItemIC2FluidContainer) stack.getItem()).getFluid(stack);
+			return contents != null && contents.getFluid() == this.fluid && contents.amount >= this.amount;
+		}
+
+		@Override
+		public int getAmount()
+		{
+			return 1;
+		}
+
+		@Override
+		public List<ItemStack> getInputs()
+		{
+			return Arrays.asList(ItemFluidCell.getUniversalFluidCell(new FluidStack(this.fluid, this.amount)));
+		}
 	}
 
 	/** Coal coke burns twice as long as coal (3200 ticks vs 1600). */
