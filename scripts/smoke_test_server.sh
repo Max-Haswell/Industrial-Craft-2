@@ -49,7 +49,20 @@ for i in $(seq 1 90); do
 done
 
 if [ "$booted" = 1 ]; then
-    echo "== server booted, soaking 60s =="
+    echo "== server booted, placing added-content blocks =="
+    # One of each added machine block in a row above spawn: instantiates
+    # their tile entities so their tick/energy-net code runs during the
+    # soak. A wrong name only logs a command error, it cannot crash.
+    x=2
+    for block in creative_generator tank wooden_storage_box chunk_loader \
+                 item_buffer_2 weighted_item_distributor weighted_fluid_distributor \
+                 coke_kiln steam_repressurizer industrial_workbench batch_crafter \
+                 trading_terminal uu_assembly_bench rci_rsh rci_lzh \
+                 blockElectrolyzer fluid_pipe; do
+        echo "setblock $x 90 2 IC2:$block" >&3
+        x=$((x + 2))
+    done
+    echo "== soaking 60s =="
     sleep 60
     echo stop >&3
 fi
