@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 20: weighted item distributor.
+	public static Block weightedItemDistributorBlock;
+
 	// Point 19: compact item buffer.
 	public static Block compactBufferBlock;
 
@@ -167,6 +170,8 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityChunkLoaderAdded.class, "ChunkLoaderAdded");
 		compactBufferBlock = new ic2.core.block.BlockCompactBuffer();
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityCompactBuffer.class, "CompactItemBuffer");
+		weightedItemDistributorBlock = new ic2.core.block.BlockWeightedDistributor(false);
+		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityWeightedItemDistributorAdded.class, "WeightedItemDistributorAdded");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
 				{
@@ -408,6 +413,11 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(compactBufferBlock),
 				"ICI", "IMI", "ICI", 'I', Ic2Items.casingiron.copy(),
 				'C', new ItemStack(net.minecraft.init.Blocks.chest), 'M', Ic2Items.machine.copy()));
+
+		// Point 20: weighted item distributor (2.8.222 crafting pattern).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(weightedItemDistributorBlock),
+				"CUC", "UMU", "CIC", 'C', new ItemStack(net.minecraft.init.Blocks.chest), 'M', Ic2Items.machine.copy(),
+				'U', Ic2Items.ejectorUpgrade.copy(), 'I', Ic2Items.pullingUpgrade.copy()));
 	}
 
 	/**
