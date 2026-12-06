@@ -70,6 +70,9 @@ public class AddedContent
 	// Point 13: creosote fluid (produced by the coke oven, point 22).
 	public static Fluid creosote;
 
+	// Point 14: heavy water fluid.
+	public static Fluid heavyWater;
+
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
@@ -120,6 +123,7 @@ public class AddedContent
 		hydrogen = registerAddedFluid("fluidHydrogen", gas, 14474460, 0, 500, 0, 300, true);
 		oxygen = registerAddedFluid("fluidOxygen", gas, 14474460, 0, 500, 0, 300, true);
 		creosote = registerAddedFluid("fluidCreosote", Material.water, 4012298, 10000, 50000, 0, 300, false);
+		heavyWater = registerAddedFluid("fluidHeavyWater", Material.water, 4413173, 1000, 1000, 0, 300, false);
 	}
 
 	/**
