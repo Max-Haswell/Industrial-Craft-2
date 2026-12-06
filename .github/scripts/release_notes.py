@@ -7,16 +7,19 @@ title "IndustrialCraft 2 — v<version>", a short intro, a
 Writes build/release/RELEASE_NOTES.md and prints the release title to
 stdout.
 
-The changes section is a bullet list, one change per line, each ending
-with a clickable link to the commit that made the change:
+The changes section is a table with one row per commit since the
+previous version tag (oldest first):
 
-- Первая правка ([a1b2c3d](https://github.com/owner/repo/commit/<full-sha>))
-- Вторая правка ([a1b2c3d](https://github.com/owner/repo/commit/<full-sha>))
+| # | Коммит | Описание изменения |
+|---|--------|--------------------|
+| 1 | [a1b2c3d](https://github.com/owner/repo/commit/<full-sha>) | Что сделано и зачем.<br>Вторая деталь того же изменения |
 
-Bullets are taken from the tagged commit message body: every body line
-starting with "- " becomes one bullet. When the commit body has no such
-lines, a single bullet is generated from the commit subject (with a
-leading "Релиз <version>: " prefix stripped when present).
+Descriptions are taken from the commit message body: every body line
+starting with "- " becomes one sentence of the description (several
+lines are joined with <br>). When the commit body has no such lines,
+the commit subject is used (with a leading "Релиз <version>: " prefix
+stripped when present). If the previous tag cannot be determined, only
+the tagged commit itself is listed.
 
 Usage (CI):  COMMIT=<sha> python3 .github/scripts/release_notes.py
 """
@@ -85,16 +88,43 @@ def repo_slug():
     return "Max-Haswell/Industrial-Craft-2"
 
 
-def changes_section(message, full_sha):
-    bullets = extract_bullets(message)
-    if not bullets:
-        return ""
-    if full_sha:
-        link = "([{}](https://github.com/{}/commit/{}))".format(
-            full_sha[:7], repo_slug(), full_sha
+def commit_range(commit):
+    """(full_sha, message) pairs from the previous v* tag to commit,
+    oldest first. Falls back to just the tagged commit when no previous
+    tag is reachable (first release, shallow history, ...)."""
+    try:
+        prev_tag = subprocess.check_output(
+            ["git", "describe", "--tags", "--abbrev=0", "--match", "v*",
+             commit + "^"],
+            text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+        shas = subprocess.check_output(
+            ["git", "log", "--reverse", "--format=%H",
+             prev_tag + ".." + commit],
+            text=True, stderr=subprocess.DEVNULL,
+        ).split()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        shas = []
+    if not shas:
+        shas = [commit]
+    return [commit_info(sha) for sha in shas]
+
+
+def changes_section(commits):
+    slug = repo_slug()
+    rows = [
+        "| # | Коммит | Описание изменения |",
+        "|---|--------|--------------------|",
+    ]
+    for number, (full_sha, message) in enumerate(commits, 1):
+        bullets = extract_bullets(message)
+        description = "<br>".join(bullets) if bullets else ""
+        description = description.replace("|", "\\|")
+        link = "[{}](https://github.com/{}/commit/{})".format(
+            full_sha[:7], slug, full_sha
         )
-        return "\n".join("- {} {}".format(b, link) for b in bullets)
-    return "\n".join("- " + b for b in bullets)
+        rows.append("| {} | {} | {} |".format(number, link, description))
+    return "\n".join(rows)
 
 
 def main():
@@ -112,8 +142,8 @@ def main():
         raise SystemExit("Client and server release versions do not match")
     version = match.group(1)
 
-    full_sha, message = commit_info(os.environ.get("COMMIT", ""))
-    changes = changes_section(message, full_sha)
+    commit = os.environ.get("COMMIT", "")
+    changes = changes_section(commit_range(commit)) if commit else ""
 
     title = "IndustrialCraft 2 — v{}".format(version)
     body = """**IndustrialCraft 2 {version} для Minecraft 1.7.10.**
@@ -131,6 +161,8 @@ def main():
 3. На сервере поместите `{server}` в папку `mods` вместо клиентского JAR.
 4. Установите на сервер [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) (совместим с ядром HaswellCore). Клиентская сборка EventHelper не требует.
 5. Удалите предыдущие версии IndustrialCraft 2 из соответствующих папок `mods` и перезапустите клиент и сервер.
+
+Для разработчиков аддонов в релизе также лежат `Industrial.Craft.2-v{version}-dev.jar` и `Industrial.Craft.2-v{version}-api.jar` — это артефакты только для компиляции, в папку `mods` их помещать нельзя.
 
 """.format(version=version, changes=changes, client=clients[0], server=servers[0])
 
