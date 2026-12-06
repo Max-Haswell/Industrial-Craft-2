@@ -279,6 +279,15 @@ def check_jar(path):
             "assets/ic2/textures/blocks/fluids/hydrogen_flow.png",
             "assets/ic2/textures/blocks/fluids/oxygen_still.png",
             "assets/ic2/textures/blocks/fluids/oxygen_flow.png",
+            "ic2/core/block/BlockElectrolyzer.class",
+            "ic2/core/block/machine/tileentity/TileEntityFluidElectrolyzer.class",
+            "ic2/core/block/machine/container/ContainerFluidElectrolyzer.class",
+            "ic2/core/block/machine/gui/GuiFluidElectrolyzer.class",
+            "assets/ic2/textures/blocks/machine/electrolyzer_sides.png",
+            "assets/ic2/textures/blocks/machine/electrolyzer_sides_active.png",
+            "assets/ic2/textures/blocks/machine/electrolyzer_top.png",
+            "assets/ic2/textures/blocks/machine/electrolyzer_bottom.png",
+            "assets/ic2/textures/gui/GUIFluidElectrolyzer.png",
         )
         for entry in added_entries:
             if entry not in names:
@@ -293,7 +302,7 @@ def check_jar(path):
                           b"itemDustNetherrack", b"itemDustMilk", b"itemDustTinHydrated",
                           b"itemRotorBladeBronze", b"itemShaftBronze", b"itemCoalCoke",
                           b"itemIodine", b"itemJetpackAttachmentPlate",
-                          b"fluidHydrogen", b"fluidOxygen"):
+                          b"fluidHydrogen", b"fluidOxygen", b"FluidElectrolyzer"):
                 if token not in added_class:
                     problems.append(f"AddedContent does not register {token.decode()}")
             # Items with their own classes carry their registry name in
@@ -302,7 +311,8 @@ def check_jar(path):
                     ("ic2/core/item/resources/ItemBronzeRotor.class", b"itemRotorBronze"),
                     ("ic2/core/item/ItemIodineTablet.class", b"itemIodineTablet"),
                     ("ic2/core/item/reactor/ItemIridiumReflector.class", b"itemReactorIridiumReflector"),
-                    ("ic2/core/item/reactor/ItemHeatpack.class", b"itemReactorHeatpack")):
+                    ("ic2/core/item/reactor/ItemHeatpack.class", b"itemReactorHeatpack"),
+                    ("ic2/core/block/BlockElectrolyzer.class", b"blockElectrolyzer")):
                 if entry in names and token not in z.read(entry):
                     problems.append(f"{entry} does not register {token.decode()}")
         if CORE_ENTRY not in names:

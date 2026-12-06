@@ -9,6 +9,7 @@ import ic2.api.recipe.Recipes;
 import ic2.core.Ic2Items;
 import ic2.core.Ic2Fluid;
 import ic2.core.block.BlockAddedFluid;
+import ic2.core.block.BlockElectrolyzer;
 import ic2.core.block.BlockAddedMetal;
 import ic2.core.item.ItemAdded;
 import ic2.core.item.ItemIodineTablet;
@@ -16,6 +17,7 @@ import ic2.core.item.armor.jetpack.JetpackAttachmentRecipe;
 import ic2.core.item.armor.jetpack.JetpackHandler;
 import ic2.core.item.reactor.ItemHeatpack;
 import ic2.core.item.reactor.ItemIridiumReflector;
+import ic2.core.block.machine.tileentity.TileEntityFluidElectrolyzer;
 import ic2.core.item.resources.ItemBronzeRotor;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.MapColor;
@@ -65,6 +67,9 @@ public class AddedContent
 	public static Fluid hydrogen;
 	public static Fluid oxygen;
 
+	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
+	public static Block electrolyzerBlock;
+
 	// Point 10: jetpack attachment plate + attaching jetpacks to armor.
 	public static Item jetpackAttachmentPlate;
 
@@ -100,6 +105,8 @@ public class AddedContent
 	{
 		steelBlock = new BlockAddedMetal("blockSteel", "resource/steel_block");
 		silverBlock = new BlockAddedMetal("blockSilver", "resource/silver_block");
+		electrolyzerBlock = new BlockElectrolyzer();
+		GameRegistry.registerTileEntity(TileEntityFluidElectrolyzer.class, "FluidElectrolyzer");
 		initFluids();
 	}
 
@@ -273,6 +280,13 @@ public class AddedContent
 		// Block cutting blade (steel), same pattern as the refined iron one.
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steelCuttingBlade),
 				"AAA", "ABA", "AAA", 'A', new ItemStack(steelPlate), 'B', new ItemStack(Items.iron_ingot)));
+
+		// Point 12: fluid electrolyzer, the 2.8.222 crafting pattern
+		// (empty cells + insulated copper cable around a basic machine
+		// casing with a basic circuit).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(electrolyzerBlock),
+				"c c", "cCc", "EME", 'c', Ic2Items.insulatedCopperCableItem.copy(),
+				'C', "circuitBasic", 'E', Ic2Items.cell.copy(), 'M', Ic2Items.machine.copy()));
 	}
 
 	/** Coal coke burns twice as long as coal (3200 ticks vs 1600). */
