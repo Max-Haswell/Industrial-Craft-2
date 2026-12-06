@@ -12,7 +12,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
@@ -59,21 +58,12 @@ public class BlockStorageBox extends BlockContainer {
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
         String base = this.iridium ? "storage_box_iridium" : "storage_box";
-        this.faceIcon = register.registerIcon("ic2:blocks/storage/" + base + "_face");
-        this.sideIcon = register.registerIcon("ic2:blocks/storage/" + base + "_side");
-        this.topIcon = register.registerIcon("ic2:blocks/storage/" + base + "_top");
+        this.blockIcon = register.registerIcon("ic2:blocks/storage/" + base);
     }
 
     @SideOnly(Side.CLIENT)
     public int colorMultiplier(IBlockAccess world, int x, int y, int z) {
         return this.iridium ? 0xFFFFFF : this.tintColor;
-    }
-
-    @SideOnly(Side.CLIENT)
-    public IIcon getIcon(int side, int meta) {
-        if (side == 1) return this.topIcon;
-        if (side == 3) return this.faceIcon;
-        return this.sideIcon;
     }
 
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player,

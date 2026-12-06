@@ -3,6 +3,7 @@ package ic2.core.block.storage.container;
 import ic2.core.ContainerBase;
 import ic2.core.block.invslot.InvSlot;
 import ic2.core.block.storage.tileentity.TileEntityStorageBox;
+import ic2.core.slot.SlotInvSlot;
 import net.minecraft.entity.player.EntityPlayer;
 
 /**

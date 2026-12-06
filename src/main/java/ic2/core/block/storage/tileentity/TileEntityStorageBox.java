@@ -26,7 +26,7 @@ public class TileEntityStorageBox extends TileEntityInventory implements IHasGui
 
     public TileEntityStorageBox(int size) {
         this.invSize = size;
-        this.inventory = new InvSlot(this, "inventory", InvSlot.Access.IO, size, InvSlot.InvSide.ANY);
+        this.inventory = new InvSlot(this, "inventory", 512, InvSlot.Access.IO, size, InvSlot.InvSide.ANY);
     }
 
     public int getInvSize() {
@@ -70,7 +70,8 @@ public class TileEntityStorageBox extends TileEntityInventory implements IHasGui
             if (!drop.hasTagCompound()) {
                 drop.setTagCompound(new NBTTagCompound());
             }
-            NBTTagCompound invTag = this.inventory.writeToNbt(new NBTTagCompound());
+            NBTTagCompound invTag = new NBTTagCompound();
+            this.inventory.writeToNbt(invTag);
             if (this.boxName != null) {
                 invTag.setString("name", this.boxName);
             }
