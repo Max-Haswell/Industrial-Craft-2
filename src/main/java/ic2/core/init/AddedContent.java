@@ -85,6 +85,9 @@ public class AddedContent
 	// Point 12: fluid electrolyzer (water -> hydrogen + oxygen).
 	public static Block electrolyzerBlock;
 
+	// Point 24: industrial workbench.
+	public static Block industrialWorkbenchBlock;
+
 	// Point 23: steam re-pressurizer.
 	public static Block steamRepressurizerBlock;
 
@@ -196,6 +199,8 @@ public class AddedContent
 		GameRegistry.registerTileEntity(ic2.core.block.steam.tileentity.TileEntityCokeKilnGrateAdded.class, "CokeKilnGrateAdded");
 		steamRepressurizerBlock = new ic2.core.block.BlockSteamRepressurizer();
 		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntitySteamRepressurizerAdded.class, "SteamRepressurizerAdded");
+		industrialWorkbenchBlock = new ic2.core.block.BlockIndustrialWorkbench();
+		GameRegistry.registerTileEntity(ic2.core.block.machine.tileentity.TileEntityIndustrialWorkbenchAdded.class, "IndustrialWorkbenchAdded");
 		net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(ic2.core.IC2.getInstance(),
 				new net.minecraftforge.common.ForgeChunkManager.LoadingCallback()
 				{
@@ -471,6 +476,12 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(steamRepressurizerBlock),
 				"III", "TBT", "ICI", 'I', Ic2Items.casingiron.copy(), 'T', new ItemStack(baseTank),
 				'B', Ic2Items.copperboiler.copy(), 'C', Ic2Items.heatconductor.copy()));
+
+		// Point 24: industrial workbench (2.8.222 crafting pattern;
+		// the hammer and cutter are consumed by it, as upstream).
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(industrialWorkbenchBlock),
+				" T ", "HMC", 'T', new ItemStack(net.minecraft.init.Blocks.crafting_table),
+				'H', Ic2Items.ForgeHammer.copy(), 'M', Ic2Items.machine.copy(), 'C', Ic2Items.cutter.copy()));
 	}
 
 	/**
