@@ -38,7 +38,7 @@ public class TileEntityIndustrialWorkbenchAdded extends TileEntityInventory
 
     @Override
     public String getInventoryName() {
-        return "tile.industrial_workbench.name";
+        return "ic2.industrial_workbench";
     }
 
     @Override

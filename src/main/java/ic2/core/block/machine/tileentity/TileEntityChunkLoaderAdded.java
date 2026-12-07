@@ -196,7 +196,7 @@ public class TileEntityChunkLoaderAdded extends TileEntityElectricMachine
 
     @Override
     public String getInventoryName() {
-        return "tile.chunk_loader.name";
+        return "ic2.chunk_loader";
     }
 
     // IUpgradableBlock

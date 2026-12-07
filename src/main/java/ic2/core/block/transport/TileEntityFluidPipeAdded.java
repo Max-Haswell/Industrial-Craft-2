@@ -71,7 +71,7 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
 
     @Override
     public String getInventoryName() {
-        return "tile.fluid_pipe.name";
+        return "ic2.fluid_pipe";
     }
 
     @Override

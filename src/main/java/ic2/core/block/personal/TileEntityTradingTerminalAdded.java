@@ -45,7 +45,7 @@ public class TileEntityTradingTerminalAdded extends TileEntityInventory
 
     @Override
     public String getInventoryName() {
-        return "tile.trading_terminal.name";
+        return "ic2.trading_terminal";
     }
 
     @Override

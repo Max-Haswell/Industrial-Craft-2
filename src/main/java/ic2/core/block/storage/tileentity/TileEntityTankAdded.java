@@ -125,9 +125,13 @@ public class TileEntityTankAdded extends TileEntityInventory
     }
 
     public String getInventoryName() {
-        return this.getBlockType() != null && this.getBlockType().getUnlocalizedName() != null
-                ? this.getBlockType().getUnlocalizedName() + ".name"
-                : "tank";
+        // IC2's Localization exposes file key K as runtime "ic2."+K, so the
+        // GUI title must be built in that namespace (vanilla-style
+        // "tile.<x>.name" keys exist in no language file and render raw).
+        String unlocalized = this.getBlockType() != null
+                ? this.getBlockType().getUnlocalizedName() : null;
+        return "ic2." + (unlocalized != null && unlocalized.startsWith("tile.")
+                ? unlocalized.substring("tile.".length()) : "tank");
     }
 
     // IFluidHandler

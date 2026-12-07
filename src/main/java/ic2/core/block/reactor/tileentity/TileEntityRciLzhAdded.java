@@ -13,6 +13,6 @@ public class TileEntityRciLzhAdded extends TileEntityRciAdded {
 
     @Override
     public String getInventoryName() {
-        return "tile.rci_lzh.name";
+        return "ic2.rci_lzh";
     }
 }

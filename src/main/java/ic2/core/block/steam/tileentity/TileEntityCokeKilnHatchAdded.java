@@ -17,7 +17,7 @@ public class TileEntityCokeKilnHatchAdded extends TileEntityInventory implements
 
     @Override
     public String getInventoryName() {
-        return "tile.coke_kiln_hatch.name";
+        return "ic2.coke_kiln_hatch";
     }
 
     public ContainerCokeKilnHatch getGuiContainer(EntityPlayer player) {

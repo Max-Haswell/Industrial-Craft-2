@@ -42,9 +42,11 @@ public class TileEntityCompactBuffer extends TileEntityInventory implements IHas
 
     @Override
     public String getInventoryName() {
-        return this.getBlockType() != null && this.getBlockType().getUnlocalizedName() != null
-                ? this.getBlockType().getUnlocalizedName() + ".name"
-                : "item_buffer_2";
+        // See TileEntityTankAdded: titles live in the "ic2." namespace.
+        String unlocalized = this.getBlockType() != null
+                ? this.getBlockType().getUnlocalizedName() : null;
+        return "ic2." + (unlocalized != null && unlocalized.startsWith("tile.")
+                ? unlocalized.substring("tile.".length()) : "item_buffer_2");
     }
 
     // IUpgradableBlock (passive: consumes no energy itself)

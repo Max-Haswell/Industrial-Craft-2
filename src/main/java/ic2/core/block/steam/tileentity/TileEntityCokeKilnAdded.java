@@ -200,7 +200,7 @@ public class TileEntityCokeKilnAdded extends TileEntityInventory implements IHas
 
     @Override
     public String getInventoryName() {
-        return "tile.coke_kiln.name";
+        return "ic2.coke_kiln";
     }
 
     public float getProgressFraction() {

@@ -63,7 +63,7 @@ public class TileEntityBatchCrafterAdded extends TileEntityElectricMachine
 
     @Override
     public String getInventoryName() {
-        return "tile.batch_crafter.name";
+        return "ic2.batch_crafter";
     }
 
     @Override

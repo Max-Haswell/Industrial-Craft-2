@@ -70,7 +70,7 @@ public class TileEntityUuAssemblyBenchAdded extends TileEntityBatchCrafterAdded 
 
     @Override
     public String getInventoryName() {
-        return "tile.uu_assembly_bench.name";
+        return "ic2.uu_assembly_bench";
     }
 
     @Override

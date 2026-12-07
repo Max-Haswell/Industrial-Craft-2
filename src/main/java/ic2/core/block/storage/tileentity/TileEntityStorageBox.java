@@ -72,9 +72,11 @@ public class TileEntityStorageBox extends TileEntityInventory implements IHasGui
         if (this.boxName != null) {
             return this.boxName;
         }
-        return this.getBlockType() != null && this.getBlockType().getUnlocalizedName() != null
-                ? this.getBlockType().getUnlocalizedName() + ".name"
-                : "storage_box";
+        // See TileEntityTankAdded: titles live in the "ic2." namespace.
+        String unlocalized = this.getBlockType() != null
+                ? this.getBlockType().getUnlocalizedName() : null;
+        return "ic2." + (unlocalized != null && unlocalized.startsWith("tile.")
+                ? unlocalized.substring("tile.".length()) : "storage_box");
     }
 
     public void onPlaced(ItemStack stack, EntityPlayer player) {

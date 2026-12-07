@@ -163,6 +163,27 @@ def check_lang():
                 for name in re.findall(r'"([a-z0-9_]+)"', m.group(0)):
                     need("ic2." + name, java)
 
+    # GUI-title guards (v2.2.888): ic2.core.init.Localization turns file key
+    # K into runtime "ic2."+K, so a vanilla-style "tile.<x>.name" title key
+    # exists in no language file and the GUI prints the raw key (this hit
+    # every added machine's title, first reported on the chunk loader).
+    for java in glob.glob("src/main/java/**/*.java", recursive=True):
+        text = open(java, encoding="utf-8", errors="ignore").read()
+        for m in re.finditer(r'return\s+"(tile\.[a-z0-9_.]+)"', text):
+            problems.append(
+                f"{java}: getInventoryName returns dead key '{m.group(1)}' "
+                "(use the ic2.<name> namespace)")
+        for m in re.finditer(r'translateToLocal\("(tile\.[a-z0-9_.]+)"\)', text):
+            problems.append(
+                f"{java}: translateToLocal dead key '{m.group(1)}'")
+        if 'getUnlocalizedName() + ".name"' in text:
+            problems.append(
+                f"{java}: builds a vanilla tile.*.name title key "
+                "(use the ic2.<name> namespace)")
+        # inventory names in the ic2.* namespace must have a file key
+        for m in re.finditer(r'return\s+"(ic2\.[a-z0-9_]+)"\s*;', text):
+            need(m.group(1), java)
+
     added = open("src/main/java/ic2/core/init/AddedContent.java",
                  encoding="utf-8", errors="ignore").read()
     # blocks constructed with the registry name as first constructor argument

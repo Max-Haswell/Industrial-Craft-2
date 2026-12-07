@@ -35,7 +35,7 @@ public class GuiChunkLoader extends GuiContainer {
     }
 
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        String title = StatCollector.translateToLocal("tile.chunk_loader.name");
+        String title = StatCollector.translateToLocal(this.tile.getInventoryName());
         this.fontRendererObj.drawString(title, 8, 6, 0x404040);
         this.fontRendererObj.drawString(
                 StatCollector.translateToLocal("container.inventory"), 8, 157, 0x404040);

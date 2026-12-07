@@ -27,7 +27,7 @@ public class TileEntityCokeKilnGrateAdded extends TileEntityInventory implements
 
     @Override
     public String getInventoryName() {
-        return "tile.coke_kiln_grate.name";
+        return "ic2.coke_kiln_grate";
     }
 
     @Override

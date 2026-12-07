@@ -78,7 +78,7 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
 
     @Override
     public String getInventoryName() {
-        return "tile.steam_repressurizer.name";
+        return "ic2.steam_repressurizer";
     }
 
     @Override
