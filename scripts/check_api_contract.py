@@ -224,6 +224,12 @@ def check_jars(directory):
         raise SystemExit(f"No JARs found in {directory}")
     failed = False
     for jar in jars:
+        if jar.name.endswith("-sources.jar"):
+            # Sources jar carries .java files only; the class-level API
+            # contract does not apply (same reasoning as the sources
+            # branch in check_jar_metadata.py).
+            print(f"OK {jar.name}: sources jar (API contract checks skipped)")
+            continue
         problems = check_jar(jar, flavour)
         if problems:
             failed = True
