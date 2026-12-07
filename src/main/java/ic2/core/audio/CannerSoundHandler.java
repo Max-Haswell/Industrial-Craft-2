@@ -32,10 +32,16 @@ import java.util.WeakHashMap;
 public class CannerSoundHandler {
 
     private final Map<TileEntity, Boolean> wasActive = new WeakHashMap<TileEntity, Boolean>();
+    private int ticker;
 
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        // A start sound tolerates a few ticks of latency; scanning the
+        // loaded tile entities every tick is wasted work on big packs.
+        if (++this.ticker % 4 != 0) {
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();

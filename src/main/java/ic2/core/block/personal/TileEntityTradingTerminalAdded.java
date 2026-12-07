@@ -64,14 +64,28 @@ public class TileEntityTradingTerminalAdded extends TileEntityInventory
             return ret;
         }
         double rangeSq = (double) range * range;
-        for (Object obj : world.loadedTileEntityList) {
-            if (obj instanceof TileEntityTradeOMat) {
-                TileEntityTradeOMat trader = (TileEntityTradeOMat) obj;
-                double dx = trader.xCoord - x;
-                double dy = trader.yCoord - y;
-                double dz = trader.zCoord - z;
-                if (dx * dx + dy * dy + dz * dz <= rangeSq) {
-                    ret.add(trader);
+        // Scan only the chunks the range actually covers instead of the
+        // whole world's loaded tile entity list: on a busy server the
+        // flat scan is O(every tile entity in the world) per call.
+        int minCX = (x - range) >> 4;
+        int maxCX = (x + range) >> 4;
+        int minCZ = (z - range) >> 4;
+        int maxCZ = (z + range) >> 4;
+        for (int cx = minCX; cx <= maxCX; cx++) {
+            for (int cz = minCZ; cz <= maxCZ; cz++) {
+                if (!world.getChunkProvider().chunkExists(cx, cz)) {
+                    continue;
+                }
+                for (Object obj : world.getChunkFromChunkCoords(cx, cz).chunkTileEntityMap.values()) {
+                    if (obj instanceof TileEntityTradeOMat) {
+                        TileEntityTradeOMat trader = (TileEntityTradeOMat) obj;
+                        double dx = trader.xCoord - x;
+                        double dy = trader.yCoord - y;
+                        double dz = trader.zCoord - z;
+                        if (dx * dx + dy * dy + dz * dz <= rangeSq) {
+                            ret.add(trader);
+                        }
+                    }
                 }
             }
         }

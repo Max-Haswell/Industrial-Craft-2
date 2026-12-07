@@ -28,6 +28,7 @@ public class GuiIndustrialWorkbench extends GuiContainer {
     private static final String[] DIR_LETTERS = {"D", "U", "N", "S", "W", "E"};
 
     private final TileEntityIndustrialWorkbenchAdded tile;
+    private List<TileEntity> adjacentCache;
 
     public GuiIndustrialWorkbench(EntityPlayer player, TileEntityIndustrialWorkbenchAdded tile) {
         super(new ContainerIndustrialWorkbench(player, tile));
@@ -50,7 +51,10 @@ public class GuiIndustrialWorkbench extends GuiContainer {
         this.mc.getTextureManager().bindTexture(BACKGROUND);
         ic2.core.client.gui.CustomTexture.draw(this.guiLeft, this.guiTop, this.xSize, this.ySize); // exact-size texture, not a 256x256 sheet (see CustomTexture)
 
+        // Refreshed once per frame here; drawScreen reuses the cache
+        // instead of rescanning the six neighbours a second time.
         List<TileEntity> adjacent = this.tile.getAdjacentMachines();
+        this.adjacentCache = adjacent;
         for (int i = 0; i < 6; i++) {
             int x = this.guiLeft + 8 + i * 28;
             int y = this.guiTop + 78;
@@ -71,7 +75,8 @@ public class GuiIndustrialWorkbench extends GuiContainer {
 
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         super.drawScreen(mouseX, mouseY, partialTicks);
-        List<TileEntity> adjacent = this.tile.getAdjacentMachines();
+        List<TileEntity> adjacent = this.adjacentCache != null
+                ? this.adjacentCache : this.tile.getAdjacentMachines();
         for (int i = 0; i < 6; i++) {
             int x = this.guiLeft + 8 + i * 28;
             int y = this.guiTop + 78;
