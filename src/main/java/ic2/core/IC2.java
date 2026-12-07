@@ -83,13 +83,13 @@ import java.util.Map.Entry;
 
 @Mod(modid = "IC2",
 	 name = "IndustrialCraft 2",
-	 version = "2.2.892-experimental",
+	 version = "2.2.893-experimental",
 	 useMetadata = true,
 	 guiFactory = "ic2.core.config.ConfigGuiFactory",
 	 dependencies = "required-after:Forge@[10.13.0.1200,)")
 public class IC2 implements IWorldGenerator, IFuelHandler
 {
-	public static final String VERSION = "2.2.892-experimental";
+	public static final String VERSION = "2.2.893-experimental";
 	public static final String MODID = "IC2";
 	private static IC2 instance;
 	@SidedProxy(clientSide = "ic2.core.PlatformClient", serverSide = "ic2.core.Platform")
@@ -138,6 +138,24 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 		log = new Log(event.getModLog());
 		log.debug(LogCategory.General, "Starting pre-init.");
 		MainConfig.load();
+		// Defaults for this fork's own options (materialized into
+		// IC2.ini so they show up in the file and the config GUI).
+		{
+			ic2.core.util.Config misc = MainConfig.get().getSub("misc");
+			boolean dirty = false;
+			if (misc.get("chunkLoaderEuPerChunk") == null)
+			{
+				misc.set("chunkLoaderEuPerChunk", Double.valueOf(1.0D));
+				dirty = true;
+			}
+			if (misc.get("cannerSounds") == null)
+			{
+				misc.set("cannerSounds", Boolean.TRUE);
+				dirty = true;
+			}
+			if (dirty)
+				MainConfig.save();
+		}
 
 		// Point 37: classic texture profile (client only).
 		if (event.getSide().isClient())
@@ -146,8 +164,19 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 			// Point 40: fluid canner operation sounds (client only; the
 			// handler watches canner activity and plays the 2.8.222
 			// start/reverse recordings the upstream class never wired).
-			cpw.mods.fml.common.FMLCommonHandler.instance().bus()
-					.register(new ic2.core.audio.CannerSoundHandler());
+			// Can be turned off with misc/cannerSounds in IC2.ini.
+			boolean cannerSounds = true;
+			try
+			{
+				cannerSounds = ic2.core.util.ConfigUtil.getBool(MainConfig.get(), "misc/cannerSounds");
+			}
+			catch (RuntimeException ignored)
+			{
+				// Key unreadable: keep the default (on).
+			}
+			if (cannerSounds)
+				cpw.mods.fml.common.FMLCommonHandler.instance().bus()
+						.register(new ic2.core.audio.CannerSoundHandler());
 		}
 
 		// TODO gamerforEA code start
@@ -557,7 +586,7 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 		platform.onPostInit();
 		platform.registerRenderers();
 		log.debug(LogCategory.General, "Finished post-init after %d ms.", (System.nanoTime() - startTime) / 1000000L);
-		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.892-experimental");
+		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.893-experimental");
 	}
 
 	// Technical blocks whose usable item forms are separate items (sticky resin,

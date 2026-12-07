@@ -30,8 +30,29 @@ import ic2.core.upgrade.UpgradableProperty;
 public class TileEntityChunkLoaderAdded extends TileEntityElectricMachine
         implements IHasGui, ic2.api.network.INetworkClientTileEntityEventListener, ic2.core.upgrade.IUpgradableBlock {
 
+    /** Fallback for misc/chunkLoaderEuPerChunk (upstream's default). */
     public static final double EU_PER_CHUNK = 1.0;
     public static final int RANGE = 4;
+
+    private static double euPerChunk = -1.0;
+
+    /** EU/t per loaded chunk, misc/chunkLoaderEuPerChunk in IC2.ini. */
+    public static double getEuPerChunk() {
+        if (euPerChunk < 0.0) {
+            double value = EU_PER_CHUNK;
+            try {
+                value = ic2.core.util.ConfigUtil.getDouble(
+                        ic2.core.init.MainConfig.get(), "misc/chunkLoaderEuPerChunk");
+                if (!(value > 0.0)) {
+                    value = EU_PER_CHUNK;
+                }
+            } catch (RuntimeException ignored) {
+                // Key missing/unreadable: keep the upstream default.
+            }
+            euPerChunk = value;
+        }
+        return euPerChunk;
+    }
 
     public final InvSlotUpgrade upgradeSlot = new InvSlotUpgrade(this, "upgrade", 1, 4);
     public final Set<Long> loadedChunks = new LinkedHashSet<Long>();
@@ -110,7 +131,7 @@ public class TileEntityChunkLoaderAdded extends TileEntityElectricMachine
             this.loadedChunks.add(pack(getOwnChunkX(), getOwnChunkZ()));
             syncSelectionFields();
         }
-        double cost = this.loadedChunks.size() * EU_PER_CHUNK;
+        double cost = this.loadedChunks.size() * getEuPerChunk();
         boolean newActive = this.energy >= cost;
         if (newActive) {
             this.energy -= cost;
