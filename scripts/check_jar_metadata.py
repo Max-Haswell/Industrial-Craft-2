@@ -441,6 +441,11 @@ def check_jar(path):
             "assets/ic2classic/blocks/machine/blockMacerator.png",
             "assets/ic2classic/armor/hazmat_1.png",
             "assets/ic2classic/items/itemToolDrill.png",
+            "ic2/core/config/ConfigGuiFactory.class",
+            "ic2/core/audio/CannerSoundHandler.class",
+            "ic2/sounds/Machines/CannerOp.ogg",
+            "ic2/sounds/Machines/CannerReverseOp.ogg",
+            "ic2/sounds/Tools/Crowbar.ogg",
         )
         for entry in added_entries:
             if entry not in names:

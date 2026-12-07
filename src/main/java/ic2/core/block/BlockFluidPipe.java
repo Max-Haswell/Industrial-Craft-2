@@ -4,6 +4,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ic2.core.IC2;
+import ic2.core.audio.PositionSpec;
 import ic2.core.block.transport.TileEntityFluidPipeAdded;
 import java.util.List;
 import net.minecraft.block.BlockContainer;
@@ -146,6 +147,13 @@ public class BlockFluidPipe extends BlockContainer {
                     if (!player.capabilities.isCreativeMode) {
                         ic2.core.util.StackUtil.dropAsEntity(world, x, y, z, cover);
                     }
+                } else {
+                    // Prying a cover off (queue point 40): in 2.8.222 the
+                    // crowbar does this job and plays Crowbar.ogg; 1.7.10
+                    // has no crowbar item, our covers come off with a
+                    // sneak-click, so the pry sound belongs to this action.
+                    IC2.audioManager.playOnce(player, PositionSpec.Hand,
+                            "Tools/Crowbar.ogg", true, IC2.audioManager.getDefaultVolume());
                 }
                 return true;
             }
