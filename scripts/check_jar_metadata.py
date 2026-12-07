@@ -504,6 +504,25 @@ def main():
         raise SystemExit(f"No JARs found in {release_dir}")
     failed = False
     for jar in jars:
+        if jar.name.endswith("-sources.jar"):
+            # Sources jar: patched/added .java sources only. It must carry
+            # the entry-point and added-content sources and no binaries.
+            with zipfile.ZipFile(jar) as z:
+                names = z.namelist()
+                problems = []
+                if "ic2/core/IC2.java" not in names:
+                    problems.append("sources jar misses ic2/core/IC2.java")
+                if "ic2/core/init/AddedContent.java" not in names:
+                    problems.append("sources jar misses ic2/core/init/AddedContent.java")
+                if any(n.endswith(".class") for n in names):
+                    problems.append("sources jar must not contain .class files")
+            if problems:
+                failed = True
+                for problem in problems:
+                    print(f"FAIL {jar.name}: {problem}")
+            else:
+                print(f"OK {jar.name}: sources jar (full-mod checks skipped)")
+            continue
         if jar.name.endswith("-api.jar"):
             # API-only jar (UniDict, IC2-FORK-TASK-2 P5): carries just
             # ic2/api/** + AdvRecipe classes by design, so the full-mod

@@ -162,7 +162,7 @@ def main():
 4. Установите на сервер [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) (совместим с ядром HaswellCore). Клиентская сборка EventHelper не требует.
 5. Удалите предыдущие версии IndustrialCraft 2 из соответствующих папок `mods` и перезапустите клиент и сервер.
 
-Для разработчиков аддонов в релизе также лежат `Industrial.Craft.2-v{version}-dev.jar` и `Industrial.Craft.2-v{version}-api.jar` — это артефакты только для компиляции, в папку `mods` их помещать нельзя.
+Для разработчиков аддонов в релизе также лежат `Industrial.Craft.2-v{version}-dev.jar` и `Industrial.Craft.2-v{version}-api.jar`, а также `Industrial.Craft.2-v{version}-sources.jar` с исходниками наших патчей и портированного контента — это артефакты только для компиляции и чтения кода, в папку `mods` их помещать нельзя.
 
 """.format(version=version, changes=changes, client=clients[0], server=servers[0])
 

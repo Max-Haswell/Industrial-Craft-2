@@ -42,7 +42,7 @@ apply plugin: 'forge'
 // encoding ('s' element references CONSTANT_Utf8 directly, not
 // CONSTANT_String - the JVM threw AnnotationFormatError otherwise).
 // Keep IC2.java VERSION strings and src/main/resources/mcmod.info in sync.
-version = "2.2.886-experimental"
+version = "2.2.887-experimental"
 
 // Upstream IC2 build this patchset is based on. The lib/ artifacts keep
 // their original upstream names regardless of our release version above.
@@ -247,6 +247,28 @@ task apiJar(type: Jar) {
 	}
 }
 
+// Sources jar: our patched/added Java sources (shared + both flavours),
+// for addon developers who want to read how the ported content works.
+// Compile-time/reference only, like the dev and api jars - not a mods/
+// artifact. Upstream 828 classes we did not patch have no sources here;
+// their binaries come from the upstream jar.
+task sourcesJar(type: Jar) {
+	description = "Sources jar (Industrial.Craft.2-<releaseVersion>-sources.jar): patched/added Java sources, for addon developers"
+	group = "build"
+
+	baseName = 'Industrial.Craft.2'
+	version = releaseVersion
+	classifier = 'sources'
+
+	from fileTree('src/main/java') { include '**/*.java' }
+	from fileTree('src/server/java') { include '**/*.java' }
+	from fileTree('src/client/java') { include '**/*.java' }
+
+	manifest {
+		attributes 'IC2-Variant': 'sources'
+	}
+}
+
 // ForgeGradle 1.2 only reobfuscates the default `jar` task (registered in
 // its delayedTaskConfig). Register the flavour jars too: without MCP -> SRG
 // remapping they ship dev (MCP) names, and IC2's static environment probe
@@ -402,14 +424,14 @@ task verifyServerJar {
 // for publishing (the GitHub workflow attaches build/release/*.jar to the
 // GitHub Release for a version tag).
 task release {
-	description = "Builds the release jars: client (no EventHelper), server (EventHelper required), dev and API-only, into build/release/"
+	description = "Builds the release jars: client (no EventHelper), server (EventHelper required), dev, API-only and sources, into build/release/"
 	group = "release"
-	dependsOn clientJar, serverJar, devJar, apiJar, 'reobf', injectPatchedCoremod, verifyClientJar, verifyServerJar
+	dependsOn clientJar, serverJar, devJar, apiJar, sourcesJar, 'reobf', injectPatchedCoremod, verifyClientJar, verifyServerJar
 
 	doLast {
 		File outDir = file("$buildDir/release")
 		outDir.mkdirs()
-		[clientJar, serverJar, devJar, apiJar].each { jarTask ->
+		[clientJar, serverJar, devJar, apiJar, sourcesJar].each { jarTask ->
 			File target = new File(outDir, jarTask.archiveName)
 			target.bytes = jarTask.archivePath.bytes
 			logger.lifecycle("Release jar: ${target.path}")
