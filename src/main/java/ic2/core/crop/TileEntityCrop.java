@@ -612,8 +612,10 @@ public class TileEntityCrop extends TileEntity implements INetworkDataProvider, 
 	{
 		if (crop != null && crop != IC2Crops.weed && !this.upgraded)
 		{
-			if (!crop.canGrow(this))
-				return false;
+			// Tracker #2784 (fixed upstream in 1.12, never backported):
+			// planting used to require canGrow(), which most crops gate
+			// on light level, so seeds could not be planted at night at
+			// all. Growth itself stays light-gated in the crop tick.
 			this.reset();
 			this.crop = crop;
 			this.size = (byte) si;
