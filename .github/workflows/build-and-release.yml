@@ -72,28 +72,64 @@ jobs:
           done
           ls -lh lib/industrialcraft-2-2.2.828-experimental*.jar
 
-      # Compile-time dependency of the server flavour, fetched from the
-      # EventHelper 1.13.8 release (same fetch-if-missing pattern as IC2).
-      - name: Fetch EventHelper 1.13.8 if missing
+      # Compile-time dependencies are deliberately NOT pinned to a version:
+      # before every build (and therefore before every release - the publish
+      # step runs only after this whole job is green) CI resolves the latest
+      # release of each project, downloads its jar and verifies it. If an
+      # upstream release cannot be fetched or verified, the job fails here
+      # and no release is published. EventHelper is our own repo; for local
+      # builds download its latest jar manually and save it as
+      # lib/EventHelper-latest.jar.
+      - name: Fetch latest EventHelper (Max-Haswell/EventHelper)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ ! -f lib/EventHelper-v1.13.8.jar ]; then
-            gh release download 1.7.10-1.13.8 --repo Max-Haswell/EventHelper \
-              --pattern 'EventHelper-v1.13.8.jar' --dir lib
-          fi
-          ls -lh lib/EventHelper-v1.13.8.jar
-      # Compile-time NEI API for the ic2.neiIntegration.added handlers
-      # (same fetch-if-missing pattern; the jar is never bundled).
-      - name: Fetch NEI dev jar if missing
+          tag=$(gh api repos/Max-Haswell/EventHelper/releases/latest --jq .tag_name)
+          ver="${tag##*-}"
+          echo "Latest EventHelper release: $tag (jar version $ver)"
+          rm -f lib/EventHelper-latest.jar lib/EventHelper-v*.jar
+          gh release download "$tag" --repo Max-Haswell/EventHelper \
+            --pattern "EventHelper-v${ver}.jar" --dir lib
+          mv "lib/EventHelper-v${ver}.jar" lib/EventHelper-latest.jar
+          python3 - <<'PY'
+          import zipfile
+          z = zipfile.ZipFile("lib/EventHelper-latest.jar")
+          names = z.namelist()
+          assert any(n.startswith("com/gamerforea/eventhelper/") for n in names), \
+              "EventHelper classes (com.gamerforea.eventhelper) missing from jar"
+          bad = z.testzip()
+          assert bad is None, "corrupt entry in EventHelper jar: %s" % bad
+          print("EventHelper jar verified: %d entries" % len(names))
+          PY
+          echo "EVENTHELPER_TAG=$tag" >> "$GITHUB_ENV"
+          echo "EVENTHELPER_VERSION=$ver" >> "$GITHUB_ENV"
+          ls -lh lib/EventHelper-latest.jar
+      # NEI API for the ic2.neiIntegration.added handlers; same
+      # latest-release policy as EventHelper above. The jar is
+      # compile-time only and never bundled; for local builds download
+      # the -dev jar of the latest GTNewHorizons/NotEnoughItems release
+      # manually and save it as lib/NotEnoughItems-dev.jar.
+      - name: Fetch latest NEI dev jar (GTNewHorizons/NotEnoughItems)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ ! -f lib/NotEnoughItems-dev.jar ]; then
-            gh release download 2.9.28-GTNH --repo GTNewHorizons/NotEnoughItems \
-              --pattern 'NotEnoughItems-2.9.28-GTNH-dev.jar' --dir lib
-            mv lib/NotEnoughItems-2.9.28-GTNH-dev.jar lib/NotEnoughItems-dev.jar
-          fi
+          tag=$(gh api repos/GTNewHorizons/NotEnoughItems/releases/latest --jq .tag_name)
+          echo "Latest GTNH NEI release: $tag"
+          rm -f lib/NotEnoughItems-dev.jar
+          gh release download "$tag" --repo GTNewHorizons/NotEnoughItems \
+            --pattern "NotEnoughItems-${tag}-dev.jar" --dir lib
+          mv "lib/NotEnoughItems-${tag}-dev.jar" lib/NotEnoughItems-dev.jar
+          python3 - <<'PY'
+          import zipfile
+          z = zipfile.ZipFile("lib/NotEnoughItems-dev.jar")
+          names = z.namelist()
+          assert "codechicken/nei/api/API.class" in names, \
+              "NEI API class (codechicken/nei/api/API.class) missing from jar"
+          bad = z.testzip()
+          assert bad is None, "corrupt entry in NEI dev jar: %s" % bad
+          print("NEI dev jar verified: %d entries" % len(names))
+          PY
+          echo "NEI_VERSION=$tag" >> "$GITHUB_ENV"
           ls -lh lib/NotEnoughItems-dev.jar
 
       # ForgeGradle 1.2 downloads Minecraft 1.7.10 from the long-dead

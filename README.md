@@ -43,7 +43,7 @@
 | Jar | Куда ставить | Нужен EventHelper? |
 | --- | --- | --- |
 | `Industrial.Craft.2-v2.2.840-client.jar` | Клиенты игроков, одиночная игра | **Нет** — ни EventHelper, ни Bukkit не требуются |
-| `Industrial.Craft.2-v2.2.840-server.jar` | Bukkit/Forge гибридный сервер (Cauldron/Mohist/HaswellCore и др.) | **Да** — рядом нужно поставить [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) |
+| `Industrial.Craft.2-v2.2.840-server.jar` | Bukkit/Forge гибридный сервер (Cauldron/Mohist/HaswellCore и др.) | **Да** — рядом нужно поставить [последний релиз EventHelper](https://github.com/Max-Haswell/EventHelper/releases/latest) (CI собирает серверную сборку против него) |
 
 Клиентская сборка ведёт себя как ванильный IC2 там, где серверная спрашивала
 бы разрешения у EventHelper/Bukkit. Серверная сохраняет оригинальное
@@ -54,8 +54,8 @@ EventHelper jar отказывается работать.
 
 1. Клиент: `Industrial.Craft.2-v2.2.840-client.jar` в папку `mods`.
 2. Сервер: `Industrial.Craft.2-v2.2.840-server.jar` в папку `mods` вместо
-   клиентского jar'а и [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8)
-   туда же.
+   клиентского jar'а и [последний релиз EventHelper](https://github.com/Max-Haswell/EventHelper/releases/latest)
+   туда же (точная версия, против которой собран релиз, указана в его описании).
 3. Удалите предыдущие версии IndustrialCraft 2 из папок `mods` и
    перезапустите клиент и сервер.
 

@@ -145,6 +145,19 @@ def main():
     commit = os.environ.get("COMMIT", "")
     changes = changes_section(commit_range(commit)) if commit else ""
 
+    # Resolved by the workflow's dependency-fetch steps before the build
+    # (both projects are always built against their latest releases);
+    # fallbacks keep local runs of this script working.
+    eh_tag = os.environ.get("EVENTHELPER_TAG", "1.7.10-1.13.8")
+    eh_ver = os.environ.get("EVENTHELPER_VERSION", "1.13.8")
+    nei_ver = os.environ.get("NEI_VERSION", "")
+    nei_note = (
+        "Обработчики рецептов NEI в этой сборке скомпилированы и проверены "
+        "против NotEnoughItems {} (GTNewHorizons).\n\n".format(nei_ver)
+        if nei_ver
+        else ""
+    )
+
     title = "IndustrialCraft 2 — v{}".format(version)
     body = """**IndustrialCraft 2 {version} для Minecraft 1.7.10.**
 
@@ -159,12 +172,12 @@ def main():
 1. Установите Minecraft 1.7.10 и совместимый Forge (сборка использует Forge 10.13.4.1614).
 2. На клиенте поместите `{client}` в папку `mods`.
 3. На сервере поместите `{server}` в папку `mods` вместо клиентского JAR.
-4. Установите на сервер [EventHelper v1.13.8](https://github.com/Max-Haswell/EventHelper/releases/tag/1.7.10-1.13.8) (совместим с ядром HaswellCore). Клиентская сборка EventHelper не требует.
+4. Установите на сервер [EventHelper v{eh_ver}](https://github.com/Max-Haswell/EventHelper/releases/tag/{eh_tag}) (совместим с ядром HaswellCore; каждая сборка компилируется против последнего релиза EventHelper). Клиентская сборка EventHelper не требует.
 5. Удалите предыдущие версии IndustrialCraft 2 из соответствующих папок `mods` и перезапустите клиент и сервер.
 
-Для разработчиков аддонов в релизе также лежат `Industrial.Craft.2-v{version}-dev.jar` и `Industrial.Craft.2-v{version}-api.jar`, а также `Industrial.Craft.2-v{version}-sources.jar` с исходниками наших патчей и портированного контента — это артефакты только для компиляции и чтения кода, в папку `mods` их помещать нельзя.
+{nei_note}Для разработчиков аддонов в релизе также лежат `Industrial.Craft.2-v{version}-dev.jar` и `Industrial.Craft.2-v{version}-api.jar`, а также `Industrial.Craft.2-v{version}-sources.jar` с исходниками наших патчей и портированного контента — это артефакты только для компиляции и чтения кода, в папку `mods` их помещать нельзя.
 
-""".format(version=version, changes=changes, client=clients[0], server=servers[0])
+""".format(version=version, changes=changes, client=clients[0], server=servers[0], eh_ver=eh_ver, eh_tag=eh_tag, nei_note=nei_note)
 
     (RELEASE_DIR / "RELEASE_NOTES.md").write_text(body, encoding="utf-8")
     print(title)
