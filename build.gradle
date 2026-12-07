@@ -42,7 +42,7 @@ apply plugin: 'forge'
 // encoding ('s' element references CONSTANT_Utf8 directly, not
 // CONSTANT_String - the JVM threw AnnotationFormatError otherwise).
 // Keep IC2.java VERSION strings and src/main/resources/mcmod.info in sync.
-version = "2.2.893-experimental"
+version = "2.2.894-experimental"
 
 // Upstream IC2 build this patchset is based on. The lib/ artifacts keep
 // their original upstream names regardless of our release version above.
@@ -99,6 +99,10 @@ dependencies {
 	// EventHelper/Bukkit usage in shared/client sources fails compilation.
 	compile name: 'bukkit-1.7.10'
 	compile name: 'EventHelper-v1.13.8' // fetched by CI from the EventHelper 1.13.8 release if missing
+	// NEI API for the ic2.neiIntegration.added recipe handlers. Compile-time
+	// only (fetched by CI from the GTNewHorizons NEI release if missing);
+	// never bundled - at runtime the handlers load only when NEI is present.
+	compile name: 'NotEnoughItems-dev'
 	compile name: 'EJML-core-0.26'
 	compile name: archivesBaseName + '-' + upstreamVersion + '-dev'
 }

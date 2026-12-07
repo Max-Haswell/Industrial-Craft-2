@@ -83,6 +83,18 @@ jobs:
               --pattern 'EventHelper-v1.13.8.jar' --dir lib
           fi
           ls -lh lib/EventHelper-v1.13.8.jar
+      # Compile-time NEI API for the ic2.neiIntegration.added handlers
+      # (same fetch-if-missing pattern; the jar is never bundled).
+      - name: Fetch NEI dev jar if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f lib/NotEnoughItems-dev.jar ]; then
+            gh release download 2.9.28-GTNH --repo GTNewHorizons/NotEnoughItems \
+              --pattern 'NotEnoughItems-2.9.28-GTNH-dev.jar' --dir lib
+            mv lib/NotEnoughItems-2.9.28-GTNH-dev.jar lib/NotEnoughItems-dev.jar
+          fi
+          ls -lh lib/NotEnoughItems-dev.jar
 
       # ForgeGradle 1.2 downloads Minecraft 1.7.10 from the long-dead
       # http://s3.amazonaws.com/Minecraft.Download/... URLs (404 today).
