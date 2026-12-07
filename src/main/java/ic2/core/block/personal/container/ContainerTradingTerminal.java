@@ -36,7 +36,7 @@ public class ContainerTradingTerminal extends ContainerBase<TileEntityTradingTer
         this.base = base;
         this.player = player;
         this.addSlotToContainer(new SlotInvSlot(base.rangeUpgrade, 0, 44, 57));
-        this.addPlayerInventorySlots(player, 84, 142);
+        this.addPlayerInventorySlots(player, 224);
         if (!player.worldObj.isRemote) {
             refreshTraders();
         }

@@ -15,7 +15,7 @@ public class ContainerBatchCrafter extends ContainerElectricMachine<TileEntityBa
     public final TileEntityBatchCrafterAdded base;
 
     public ContainerBatchCrafter(EntityPlayer player, TileEntityBatchCrafterAdded base) {
-        super(player, base, 232, 152, 92);
+        super(player, base, 232, 152, 110);
         this.base = base;
 
         for (int index = 0; index < 9; index++) {

@@ -45,7 +45,7 @@ public class ContainerUpgradeFilter extends ContainerBase<HandHeldUpgradeFilter>
                 super.putStack(stack == null ? null : stack.copy());
             }
         });
-        this.addPlayerInventorySlots(player, 84, 142);
+        this.addPlayerInventorySlots(player, 166);
         pull();
     }
 

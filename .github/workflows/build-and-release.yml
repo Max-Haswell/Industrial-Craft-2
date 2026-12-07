@@ -124,6 +124,10 @@ jobs:
         run: |
           python3 scripts/check_added_content.py 2>&1 | tee content-check.log
           exit ${PIPESTATUS[0]}
+      - name: Check GUI slot/frame alignment
+        run: |
+          python3 scripts/check_gui_slots.py 2>&1 | tee gui-slots.log
+          exit ${PIPESTATUS[0]}
 
       - name: Build release jars (client + server, with verification)
         run: |
