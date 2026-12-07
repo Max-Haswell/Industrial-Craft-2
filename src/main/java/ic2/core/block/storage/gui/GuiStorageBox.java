@@ -51,6 +51,6 @@ public class GuiStorageBox extends GuiContainer {
         this.mc.getTextureManager().bindTexture(this.background);
         int left = (this.width - this.xSize) / 2;
         int top = (this.height - this.ySize) / 2;
-        this.drawTexturedModalRect(left, top, 0, 0, this.xSize, this.ySize);
+        ic2.core.client.gui.CustomTexture.draw(left, top, this.xSize, this.ySize); // exact-size texture, not a 256x256 sheet (see CustomTexture)
     }
 }

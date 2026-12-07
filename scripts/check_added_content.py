@@ -22,6 +22,7 @@ Exits non-zero and prints every problem found.
 import glob
 import os
 import re
+import struct
 import sys
 
 RES = os.path.join("src/main/resources/assets/ic2/textures")
@@ -94,6 +95,44 @@ def check_icons():
     for base, path in dynamic:
         if not png_exists(base, path):
             problems.append(f"dynamic icon textures/{base}/{path}.png missing")
+
+
+def png_size(path):
+    with open(path, "rb") as fh:
+        head = fh.read(24)
+    if len(head) < 24 or head[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return struct.unpack(">II", head[16:24])
+
+
+def check_gui_textures():
+    # 1.7.10's Gui.drawTexturedModalRect divides UVs by a hard-coded
+    # 256x256 sheet, so a background drawn from a non-256 texture is
+    # stretched and its right/bottom parts never render (v2.2.889: the
+    # industrial workbench lost its result/tool slots this way, since
+    # the 2.8.222 textures are exactly window-sized). Added GUIs must
+    # use drawModalRectWithCustomSizedTexture for such textures.
+    gui_root = os.path.join("src/main/resources/assets/ic2/textures/gui/container")
+    for java in glob.glob("src/main/java/**/*.java", recursive=True):
+        text = open(java, encoding="utf-8", errors="ignore").read()
+        if "drawTexturedModalRect(" not in text:
+            continue
+        textures = set()
+        for m in re.finditer(r'textures/gui/container/([a-z0-9_]+)\.png', text):
+            textures.add(os.path.join(gui_root, m.group(1) + ".png"))
+        if "storage_box_" in text:
+            textures.update(glob.glob(os.path.join(gui_root, "storage_box_*.png")))
+        for m in re.finditer(r'"(weighted_[a-z_]+)\.png"', text):
+            textures.add(os.path.join(gui_root, m.group(1) + ".png"))
+        for tex in sorted(textures):
+            if not os.path.exists(tex):
+                continue  # missing texture is reported by check_icons
+            if png_size(tex) != (256, 256):
+                problems.append(
+                    f"{java}: draws {os.path.basename(tex)} "
+                    f"({png_size(tex)[0]}x{png_size(tex)[1]}) with "
+                    "drawTexturedModalRect, which assumes a 256x256 sheet "
+                    "(use ic2.core.client.gui.CustomTexture.draw)")
 
 
 def read_java(rel):
@@ -222,6 +261,7 @@ def check_lang():
 def main():
     check_icons()
     check_lang()
+    check_gui_textures()
     for p in sorted(set(problems)):
         print(p)
     print(f"problems: {len(set(problems))}")
