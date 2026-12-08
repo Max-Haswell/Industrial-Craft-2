@@ -773,7 +773,6 @@ entity.FallingSand.name=Падающий блок
 entity.Minecart.name=Вагонетка
 entity.Boat.name=Лодка
 
-entity.Arrow.name=стрела
 entity.generic.name=неизвестно
 
 death.fell.accident.ladder=%1$s сорвался с лестницы
