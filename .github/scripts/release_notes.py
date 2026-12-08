@@ -10,17 +10,15 @@ stdout.
 The changes section is a table with one row per change since the
 previous version tag (oldest first):
 
-| # | Тип | Описание изменения | Коммит |
-|---|-----|--------------------|--------|
-| 1 | Исправлено | Что сделано и зачем | [a1b2c3d](https://github.com/owner/repo/commit/<full-sha>) |
+| # | Описание изменения | Коммит |
+|---|--------------------|--------|
+| 1 | Что сделано и зачем | [a1b2c3d](https://github.com/owner/repo/commit/<full-sha>) |
 
 Changes are taken from the commit message body: every body line
-starting with "- " becomes one row. The type is derived from the
-leading verb of the change, falling back to "Изменено". When the
-commit body has no such lines, the commit subject is used (with a
-leading "Релиз <version>: " prefix stripped when present). If the
-previous tag cannot be determined, only the tagged commit itself is
-listed.
+starting with "- " becomes one row. When the commit body has no such
+lines, the commit subject is used (with a leading "Релиз <version>: "
+prefix stripped when present). If the previous tag cannot be
+determined, only the tagged commit itself is listed.
 
 Usage (CI):  COMMIT=<sha> python3 .github/scripts/release_notes.py
 """
@@ -117,71 +115,11 @@ def commit_range(commit):
     return [commit_info(sha) for sha in shas]
 
 
-TYPE_RULES = [
-    (r"удал|убран|убрал", "Удалено"),
-    (r"исправ", "Исправлено"),
-    (r"добав", "Добавлено"),
-    (r"обнов", "Обновлено"),
-    (r"провер", "Проверено"),
-    (r"измен|переработ|переимен|перенес|перенос", "Изменено"),
-    (r"^(fix|fixed|fixes)\b", "Исправлено"),
-    (r"^(add|added|adds)\b", "Добавлено"),
-    (r"^(remove|removed|delete|deleted)\b", "Удалено"),
-]
-
-
-def change_type(text):
-    """Change type for the notes table, from the change wording.
-
-    The leading verb wins ("Исправлена ...", "Добавлен ..."); otherwise
-    the first keyword found in the text decides. Defaults to "Изменено".
-    """
-    lowered = text.strip().lower()
-    first_word = lowered.split(None, 1)[0] if lowered else ""
-    for pattern, label in TYPE_RULES:
-        if re.match(pattern, first_word) or re.match(pattern, lowered):
-            return label
-    for pattern, label in TYPE_RULES:
-        if re.search(pattern, lowered):
-            return label
-    return "Изменено"
-
-
-TYPE_RULES = [
-    (r"удал|убран|убрал", "Удалено"),
-    (r"исправ", "Исправлено"),
-    (r"добав", "Добавлено"),
-    (r"обнов", "Обновлено"),
-    (r"провер", "Проверено"),
-    (r"измен|переработ|переимен|перенес|перенос", "Изменено"),
-    (r"^(fix|fixed|fixes)\b", "Исправлено"),
-    (r"^(add|added|adds)\b", "Добавлено"),
-    (r"^(remove|removed|delete|deleted)\b", "Удалено"),
-]
-
-
-def change_type(text):
-    """Change type for the notes table, from the change wording.
-
-    The leading verb wins; otherwise the first keyword found in the
-    text decides. Defaults to "Изменено".
-    """
-    lowered = text.strip().lower()
-    first_word = lowered.split(None, 1)[0] if lowered else ""
-    for pattern, label in TYPE_RULES:
-        if re.match(pattern, first_word) or re.match(pattern, lowered):
-            return label
-    for pattern, label in TYPE_RULES:
-        if re.search(pattern, lowered):
-            return label
-    return "Изменено"
-
-
 def changes_section(commits):
     slug = repo_slug()
     rows = [
-        "| # | Тип | Описание изменения | Коммит |",
-        "|---|-----|--------------------|--------|",
+        "| # | Описание изменения | Коммит |",
+        "|---|--------------------|--------|",
     ]
     number = 0
     for full_sha, message in commits:
@@ -191,8 +129,8 @@ def changes_section(commits):
         for bullet in extract_bullets(message):
             number += 1
             description = bullet.replace("|", chr(92) + "|")
-            rows.append("| {} | {} | {} | {} |".format(
-                number, change_type(bullet), description, link
+            rows.append("| {} | {} | {} |".format(
+                number, description, link
             ))
     return "\n".join(rows)
 
