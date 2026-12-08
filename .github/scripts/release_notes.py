@@ -166,7 +166,7 @@ def main():
 2. На клиенте поместите `{client}` в папку `mods`.
 3. На сервере поместите `{server}` в папку `mods` вместо клиентского JAR.
 4. Установите на сервер [<ins>EventHelper</ins>](https://github.com/Max-Haswell/EventHelper/releases). Клиентская сборка EventHelper не требует.
-5. Удалите предыдущие версии IndustrialCraft 2 из соответствующих папок `mods` и перезапустите клиент и сервер.
+5. Удалите предыдущие версии Industrial Craft 2 на клиенте и сервере, если таковые имеются.
 
 Для разработчиков аддонов в релизе также лежат `Industrial.Craft.2-v{version}-dev.jar` и `Industrial.Craft.2-v{version}-api.jar`, а также `Industrial.Craft.2-v{version}-sources.jar` с исходниками наших патчей и портированного контента — это артефакты только для компиляции и чтения кода, в папку `mods` их помещать нельзя.
 
