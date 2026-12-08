@@ -2,8 +2,8 @@
 """Create Russian release notes from the actual built filenames and commit.
 
 Follows the formatting used by the Immersive Engineering releases:
-title "IndustrialCraft 2 — v<version>", a "## Внесённые изменения"
-section and a numbered "## Установка" section.
+title "IndustrialCraft 2 — v<version>", a "### Внесённые изменения"
+section and a numbered "### Установка" section.
 Writes build/release/RELEASE_NOTES.md and prints the release title to
 stdout.
 
@@ -229,11 +229,13 @@ def main():
     )
 
     title = "IndustrialCraft 2 — v{}".format(version)
-    body = """## Внесённые изменения
+    body = """### Внесённые изменения
 
 {changes}
 
-## Установка
+---
+
+### Установка
 
 1. Установите Minecraft 1.7.10 и совместимый Forge (сборка использует Forge 10.13.4.1614).
 2. На клиенте поместите `{client}` в папку `mods`.
