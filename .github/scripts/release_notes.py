@@ -2,24 +2,25 @@
 """Create Russian release notes from the actual built filenames and commit.
 
 Follows the formatting used by the Immersive Engineering releases:
-title "IndustrialCraft 2 — v<version>", a short intro, a
-"## Внесённые изменения" section and a numbered "## Установка" section.
+title "IndustrialCraft 2 — v<version>", a "## Внесённые изменения"
+section and a numbered "## Установка" section.
 Writes build/release/RELEASE_NOTES.md and prints the release title to
 stdout.
 
-The changes section is a table with one row per commit since the
+The changes section is a table with one row per change since the
 previous version tag (oldest first):
 
-| # | Коммит | Описание изменения |
-|---|--------|--------------------|
-| 1 | [a1b2c3d](https://github.com/owner/repo/commit/<full-sha>) | Что сделано и зачем.<br>Вторая деталь того же изменения |
+| # | Тип | Описание изменения | Коммит |
+|---|-----|--------------------|--------|
+| 1 | Исправлено | Что сделано и зачем | [a1b2c3d](https://github.com/owner/repo/commit/<full-sha>) |
 
-Descriptions are taken from the commit message body: every body line
-starting with "- " becomes one sentence of the description (several
-lines are joined with <br>). When the commit body has no such lines,
-the commit subject is used (with a leading "Релиз <version>: " prefix
-stripped when present). If the previous tag cannot be determined, only
-the tagged commit itself is listed.
+Changes are taken from the commit message body: every body line
+starting with "- " becomes one row. The type is derived from the
+leading verb of the change, falling back to "Изменено". When the
+commit body has no such lines, the commit subject is used (with a
+leading "Релиз <version>: " prefix stripped when present). If the
+previous tag cannot be determined, only the tagged commit itself is
+listed.
 
 Usage (CI):  COMMIT=<sha> python3 .github/scripts/release_notes.py
 """
@@ -64,6 +65,12 @@ def extract_bullets(message):
             if re.match(r"Версия\s*\+1\b", text):
                 continue
             bullets.append(text.rstrip("."))
+    # The notes are Russian: prefer the Russian bullets of the commit
+    # (our commit template carries an English body plus Russian "- "
+    # bullets); English-only commits keep theirs.
+    russian = [b for b in bullets if re.search(r"[А-Яа-яЁё]", b)]
+    if russian:
+        return russian
     if bullets:
         return bullets
     subject = re.sub(r"^Релиз\s+[\d.]+:\s*", "", subject).rstrip(".")
@@ -110,20 +117,83 @@ def commit_range(commit):
     return [commit_info(sha) for sha in shas]
 
 
+TYPE_RULES = [
+    (r"удал|убран|убрал", "Удалено"),
+    (r"исправ", "Исправлено"),
+    (r"добав", "Добавлено"),
+    (r"обнов", "Обновлено"),
+    (r"провер", "Проверено"),
+    (r"измен|переработ|переимен|перенес|перенос", "Изменено"),
+    (r"^(fix|fixed|fixes)\b", "Исправлено"),
+    (r"^(add|added|adds)\b", "Добавлено"),
+    (r"^(remove|removed|delete|deleted)\b", "Удалено"),
+]
+
+
+def change_type(text):
+    """Change type for the notes table, from the change wording.
+
+    The leading verb wins ("Исправлена ...", "Добавлен ..."); otherwise
+    the first keyword found in the text decides. Defaults to "Изменено".
+    """
+    lowered = text.strip().lower()
+    first_word = lowered.split(None, 1)[0] if lowered else ""
+    for pattern, label in TYPE_RULES:
+        if re.match(pattern, first_word) or re.match(pattern, lowered):
+            return label
+    for pattern, label in TYPE_RULES:
+        if re.search(pattern, lowered):
+            return label
+    return "Изменено"
+
+
+TYPE_RULES = [
+    (r"удал|убран|убрал", "Удалено"),
+    (r"исправ", "Исправлено"),
+    (r"добав", "Добавлено"),
+    (r"обнов", "Обновлено"),
+    (r"провер", "Проверено"),
+    (r"измен|переработ|переимен|перенес|перенос", "Изменено"),
+    (r"^(fix|fixed|fixes)\b", "Исправлено"),
+    (r"^(add|added|adds)\b", "Добавлено"),
+    (r"^(remove|removed|delete|deleted)\b", "Удалено"),
+]
+
+
+def change_type(text):
+    """Change type for the notes table, from the change wording.
+
+    The leading verb wins; otherwise the first keyword found in the
+    text decides. Defaults to "Изменено".
+    """
+    lowered = text.strip().lower()
+    first_word = lowered.split(None, 1)[0] if lowered else ""
+    for pattern, label in TYPE_RULES:
+        if re.match(pattern, first_word) or re.match(pattern, lowered):
+            return label
+    for pattern, label in TYPE_RULES:
+        if re.search(pattern, lowered):
+            return label
+    return "Изменено"
+
+
 def changes_section(commits):
     slug = repo_slug()
     rows = [
-        "| # | Коммит | Описание изменения |",
-        "|---|--------|--------------------|",
+        "| # | Тип | Описание изменения | Коммит |",
+        "|---|-----|--------------------|--------|",
     ]
-    for number, (full_sha, message) in enumerate(commits, 1):
-        bullets = extract_bullets(message)
-        description = "<br>".join(bullets) if bullets else ""
-        description = description.replace("|", "\\|")
+    number = 0
+    for full_sha, message in commits:
         link = "[{}](https://github.com/{}/commit/{})".format(
             full_sha[:7], slug, full_sha
         )
-        rows.append("| {} | {} | {} |".format(number, link, description))
+        for bullet in extract_bullets(message):
+            number += 1
+            description = bullet.replace("|", chr(92) + "|")
+            rows.append("| {} | {} | {} | {} |".format(
+                number, change_type(bullet), description, link
+            ))
     return "\n".join(rows)
 
 
@@ -159,11 +229,7 @@ def main():
     )
 
     title = "IndustrialCraft 2 — v{}".format(version)
-    body = """**IndustrialCraft 2 {version} для Minecraft 1.7.10.**
-
-Релиз содержит клиентскую и серверную сборки из общей базы исходников. Устанавливайте только один JAR на каждой стороне.
-
-## Внесённые изменения
+    body = """## Внесённые изменения
 
 {changes}
 
