@@ -83,13 +83,13 @@ import java.util.Map.Entry;
 
 @Mod(modid = "IC2",
 	 name = "IndustrialCraft 2",
-	 version = "2.2.906",
+	 version = "2.2.907",
 	 useMetadata = true,
 	 guiFactory = "ic2.core.config.ConfigGuiFactory",
 	 dependencies = "required-after:Forge@[10.13.0.1200,)")
 public class IC2 implements IWorldGenerator, IFuelHandler
 {
-	public static final String VERSION = "2.2.906";
+	public static final String VERSION = "2.2.907";
 	public static final String MODID = "IC2";
 	private static IC2 instance;
 	@SidedProxy(clientSide = "ic2.core.PlatformClient", serverSide = "ic2.core.Platform")
@@ -521,12 +521,32 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 		}
 
 		Iterator<IRecipe> it = CraftingManager.getInstance().getRecipeList().iterator();
+		int deadRecipes = 0;
+		List<String> deadRecipeClasses = new ArrayList<>();
 
 		label148:
 		while (it.hasNext())
 		{
 			IRecipe recipe = it.next();
 			ItemStack output = recipe.getRecipeOutput();
+			if (output != null && output.getItem() == null)
+			{
+				// Dead recipe registered by another mod or a script: its result
+				// stack references an item that does not exist in this pack, so
+				// it can never craft anything. Drop it here, before the UU index
+				// below scans the recipe list, instead of warning about every
+				// such recipe on every start (upstream behaviour).
+				it.remove();
+				++deadRecipes;
+				String recipeClass = recipe.getClass().getName();
+				if (deadRecipeClasses.size() < 8 && !deadRecipeClasses.contains(recipeClass))
+				{
+					deadRecipeClasses.add(recipeClass);
+				}
+
+				continue;
+			}
+
 			if (output != null)
 			{
 				Iterator found = purgedRecipes.iterator();
@@ -547,6 +567,11 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 
 				it.remove();
 			}
+		}
+
+		if (deadRecipes > 0)
+		{
+			log.warn(LogCategory.Uu, "Removed %d dead crafting recipes whose output item does not exist in this pack (registered by other mods or scripts); recipe classes: %s", deadRecipes, deadRecipeClasses);
 		}
 
 		if (ConfigUtil.getBool(MainConfig.get(), "recipes/smeltToIc2Items"))
@@ -586,7 +611,7 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 		platform.onPostInit();
 		platform.registerRenderers();
 		log.debug(LogCategory.General, "Finished post-init after %d ms.", (System.nanoTime() - startTime) / 1000000L);
-		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.906");
+		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.907");
 	}
 
 	// Technical blocks whose usable item forms are separate items (sticky resin,
