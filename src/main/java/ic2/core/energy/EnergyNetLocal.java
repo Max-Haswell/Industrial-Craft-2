@@ -741,6 +741,13 @@ public final class EnergyNetLocal
 
 		this.removedTiles.clear();
 
+		// Source changes grouped by grid, built lazily on the first sink
+		// that returns energy. Grouping once per pass replaces a full scan
+		// of the change list per returning sink (quadratic with many full
+		// machines on one grid); membership does not change during the loop
+		// below, only amounts do.
+		Map<Grid, List<Change>> sourceChangesByGrid = null;
+
 		for (Change change : this.changes)
 		{
 			if (change.node.nodeType == NodeType.Sink)
@@ -754,13 +761,29 @@ public final class EnergyNetLocal
 
 				if (returned > 0.0D)
 				{
-					List<Change> sameGridSourceChanges = new ArrayList<>();
-
-					for (Change change2 : this.changes)
+					if (sourceChangesByGrid == null)
 					{
-						if (change2.node.nodeType == NodeType.Source && change.node.getGrid() == change2.node.getGrid())
-							sameGridSourceChanges.add(change2);
+						sourceChangesByGrid = new HashMap<>();
+
+						for (Change change2 : this.changes)
+						{
+							if (change2.node.nodeType == NodeType.Source)
+							{
+								List<Change> byGrid = sourceChangesByGrid.get(change2.node.getGrid());
+								if (byGrid == null)
+								{
+									byGrid = new ArrayList<>();
+									sourceChangesByGrid.put(change2.node.getGrid(), byGrid);
+								}
+
+								byGrid.add(change2);
+							}
+						}
 					}
+
+					List<Change> sameGridSourceChanges = sourceChangesByGrid.get(change.node.getGrid());
+					if (sameGridSourceChanges == null)
+						sameGridSourceChanges = Collections.emptyList();
 
 					if (EnergyNetGlobal.debugGrid)
 						IC2.log.debug(LogCategory.EnergyNet, "Redistributing returned amount to source nodes %s.", sameGridSourceChanges);

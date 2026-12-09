@@ -128,6 +128,13 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
     @Override
     protected void updateEntityServer() {
         super.updateEntityServer();
+        // Equalizing with six neighbours every tick is the main cost of a
+        // large pipe network. Run passes every 4 ticks, staggered by
+        // position, with 4x budgets so average flow rates are unchanged.
+        int stagger = (this.xCoord * 31 + this.yCoord * 7 + this.zCoord * 17) & 3;
+        if (((this.worldObj.getTotalWorldTime() + stagger) & 3) != 0) {
+            return;
+        }
         runPumpCovers();
         FluidStack fluid = this.tank.getFluid();
         if (fluid == null || fluid.amount <= 0) {
@@ -135,7 +142,7 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
             pullFromNeighbors();
             return;
         }
-        int budget = TYPE_RATE[this.pipeType];
+        int budget = TYPE_RATE[this.pipeType] * 4;
         for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
             if (budget <= 0) {
                 break;
@@ -191,7 +198,7 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
                 continue;
             }
             IFluidHandler handler = (IFluidHandler) te;
-            int rate = ic2.core.item.logistics.ItemPumpCoverAdded.getRate(this.covers[i]);
+            int rate = ic2.core.item.logistics.ItemPumpCoverAdded.getRate(this.covers[i]) * 4;
             FluidStack drained = handler.drain(dir.getOpposite(), rate, false);
             if (drained == null || drained.amount <= 0) {
                 continue;
@@ -206,7 +213,7 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
     }
 
     private void pullFromNeighbors() {
-        int budget = TYPE_RATE[this.pipeType];
+        int budget = TYPE_RATE[this.pipeType] * 4;
         for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
             if (budget <= 0 || this.tank.getFluidAmount() >= this.tank.getCapacity()) {
                 break;

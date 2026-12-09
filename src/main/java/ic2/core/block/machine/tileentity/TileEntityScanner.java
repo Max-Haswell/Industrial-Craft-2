@@ -61,9 +61,13 @@ public class TileEntityScanner extends TileEntityElectricMachine
 				else if (this.energy >= 256.0D)
 				{
 					if (this.currentStack == null)
+					{
 						this.currentStack = StackUtil.copyWithSize(this.inputSlot.get(), 1);
-
-					this.pattern = UuGraph.find(this.currentStack);
+						// The pattern depends only on the scanned stack, so
+						// resolve it once here instead of re-running the UU
+						// graph search on every one of the 3300 scan ticks.
+						this.pattern = UuGraph.find(this.currentStack);
+					}
 
 					// TODO gameroforEA add condition [2]
 					if (this.pattern == null || EventConfig.scannerBlackList.contains(this.currentStack))
