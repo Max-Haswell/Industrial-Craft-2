@@ -73,7 +73,18 @@ public class ItemBlockIC2 extends ItemBlock
 	{
 		if (this.block instanceof BlockBase)
 		{
-			return ((BlockBase) this.block).getRarity(stack);
+			try
+			{
+				return ((BlockBase) this.block).getRarity(stack);
+			}
+			catch (LinkageError ignored)
+			{
+				// The BlockBase class on this classpath does not provide
+				// getRarity (a second, older IC2 jar in mods/ or a core mod
+				// transformer replaced the class). Rarity is cosmetic -
+				// degrade to common instead of killing the connection with
+				// NoSuchMethodError (hit via NEI give-item).
+			}
 		}
 
 		return super.getRarity(stack);
