@@ -437,6 +437,7 @@ public class NetworkManager
 		if (!worldData.networkedFieldsToUpdate.isEmpty())
 		{
 			Map<EntityPlayerMP, Map<TileEntity, ByteArrayOutputStream>> data = new HashMap<>();
+			Map<TileEntity, List<EntityPlayerMP>> receiverCache = new IdentityHashMap<>();
 			Iterator<TileEntityField> iter = worldData.networkedFieldsToUpdate.iterator();
 
 			while (true)
@@ -489,7 +490,14 @@ public class NetworkManager
 					{
 						if (tef.target == null)
 						{
-							receivers = getPlayersInRange(world, tef.te);
+							// A tile with several queued fields shares one
+							// receiver lookup per update pass.
+							receivers = receiverCache.get(tef.te);
+							if (receivers == null)
+							{
+								receivers = getPlayersInRange(world, tef.te);
+								receiverCache.put(tef.te, receivers);
+							}
 							break;
 						}
 
@@ -528,7 +536,10 @@ public class NetworkManager
 			if (obj instanceof EntityPlayerMP)
 			{
 				EntityPlayerMP player = (EntityPlayerMP) obj;
-				int distance = Math.min(Math.abs(te.xCoord - (int) player.posX), Math.abs(te.zCoord - (int) player.posZ));
+				// Chebyshev distance: view distance is a square radius, not a
+				// cross. min() here used to stream tile updates to players
+				// arbitrarily far away as long as they shared an x or z band.
+				int distance = Math.max(Math.abs(te.xCoord - (int) player.posX), Math.abs(te.zCoord - (int) player.posZ));
 				if (distance <= MinecraftServer.getServer().getConfigurationManager().getEntityViewDistance() + 16)
 					ret.add(player);
 			}

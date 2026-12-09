@@ -20,12 +20,22 @@ public class TileEntityWeightedItemDistributorAdded extends TileEntityWeightedDi
 
     public final InvSlot buffer = new InvSlot(this, "buffer", 1, InvSlot.Access.IO, 9, InvSlot.InvSide.ANY);
 
+    private int transferCooldown;
+
     @Override
     protected void updateEntityServer() {
         super.updateEntityServer();
         if (this.buffer.isEmpty()) {
             return;
         }
+        // A pass drains the whole buffer, so running it every tick only
+        // re-scans six neighbouring inventories 20 times a second. Stagger
+        // passes like a hopper; placement time spreads the load.
+        if (this.transferCooldown > 0) {
+            this.transferCooldown--;
+            return;
+        }
+        this.transferCooldown = 7;
         for (ForgeDirection dir : this.priority) {
             StackUtil.AdjacentInv adjacent = StackUtil.getAdjacentInventory(this, toIc2Direction(dir));
             if (adjacent == null) {

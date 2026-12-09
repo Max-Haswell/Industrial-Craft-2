@@ -253,6 +253,14 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
         if (te.getWorldObj() == null || te.getWorldObj().isRemote) {
             return false;
         }
+        // Scanning up to six neighbouring inventories every tick is the
+        // dominant cost of idle automation. Attempt transfers every 4 ticks
+        // (staggered per block position) with a 4x budget, which preserves
+        // the average throughput.
+        int stagger = (te.xCoord * 31 + te.yCoord * 7 + te.zCoord * 17) & 3;
+        if (((te.getWorldObj().getTotalWorldTime() + stagger) & 3) != 0) {
+            return false;
+        }
         int type = stack.getItemDamage() % TYPES.length;
         boolean moved = false;
         int side = getSide(stack);
@@ -300,7 +308,7 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
     private boolean ejectItems(ItemStack upgrade, IInventory source, IInventory target,
                                ForgeDirection dir) {
         boolean moved = false;
-        int budget = ITEMS_PER_TICK;
+        int budget = ITEMS_PER_TICK * 4;
         for (int i = 0; i < source.getSizeInventory() && budget > 0; i++) {
             if (source instanceof ISidedInventory
                     && !((ISidedInventory) source).canExtractItem(i, source.getStackInSlot(i),
@@ -328,7 +336,7 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
     private boolean pullItems(ItemStack upgrade, IInventory source, IInventory target,
                               ForgeDirection dir) {
         boolean moved = false;
-        int budget = ITEMS_PER_TICK;
+        int budget = ITEMS_PER_TICK * 4;
         ForgeDirection fromSide = dir.getOpposite();
         for (int i = 0; i < source.getSizeInventory() && budget > 0; i++) {
             ItemStack candidate = source.getStackInSlot(i);
@@ -355,7 +363,7 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
 
     private boolean pushFluid(ItemStack upgrade, IFluidHandler source, IFluidHandler target,
                               ForgeDirection dir) {
-        FluidStack drained = source.drain(dir, FLUID_PER_TICK, false);
+        FluidStack drained = source.drain(dir, FLUID_PER_TICK * 4, false);
         if (drained == null || drained.amount <= 0) {
             return false;
         }
@@ -374,7 +382,7 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
 
     private boolean pullFluid(ItemStack upgrade, IFluidHandler source, IFluidHandler target,
                               ForgeDirection dir) {
-        FluidStack drained = source.drain(dir.getOpposite(), FLUID_PER_TICK, false);
+        FluidStack drained = source.drain(dir.getOpposite(), FLUID_PER_TICK * 4, false);
         if (drained == null || drained.amount <= 0) {
             return false;
         }

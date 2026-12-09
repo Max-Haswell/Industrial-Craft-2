@@ -132,7 +132,11 @@ public class TileEntityChunkLoaderAdded extends TileEntityElectricMachine
             syncSelectionFields();
         }
         double cost = this.loadedChunks.size() * getEuPerChunk();
-        boolean newActive = this.energy >= cost;
+        // Hysteresis: only switch on with a second of reserve buffered.
+        // Without it a loader fed just below its upkeep flickers every tick,
+        // forcing/unforcing its whole chunk selection (and re-rendering the
+        // block client-side) on every toggle.
+        boolean newActive = this.getActive() ? this.energy >= cost : this.energy >= cost * 20.0;
         if (newActive) {
             this.energy -= cost;
         }

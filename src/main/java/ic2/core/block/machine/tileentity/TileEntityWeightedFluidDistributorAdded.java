@@ -28,7 +28,9 @@ import org.apache.commons.lang3.mutable.MutableObject;
 public class TileEntityWeightedFluidDistributorAdded extends TileEntityWeightedDistributor implements IFluidHandler {
 
     public static final int TANK_CAPACITY = 16000;
-    private static final int MOVE_PER_TICK = 100;
+    // Moved per transfer pass; passes run every 4 ticks (see below), so the
+    // average rate stays 100 mB/t per face.
+    private static final int MOVE_PER_PASS = 400;
 
     public final FluidTank tank = new FluidTank(TANK_CAPACITY);
     public final InvSlotConsumableLiquid containerSlot = new InvSlotConsumableLiquid(
@@ -36,9 +38,18 @@ public class TileEntityWeightedFluidDistributorAdded extends TileEntityWeightedD
             ic2.core.block.invslot.InvSlot.InvSide.ANY, InvSlotConsumableLiquid.OpType.Both);
     public final InvSlotOutput outputSlot = new InvSlotOutput(this, "output", 2, 1);
 
+    private int transferCooldown;
+
     @Override
     protected void updateEntityServer() {
         super.updateEntityServer();
+        // Neighbour tile lookups and tank simulations every tick are wasted
+        // work in dense setups; a 4-tick cadence keeps the same throughput.
+        if (this.transferCooldown > 0) {
+            this.transferCooldown--;
+            return;
+        }
+        this.transferCooldown = 3;
         handleContainerTransfer();
         moveFluid();
     }
@@ -76,7 +87,7 @@ public class TileEntityWeightedFluidDistributorAdded extends TileEntityWeightedD
                 continue;
             }
             FluidStack send = this.tank.getFluid().copy();
-            send.amount = Math.min(MOVE_PER_TICK, send.amount);
+            send.amount = Math.min(MOVE_PER_PASS, send.amount);
             int filled = ((IFluidHandler) target).fill(dir.getOpposite(), send, false);
             if (filled > 0) {
                 FluidStack sendReal = send.copy();

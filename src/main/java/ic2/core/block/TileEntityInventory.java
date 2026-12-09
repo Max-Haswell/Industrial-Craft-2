@@ -16,6 +16,13 @@ public abstract class TileEntityInventory extends TileEntityBlock implements ISi
 {
 	public final List<InvSlot> invSlots = new ArrayList<>();
 
+	// AE2 and other automation polls getSizeInventory() and
+	// getAccessibleSlotsFromSide() constantly; slots are only ever added
+	// from constructors, so both answers are cached and invalidated by
+	// addInvSlot().
+	private int cachedSize = -1;
+	private int[] cachedAccessibleSlots;
+
 	@Override
 	public void readFromNBT(NBTTagCompound nbtTagCompound)
 	{
@@ -76,14 +83,19 @@ public abstract class TileEntityInventory extends TileEntityBlock implements ISi
 	@Override
 	public int getSizeInventory()
 	{
-		int ret = 0;
-
-		for (InvSlot invSlot : this.invSlots)
+		if (this.cachedSize < 0)
 		{
-			ret += invSlot.size();
+			int ret = 0;
+
+			for (InvSlot invSlot : this.invSlots)
+			{
+				ret += invSlot.size();
+			}
+
+			this.cachedSize = ret;
 		}
 
-		return ret;
+		return this.cachedSize;
 	}
 
 	@Override
@@ -228,14 +240,21 @@ public abstract class TileEntityInventory extends TileEntityBlock implements ISi
 	@Override
 	public int[] getAccessibleSlotsFromSide(int var1)
 	{
-		int[] ret = new int[this.getSizeInventory()];
-
-		for (int i = 0; i < ret.length; )
+		// All sides expose all slots. Callers get a copy of the cached array:
+		// StackUtil.transfer() negates entries of the array it works with.
+		if (this.cachedAccessibleSlots == null)
 		{
-			ret[i] = i++;
+			int[] ret = new int[this.getSizeInventory()];
+
+			for (int i = 0; i < ret.length; )
+			{
+				ret[i] = i++;
+			}
+
+			this.cachedAccessibleSlots = ret;
 		}
 
-		return ret;
+		return this.cachedAccessibleSlots.clone();
 	}
 
 	@Override
@@ -288,6 +307,8 @@ public abstract class TileEntityInventory extends TileEntityBlock implements ISi
 	public void addInvSlot(InvSlot invSlot)
 	{
 		this.invSlots.add(invSlot);
+		this.cachedSize = -1;
+		this.cachedAccessibleSlots = null;
 	}
 
 	private InvSlot getInvSlot(int index)
