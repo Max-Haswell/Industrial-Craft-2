@@ -231,7 +231,10 @@ public final class UpdateChecker
 		player.addChatMessage(message);
 	}
 
-	private static final class LoginHandler
+	// Must stay public: FML generates its ASM event wrapper in the
+	// cpw.mods.fml.common.eventhandler package, and a private class here
+	// dies with IllegalAccessError on the first player login.
+	public static final class LoginHandler
 	{
 		private static final LoginHandler INSTANCE = new LoginHandler();
 
