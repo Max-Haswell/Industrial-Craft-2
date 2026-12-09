@@ -119,7 +119,7 @@ public class BlockTank extends BlockContainer {
                 ItemStack filled = net.minecraftforge.fluids.FluidContainerRegistry.fillFluidContainer(
                         new FluidStack(contents, 1000), held);
                 if (filled != null) {
-                    tank.tank.drain(1000, false);
+                    tank.tank.drain(1000, true);
                     if (!player.capabilities.isCreativeMode) {
                         held.stackSize--;
                         if (held.stackSize <= 0) {
@@ -138,7 +138,7 @@ public class BlockTank extends BlockContainer {
         if (contents != null) {
             int filled = LiquidUtil.fillContainerStack(held, player, contents, true);
             if (filled > 0) {
-                FluidStack drained = tank.tank.drain(filled, false);
+                FluidStack drained = tank.tank.drain(filled, true);
                 LiquidUtil.fillContainerStack(held, player, drained, false);
                 return true;
             }
@@ -146,7 +146,7 @@ public class BlockTank extends BlockContainer {
         // Drain the held container into the tank.
         FluidStack offered = LiquidUtil.drainContainerStack(held, player, tank.tank.getCapacity() - tank.tank.getFluidAmount(), true);
         if (offered != null && offered.amount > 0) {
-            int accepted = tank.tank.fill(offered, false);
+            int accepted = tank.tank.fill(offered, true);
             if (accepted > 0) {
                 LiquidUtil.drainContainerStack(held, player, accepted, false);
                 return true;

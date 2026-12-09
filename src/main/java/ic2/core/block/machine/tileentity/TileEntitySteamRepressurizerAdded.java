@@ -121,7 +121,8 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
             if (this.output.fill(produced, false) < perBatch) {
                 break;
             }
-            this.input.drain(10, false);
+            this.input.drain(10, true);
+            this.output.fill(produced, true);
             this.currentHeat -= HEAT_PER_BATCH;
             worked = true;
             in = this.input.getFluid();

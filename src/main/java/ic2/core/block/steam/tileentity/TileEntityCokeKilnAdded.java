@@ -86,7 +86,7 @@ public class TileEntityCokeKilnAdded extends TileEntityInventory implements IHas
             hatch.inventory.put(input.stackSize <= 0 ? null : input);
         }
         this.outputSlot.add(recipe.output.copy());
-        grate.tank.fill(new FluidStack(AddedContent.creosote, recipe.creosote), false);
+        grate.tank.fill(new FluidStack(AddedContent.creosote, recipe.creosote), true);
     }
 
     private static class Recipe {

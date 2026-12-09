@@ -79,7 +79,12 @@ public class TileEntityWeightedFluidDistributorAdded extends TileEntityWeightedD
             send.amount = Math.min(MOVE_PER_TICK, send.amount);
             int filled = ((IFluidHandler) target).fill(dir.getOpposite(), send, false);
             if (filled > 0) {
-                this.tank.drain(filled, false);
+                FluidStack sendReal = send.copy();
+                sendReal.amount = filled;
+                int moved = ((IFluidHandler) target).fill(dir.getOpposite(), sendReal, true);
+                if (moved > 0) {
+                    this.tank.drain(moved, true);
+                }
             }
         }
     }
