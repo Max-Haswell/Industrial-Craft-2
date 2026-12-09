@@ -84,13 +84,13 @@ import java.util.Map.Entry;
 
 @Mod(modid = "IC2",
 	 name = "IndustrialCraft 2",
-	 version = "2.2.912",
+	 version = "2.2.913",
 	 useMetadata = true,
 	 guiFactory = "ic2.core.config.ConfigGuiFactory",
 	 dependencies = "required-after:Forge@[10.13.0.1200,)")
 public class IC2 implements IWorldGenerator, IFuelHandler
 {
-	public static final String VERSION = "2.2.912";
+	public static final String VERSION = "2.2.913";
 	public static final String MODID = "IC2";
 	private static IC2 instance;
 	@SidedProxy(clientSide = "ic2.core.PlatformClient", serverSide = "ic2.core.Platform")
@@ -594,13 +594,10 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 		GameRegistry.registerTileEntity(TileEntityBlock.class, "Empty Management TileEntity");
 		UuIndex.instance.init();
 		UuIndex.instance.refresh(true);
-		// One-shot GitHub release check on a daemon thread (never blocks
-		// loading); disable with misc/checkForUpdates = false in IC2.ini.
-		UpdateChecker.start();
 		platform.onPostInit();
 		platform.registerRenderers();
 		log.debug(LogCategory.General, "Finished post-init after %d ms.", (System.nanoTime() - startTime) / 1000000L);
-		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.912");
+		log.info(LogCategory.General, "%s version %s loaded.", "IC2", "2.2.913");
 	}
 
 	// Technical blocks whose usable item forms are separate items (sticky resin,
@@ -662,6 +659,13 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 		// Second sweep after every mod finished post-init, for recipes that
 		// were registered after this mod's own post-init purge above.
 		removeDeadCraftingRecipes();
+		// Client: start the update check on the first client tick, i.e.
+		// once the client is fully loaded, not in the middle of startup.
+		// Servers start it from serverStarted below instead.
+		if (cpw.mods.fml.common.FMLCommonHandler.instance().getSide().isClient())
+		{
+			UpdateChecker.armClientTrigger();
+		}
 	}
 
 	// Removes crafting recipes whose result stack references an item that
@@ -714,6 +718,14 @@ public class IC2 implements IWorldGenerator, IFuelHandler
 	{
 		event.registerServerCommand(new CommandIc2());
 		event.registerServerCommand(new CommandTps());
+	}
+
+	@EventHandler
+	public void serverStarted(FMLServerStartedEvent event)
+	{
+		// Update check only once the (integrated or dedicated) server is
+		// fully up, so its log line does not land in the middle of startup.
+		UpdateChecker.start();
 	}
 
 	@EventHandler

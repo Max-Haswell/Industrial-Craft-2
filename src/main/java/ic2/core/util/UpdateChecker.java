@@ -13,21 +13,27 @@ import net.minecraft.util.EnumChatFormatting;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
 
 import ic2.core.IC2;
 import ic2.core.init.MainConfig;
 
-// One-shot background update check against this fork's GitHub releases.
+// One-shot update check against this fork's GitHub releases, started only
+// after the game is fully up: on a server from FMLServerStartedEvent, on a
+// client from the first client tick (armed in
+// IC2.loadComplete). It runs on a daemon thread, so it never delays
+// anything; any failure (offline, rate limit, unparsable answer) is logged
+// at debug level and forgotten.
 //
-// Runs on a daemon thread started from post-init, so it never delays
-// loading; any failure (offline, rate limit, unparsable answer) is logged
-// at debug level and forgotten. When a newer release exists, the result is
-// logged once at warn level and every player logging in afterwards gets a
-// chat message with a clickable link. Disable with misc/checkForUpdates =
+// When a newer release exists, one and the same Russian message is used
+// everywhere: once in the log and, for every player logging in afterwards,
+// in chat. In chat the visible link text is the releases page while the
+// click opens the specific release. Disable with misc/checkForUpdates =
 // false in IC2.ini.
 public final class UpdateChecker
 {
 	private static final String LATEST_RELEASE_URL = "https://api.github.com/repos/Max-Haswell/Industrial-Craft-2/releases/latest";
+	private static final String RELEASES_PAGE = "https://github.com/Max-Haswell/Industrial-Craft-2/releases";
 
 	private static boolean started;
 	private static volatile String latestTag;
@@ -35,6 +41,13 @@ public final class UpdateChecker
 
 	private UpdateChecker()
 	{
+	}
+
+	// Client side: the check may only start once the client is fully
+	// loaded, so wait for the first client tick, then unregister.
+	public static void armClientTrigger()
+	{
+		FMLCommonHandler.instance().bus().register(ClientStartTrigger.INSTANCE);
 	}
 
 	public static void start()
@@ -58,7 +71,7 @@ public final class UpdateChecker
 
 		if (!enabled)
 		{
-			IC2.log.info(LogCategory.General, "Update check disabled (misc/checkForUpdates = false).");
+			IC2.log.info(LogCategory.General, "Проверка обновлений отключена (misc/checkForUpdates = false в IC2.ini).");
 			return;
 		}
 
@@ -88,7 +101,7 @@ public final class UpdateChecker
 			connection.setRequestProperty("User-Agent", "IndustrialCraft2-Fork/" + IC2.VERSION);
 			if (connection.getResponseCode() != 200)
 			{
-				IC2.log.debug(LogCategory.General, "Update check failed: HTTP %d.", connection.getResponseCode());
+				IC2.log.debug(LogCategory.General, "Проверка обновлений не удалась: HTTP %d.", connection.getResponseCode());
 				return;
 			}
 
@@ -112,24 +125,24 @@ public final class UpdateChecker
 			String tag = extractJsonString(json, "tag_name");
 			if (tag == null)
 			{
-				IC2.log.debug(LogCategory.General, "Update check failed: no tag_name in the GitHub answer.");
+				IC2.log.debug(LogCategory.General, "Проверка обновлений не удалась: в ответе GitHub нет tag_name.");
 				return;
 			}
 
 			if (compareVersions(tag, IC2.VERSION) <= 0)
 			{
-				IC2.log.debug(LogCategory.General, "IC2 is up to date (latest release: %s, installed: v%s).", tag, IC2.VERSION);
+				IC2.log.debug(LogCategory.General, "Установлена последняя версия IC2 (последний релиз: %s, у вас: v%s).", tag, IC2.VERSION);
 				return;
 			}
 
 			String url = extractJsonString(json, "html_url");
 			latestTag = tag;
-			releaseUrl = url != null ? url : "https://github.com/Max-Haswell/Industrial-Craft-2/releases";
-			IC2.log.warn(LogCategory.General, "A new IndustrialCraft 2 version is available: %s (installed: v%s). Download: %s", latestTag, IC2.VERSION, releaseUrl);
+			releaseUrl = url != null ? url : RELEASES_PAGE;
+			IC2.log.warn(LogCategory.General, updateMessage());
 		}
 		catch (Exception e)
 		{
-			IC2.log.debug(LogCategory.General, "Update check failed: %s", e);
+			IC2.log.debug(LogCategory.General, "Проверка обновлений не удалась: %s", e);
 		}
 		finally
 		{
@@ -138,6 +151,14 @@ public final class UpdateChecker
 				connection.disconnect();
 			}
 		}
+	}
+
+	// The single user-facing text, identical in the log and in chat. In
+	// chat the link shows this same releases-page address while its click
+	// target is the specific release (see notifyPlayer).
+	private static String updateMessage()
+	{
+		return "Доступна новая версия IndustrialCraft 2: " + latestTag + " (у вас v" + IC2.VERSION + "). Скачать: " + RELEASES_PAGE;
 	}
 
 	// Minimal "key": "value" extraction; the releases answer is flat enough
@@ -224,8 +245,10 @@ public final class UpdateChecker
 			return;
 		}
 
+		// Same words as updateMessage(); only the link rendering differs
+		// (visible releases page, click opens the specific release).
 		ChatComponentText message = new ChatComponentText(EnumChatFormatting.GOLD + "[IC2] " + EnumChatFormatting.YELLOW + "Доступна новая версия IndustrialCraft 2: " + EnumChatFormatting.GREEN + tag + EnumChatFormatting.YELLOW + " (у вас v" + IC2.VERSION + "). Скачать: ");
-		ChatComponentText link = new ChatComponentText(releaseUrl);
+		ChatComponentText link = new ChatComponentText(RELEASES_PAGE);
 		link.getChatStyle().setColor(EnumChatFormatting.AQUA).setUnderlined(Boolean.TRUE).setChatClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, releaseUrl));
 		message.appendSibling(link);
 		player.addChatMessage(message);
@@ -233,7 +256,7 @@ public final class UpdateChecker
 
 	// Must stay public: FML generates its ASM event wrapper in the
 	// cpw.mods.fml.common.eventhandler package, and a private class here
-	// dies with IllegalAccessError on the first player login.
+	// dies with IllegalAccessError on the first event.
 	public static final class LoginHandler
 	{
 		private static final LoginHandler INSTANCE = new LoginHandler();
@@ -242,6 +265,22 @@ public final class UpdateChecker
 		public void onPlayerLogin(PlayerLoggedInEvent event)
 		{
 			notifyPlayer(event.player);
+		}
+	}
+
+	// Must stay public for the same ASM-wrapper reason as LoginHandler.
+	public static final class ClientStartTrigger
+	{
+		private static final ClientStartTrigger INSTANCE = new ClientStartTrigger();
+
+		@SubscribeEvent
+		public void onClientTick(TickEvent.ClientTickEvent event)
+		{
+			if (event.phase == TickEvent.Phase.END)
+			{
+				FMLCommonHandler.instance().bus().unregister(this);
+				UpdateChecker.start();
+			}
 		}
 	}
 }
