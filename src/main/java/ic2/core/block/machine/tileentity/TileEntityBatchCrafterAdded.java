@@ -157,6 +157,15 @@ public class TileEntityBatchCrafterAdded extends TileEntityElectricMachine
     }
 
     private void doCraft() {
+        // Recompute the result at craft time: updateRecipe() only runs
+        // every 20 ticks, so with a stale recipeOutput a swapped-in
+        // cheap template would consume cheap ingredients while still
+        // producing the previous (expensive) result until the next
+        // refresh - an item transmutation exploit.
+        updateRecipe();
+        if (this.recipeOutput == null) {
+            return;
+        }
         for (int i = 0; i < 9; i++) {
             ItemStack ghost = this.craftingGrid.get(i);
             if (ghost == null) {
