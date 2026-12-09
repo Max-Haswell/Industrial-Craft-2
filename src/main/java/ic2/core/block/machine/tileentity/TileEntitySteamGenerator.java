@@ -67,8 +67,9 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 	protected void updateEntityServer()
 	{
 		super.updateEntityServer();
-		if (this.systemheat < BiomUtil.gerBiomTemperature(this.worldObj, this.xCoord, this.zCoord))
-			this.systemheat = BiomUtil.gerBiomTemperature(this.worldObj, this.xCoord, this.zCoord);
+		float biomeTemp = BiomUtil.gerBiomTemperature(this.worldObj, this.xCoord, this.zCoord);
+		if (this.systemheat < biomeTemp)
+			this.systemheat = biomeTemp;
 
 		if (!this.iscalcified())
 		{

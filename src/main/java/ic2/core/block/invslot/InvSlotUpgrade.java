@@ -25,6 +25,47 @@ public class InvSlotUpgrade extends InvSlot
 	public double energyStorageMultiplier;
 	public int extraTier;
 
+	// Snapshot of the slot contents the current rates were computed from.
+	// onChanged() fires on every markDirty() of the owning inventory (any
+	// slot change, AE2 insert/extract, ...), while the rates only depend
+	// on the upgrade stacks themselves.
+	private Item[] rateSnapshotItems;
+	private int[] rateSnapshotDamage;
+	private int[] rateSnapshotSizes;
+	private int[] rateSnapshotTagHashes;
+
+	private boolean upgradeContentsChanged()
+	{
+		int count = this.size();
+		if (this.rateSnapshotItems == null)
+		{
+			this.rateSnapshotItems = new Item[count];
+			this.rateSnapshotDamage = new int[count];
+			this.rateSnapshotSizes = new int[count];
+			this.rateSnapshotTagHashes = new int[count];
+		}
+
+		boolean changed = false;
+
+		for (int i = 0; i < count; ++i)
+		{
+			ItemStack stack = this.get(i);
+			Item item = stack == null ? null : stack.getItem();
+			int damage = stack == null ? 0 : stack.getItemDamage();
+			int size = stack == null ? 0 : stack.stackSize;
+			int tagHash = stack == null || stack.stackTagCompound == null ? 0 : stack.stackTagCompound.hashCode();
+			if (item != this.rateSnapshotItems[i] || damage != this.rateSnapshotDamage[i] || size != this.rateSnapshotSizes[i] || tagHash != this.rateSnapshotTagHashes[i])
+				changed = true;
+
+			this.rateSnapshotItems[i] = item;
+			this.rateSnapshotDamage[i] = damage;
+			this.rateSnapshotSizes[i] = size;
+			this.rateSnapshotTagHashes[i] = tagHash;
+		}
+
+		return changed;
+	}
+
 	public InvSlotUpgrade(TileEntityInventory base1, String name1, int oldStartIndex1, int count)
 	{
 		super(base1, name1, oldStartIndex1, InvSlot.Access.NONE, count);
@@ -95,6 +136,12 @@ public class InvSlotUpgrade extends InvSlot
 		if (maxOverclockerCount > 0 && Boolean.TRUE.equals(this.onChangedLock.get()))
 			return;
 		// TODO gamerforEA code end
+
+		// Recomputing rates (accept checks, Math.pow per stack, redstone
+		// modifier rebuild) on every inventory-wide markDirty is wasted
+		// work; the rates cannot change while the contents do not.
+		if (!this.upgradeContentsChanged())
+			return;
 
 		this.resetRates();
 
