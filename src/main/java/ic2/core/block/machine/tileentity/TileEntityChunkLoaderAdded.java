@@ -249,6 +249,7 @@ public class TileEntityChunkLoaderAdded extends TileEntityElectricMachine
         }
         syncSelectionFields();
         applyForces();
+        this.markDirty();
     }
 
     @Override

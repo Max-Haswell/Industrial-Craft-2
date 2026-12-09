@@ -39,7 +39,12 @@ public class ItemIodineTablet extends ItemAdded
 								(seconds - eaten) * 20, effect.getAmplifier()));
 					}
 
-					stack.stackSize -= eaten;
+					if (!player.capabilities.isCreativeMode)
+					{
+						stack.stackSize -= eaten;
+						if (stack.stackSize <= 0)
+							return null;
+					}
 					world.playSoundAtEntity(player, "random.eat", 0.5F, 1.0F);
 				}
 			}
