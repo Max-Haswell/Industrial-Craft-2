@@ -175,7 +175,7 @@ def check_jar(path):
         # the connection ("Mod rejections [FMLMod:IC2{...}]").
         match = JAR_NAME_RE.search(path.name)
         if match:
-            expected_version = match.group(1) + "-experimental"
+            expected_version = match.group(1)
             if "mcmod.info" not in names:
                 problems.append("mcmod.info missing")
             else:

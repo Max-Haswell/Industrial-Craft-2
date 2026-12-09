@@ -1,7 +1,7 @@
 # UniDict / addon API contract
 
 Status of `IC2-FORK-TASK-2` (items P1–P7) and the standing guarantees this
-fork gives to addons. Implemented in v2.2.882-experimental.
+fork gives to addons. Implemented in v2.2.882.
 
 ## The contract (frozen unless announced)
 
