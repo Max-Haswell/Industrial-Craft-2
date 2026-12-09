@@ -27,7 +27,6 @@ public class ForgeCraftingResolver implements IRecipeResolver
 		while (it.hasNext())
 		{
 			IRecipe recipe = it.next();
-		{
 			if (recipe instanceof ShapedOreRecipe)
 			{
 				ShapedOreRecipe shaped = (ShapedOreRecipe) recipe;

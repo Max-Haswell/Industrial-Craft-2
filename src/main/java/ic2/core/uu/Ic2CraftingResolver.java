@@ -27,7 +27,6 @@ public class Ic2CraftingResolver implements IRecipeResolver
 		while (it.hasNext())
 		{
 			IRecipe recipe = it.next();
-		{
 			if (recipe instanceof AdvRecipe)
 			{
 				AdvRecipe shaped = (AdvRecipe) recipe;

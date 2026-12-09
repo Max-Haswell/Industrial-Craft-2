@@ -27,7 +27,6 @@ public class VanillaCraftingResolver implements IRecipeResolver
 		while (it.hasNext())
 		{
 			IRecipe recipe = it.next();
-		{
 			if (recipe instanceof ShapedRecipes)
 			{
 				ShapedRecipes shaped = (ShapedRecipes) recipe;
