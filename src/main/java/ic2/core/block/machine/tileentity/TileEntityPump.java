@@ -48,6 +48,8 @@ public class TileEntityPump extends TileEntityLiquidTankElectricMachine implemen
 	public final InvSlotUpgrade upgradeSlot = new InvSlotUpgrade(this, "upgrade", 3, 4);
 	public short progress = 0;
 	public int operationLength;
+	private int operateCheckCooldown;
+	private boolean operateCached;
 	public float guiProgress;
 
 	public TileEntityPump()
@@ -77,7 +79,18 @@ public class TileEntityPump extends TileEntityLiquidTankElectricMachine implemen
 	{
 		super.updateEntityServer();
 		boolean needsInvUpdate = false;
-		if (this.canoperate() && this.energy >= this.energyConsume * this.operationLength)
+		// canoperate() runs a fluid-source search (PumpUtil), so polling it
+		// every tick is wasteful; the answer can only change on operation
+		// completion or when the surroundings change.
+		if (this.operateCheckCooldown > 0)
+			--this.operateCheckCooldown;
+		else
+		{
+			this.operateCached = this.canoperate();
+			this.operateCheckCooldown = 10;
+		}
+
+		if (this.operateCached && this.energy >= this.energyConsume * this.operationLength)
 			if (this.progress < this.operationLength)
 			{
 				++this.progress;
@@ -87,6 +100,7 @@ public class TileEntityPump extends TileEntityLiquidTankElectricMachine implemen
 			{
 				this.progress = 0;
 				this.operate(false);
+				this.operateCheckCooldown = 0;
 			}
 
 		MutableObject<ItemStack> output = new MutableObject();

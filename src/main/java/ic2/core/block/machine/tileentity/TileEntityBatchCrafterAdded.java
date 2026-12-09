@@ -103,11 +103,28 @@ public class TileEntityBatchCrafterAdded extends TileEntityElectricMachine
         this.energyConsume = Math.max(1, (int) Math.ceil(DEFAULT_ENERGY_CONSUME * demand));
     }
 
+    private int lastTemplateHash;
+    private boolean templateHashValid;
+
     protected void updateRecipe() {
+        // findMatchingRecipe scans the whole global recipe list. The
+        // template only changes through the GUI, so cache the result by a
+        // signature of the ghost grid and only re-scan when it changes.
+        // doCraft() still calls this right before consuming, which keeps
+        // the stale-template protection with the new grid's own result.
+        int hash = 1;
         for (int i = 0; i < 9; i++) {
             ItemStack ghost = this.craftingGrid.get(i);
+            hash = 31 * hash + (ghost == null ? 0
+                    : System.identityHashCode(ghost.getItem()) * 31 + ghost.getItemDamage()
+                            + (ghost.stackTagCompound == null ? 0 : ghost.stackTagCompound.hashCode()));
             this.matrix.setInventorySlotContents(i, ghost == null ? null : StackUtil.copyWithSize(ghost, 1));
         }
+        if (this.templateHashValid && hash == this.lastTemplateHash) {
+            return;
+        }
+        this.lastTemplateHash = hash;
+        this.templateHashValid = true;
         this.recipeOutput = null;
         if (this.worldObj != null) {
             // Only the result matters; ingredient availability is
