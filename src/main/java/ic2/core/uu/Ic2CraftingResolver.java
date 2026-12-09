@@ -7,6 +7,7 @@ import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.IRecipe;
+import java.util.Iterator;
 
 import ic2.core.AdvRecipe;
 import ic2.core.AdvShapelessRecipe;
@@ -22,7 +23,10 @@ public class Ic2CraftingResolver implements IRecipeResolver
 	{
 		List<RecipeTransformation> ret = new ArrayList<>();
 
-		for (IRecipe recipe : CraftingManager.getInstance().getRecipeList())
+		Iterator<IRecipe> it = CraftingManager.getInstance().getRecipeList().iterator();
+		while (it.hasNext())
+		{
+			IRecipe recipe = it.next();
 		{
 			if (recipe instanceof AdvRecipe)
 			{
