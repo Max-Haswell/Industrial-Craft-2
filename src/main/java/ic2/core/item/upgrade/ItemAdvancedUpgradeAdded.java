@@ -143,7 +143,11 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
      * NBT modes: 0 ignored, 1 fuzzy (ignores charge), 2 exact.
      */
     public static boolean matchesFilter(ItemStack upgrade, ItemStack candidate) {
-        ItemStack filter = getFilter(upgrade);
+        return matchesFilter(upgrade, getFilter(upgrade), candidate);
+    }
+
+    /** Variant with the filter stack already resolved (NBT parse is not free). */
+    public static boolean matchesFilter(ItemStack upgrade, ItemStack filter, ItemStack candidate) {
         if (filter == null || candidate == null) {
             return true;
         }
@@ -263,6 +267,9 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
         }
         int type = stack.getItemDamage() % TYPES.length;
         boolean moved = false;
+        // Resolve the filter once per attempt: getFilter() parses an
+        // ItemStack out of NBT, which must not happen per candidate slot.
+        ItemStack filter = getFilter(stack);
         int side = getSide(stack);
         for (int s = 0; s < 6; s++) {
             if (side != SIDE_ALL && side != s) {
@@ -276,12 +283,12 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
             switch (type) {
                 case 0:
                     if (te instanceof IInventory && neighbor instanceof IInventory) {
-                        moved |= ejectItems(stack, (IInventory) te, (IInventory) neighbor, dir);
+                        moved |= ejectItems(stack, filter, (IInventory) te, (IInventory) neighbor, dir);
                     }
                     break;
                 case 1:
                     if (te instanceof IInventory && neighbor instanceof IInventory) {
-                        moved |= pullItems(stack, (IInventory) neighbor, (IInventory) te, dir);
+                        moved |= pullItems(stack, filter, (IInventory) neighbor, (IInventory) te, dir);
                     }
                     break;
                 case 2:
@@ -305,8 +312,8 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
         return moved;
     }
 
-    private boolean ejectItems(ItemStack upgrade, IInventory source, IInventory target,
-                               ForgeDirection dir) {
+    private boolean ejectItems(ItemStack upgrade, ItemStack filter, IInventory source,
+                               IInventory target, ForgeDirection dir) {
         boolean moved = false;
         int budget = ITEMS_PER_TICK * 4;
         for (int i = 0; i < source.getSizeInventory() && budget > 0; i++) {
@@ -316,7 +323,7 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
                 continue;
             }
             ItemStack candidate = source.getStackInSlot(i);
-            if (candidate == null || !matchesFilter(upgrade, candidate)) {
+            if (candidate == null || !matchesFilter(upgrade, filter, candidate)) {
                 continue;
             }
             ItemStack offer = candidate.copy();
@@ -333,14 +340,14 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
         return moved;
     }
 
-    private boolean pullItems(ItemStack upgrade, IInventory source, IInventory target,
-                              ForgeDirection dir) {
+    private boolean pullItems(ItemStack upgrade, ItemStack filter, IInventory source,
+                              IInventory target, ForgeDirection dir) {
         boolean moved = false;
         int budget = ITEMS_PER_TICK * 4;
         ForgeDirection fromSide = dir.getOpposite();
         for (int i = 0; i < source.getSizeInventory() && budget > 0; i++) {
             ItemStack candidate = source.getStackInSlot(i);
-            if (candidate == null || !matchesFilter(upgrade, candidate)) {
+            if (candidate == null || !matchesFilter(upgrade, filter, candidate)) {
                 continue;
             }
             if (source instanceof ISidedInventory

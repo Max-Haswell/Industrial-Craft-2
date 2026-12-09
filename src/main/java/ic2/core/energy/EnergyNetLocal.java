@@ -382,12 +382,15 @@ public final class EnergyNetLocal
 
 			this.locked = false;
 			this.processChanges();
-			Map<TileEntity, Integer> currentPendingAdds = this.pendingAdds;
-			this.pendingAdds = new WeakHashMap<>();
-
-			for (Entry<TileEntity, Integer> entry : currentPendingAdds.entrySet())
+			if (!this.pendingAdds.isEmpty())
 			{
-				this.addTileEntity(entry.getKey(), entry.getValue());
+				Map<TileEntity, Integer> currentPendingAdds = this.pendingAdds;
+				this.pendingAdds = new WeakHashMap<>();
+
+				for (Entry<TileEntity, Integer> entry : currentPendingAdds.entrySet())
+				{
+					this.addTileEntity(entry.getKey(), entry.getValue());
+				}
 			}
 
 			this.locked = true;
@@ -406,7 +409,9 @@ public final class EnergyNetLocal
 					tasks.add(task);
 			}
 
-			IC2.getInstance().threadPool.executeAll(tasks);
+			if (!tasks.isEmpty())
+				IC2.getInstance().threadPool.executeAll(tasks);
+
 			this.locked = false;
 		}
 	}

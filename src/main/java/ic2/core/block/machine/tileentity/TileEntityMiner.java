@@ -153,15 +153,30 @@ public class TileEntityMiner extends TileEntityElectricMachine implements IHasGu
 			return false;
 	}
 
+	private int cachedOperationHeight;
+	private int operationHeightAge = 20;
+
 	private int getOperationHeight()
 	{
+		// Scanning the whole pipe column (up to bedrock) every tick is
+		// wasted work; the column only changes through mining actions,
+		// which take far longer than the 20-tick revalidation interval.
+		if (++this.operationHeightAge < 20)
+			return this.cachedOperationHeight;
+
+		this.operationHeightAge = 0;
+
 		for (int y = this.yCoord - 1; y >= 0; --y)
 		{
 			Block block = this.worldObj.getBlock(this.xCoord, y, this.zCoord);
 			if (!StackUtil.equals(block, Ic2Items.miningPipe))
+			{
+				this.cachedOperationHeight = y;
 				return y;
+			}
 		}
 
+		this.cachedOperationHeight = -1;
 		return -1;
 	}
 
