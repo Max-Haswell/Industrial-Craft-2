@@ -27,7 +27,9 @@ public class ContainerUpgradeFilter extends ContainerBase<HandHeldUpgradeFilter>
         this.addSlotToContainer(new Slot(base, 0, 44, 17) {
             @Override
             public boolean isItemValid(ItemStack stack) {
-                return true;
+                // Ghost slot: only the container's slotClick override
+                // may write here, never vanilla stack merging.
+                return false;
             }
 
             @Override
@@ -92,12 +94,6 @@ public class ContainerUpgradeFilter extends ContainerBase<HandHeldUpgradeFilter>
             return null;
         }
         return super.slotClick(slotId, button, mode, player);
-    }
-
-    /** Shift-clicks must not route real stacks into or out of the ghost slot. */
-    @Override
-    public ItemStack transferStackInSlot(EntityPlayer player, int index) {
-        return null;
     }
 
     @Override
