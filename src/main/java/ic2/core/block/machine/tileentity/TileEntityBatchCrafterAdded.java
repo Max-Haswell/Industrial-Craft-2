@@ -180,7 +180,10 @@ public class TileEntityBatchCrafterAdded extends TileEntityElectricMachine
         // producing the previous (expensive) result until the next
         // refresh - an item transmutation exploit.
         updateRecipe();
-        if (this.recipeOutput == null) {
+        if (this.recipeOutput == null || !this.craftingOutput.canAdd(this.recipeOutput)) {
+            // The progress gate checked the output before the cycle ran;
+            // if the recomputed result no longer fits, consume nothing
+            // instead of letting InvSlot.add drop the overflow.
             return;
         }
         for (int i = 0; i < 9; i++) {

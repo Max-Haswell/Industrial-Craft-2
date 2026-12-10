@@ -120,6 +120,13 @@ public class TileEntityTradingTerminalAdded extends TileEntityInventory
         if (event < 1) {
             return;
         }
+        // The event is client-triggered: make sure the player really stands
+        // at this terminal (same usability range as a vanilla container),
+        // or a forged packet could trade from anywhere in the world.
+        if (player.worldObj != this.worldObj
+                || player.getDistanceSq(this.xCoord + 0.5, this.yCoord + 0.5, this.zCoord + 0.5) > 64.0) {
+            return;
+        }
         List<TileEntityTradeOMat> traders = getNearbyTraders();
         int index = event - 1;
         if (index >= traders.size()) {
