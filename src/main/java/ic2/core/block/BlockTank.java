@@ -100,6 +100,9 @@ public class BlockTank extends BlockContainer {
         FluidStack bucketFluid = net.minecraftforge.fluids.FluidContainerRegistry.getFluidForFilledItem(held);
         if (bucketFluid != null && bucketFluid.amount > 0) {
             if (tank.tank.fill(bucketFluid, false) == bucketFluid.amount) {
+                // The check above is simulate-only; pour for real before
+                // consuming the bucket, or the fluid simply vanishes.
+                tank.tank.fill(bucketFluid, true);
                 if (!player.capabilities.isCreativeMode) {
                     ItemStack empty = net.minecraftforge.fluids.FluidContainerRegistry.drainFluidContainer(held);
                     held.stackSize--;

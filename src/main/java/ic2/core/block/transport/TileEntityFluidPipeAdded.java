@@ -206,9 +206,17 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
             if (this.tank.getFluid() != null && !fluidsEqual(this.tank.getFluid(), drained)) {
                 continue;
             }
-            FluidStack taken = handler.drain(dir.getOpposite(),
-                    Math.min(rate, drained.amount), true);
-            this.tank.fill(taken, true);
+            // Drain only what actually fits; anything taken beyond the
+            // headroom would be voided by the fill below.
+            int want = Math.min(Math.min(rate, drained.amount),
+                    this.tank.getCapacity() - this.tank.getFluidAmount());
+            if (want <= 0) {
+                continue;
+            }
+            FluidStack taken = handler.drain(dir.getOpposite(), want, true);
+            if (taken != null) {
+                this.tank.fill(taken, true);
+            }
         }
     }
 
@@ -236,9 +244,13 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
             if (this.tank.getFluid() != null && !fluidsEqual(this.tank.getFluid(), drained)) {
                 continue;
             }
-            FluidStack taken = handler.drain(dir.getOpposite(),
-                    Math.min(budget, drained.amount), true);
-            int filled = this.tank.fill(taken, true);
+            int want = Math.min(Math.min(budget, drained.amount),
+                    this.tank.getCapacity() - this.tank.getFluidAmount());
+            if (want <= 0) {
+                break;
+            }
+            FluidStack taken = handler.drain(dir.getOpposite(), want, true);
+            int filled = taken == null ? 0 : this.tank.fill(taken, true);
             budget -= filled;
         }
     }

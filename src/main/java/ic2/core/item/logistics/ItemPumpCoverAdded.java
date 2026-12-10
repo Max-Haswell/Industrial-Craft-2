@@ -97,6 +97,9 @@ public class ItemPumpCoverAdded extends ItemAdded {
             pipe.setCover(side, cover);
             if (!player.capabilities.isCreativeMode) {
                 stack.stackSize--;
+                if (stack.stackSize <= 0) {
+                    player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+                }
             }
         }
         return true;
