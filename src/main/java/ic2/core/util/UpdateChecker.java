@@ -158,7 +158,7 @@ public final class UpdateChecker
 	// target is the specific release (see notifyPlayer).
 	private static String updateMessage()
 	{
-		return "Доступна новая версия IndustrialCraft 2: " + latestTag + " (у вас v" + IC2.VERSION + "). Скачать: " + RELEASES_PAGE;
+		return "Доступна новая версия Industrial Craft 2: " + latestTag + " (у вас v" + IC2.VERSION + "). Скачать: " + RELEASES_PAGE;
 	}
 
 	// Minimal "key": "value" extraction; the releases answer is flat enough
@@ -247,7 +247,7 @@ public final class UpdateChecker
 
 		// Same words as updateMessage(); only the link rendering differs
 		// (visible releases page, click opens the specific release).
-		ChatComponentText message = new ChatComponentText(EnumChatFormatting.GOLD + "[IC2] " + EnumChatFormatting.YELLOW + "Доступна новая версия IndustrialCraft 2: " + EnumChatFormatting.GREEN + tag + EnumChatFormatting.YELLOW + " (у вас v" + IC2.VERSION + "). Скачать: ");
+		ChatComponentText message = new ChatComponentText(EnumChatFormatting.GOLD + "[IC2] " + EnumChatFormatting.YELLOW + "Доступна новая версия Industrial Craft 2: " + EnumChatFormatting.GREEN + tag + EnumChatFormatting.YELLOW + " (у вас v" + IC2.VERSION + "). Скачать: ");
 		ChatComponentText link = new ChatComponentText(RELEASES_PAGE);
 		link.getChatStyle().setColor(EnumChatFormatting.AQUA).setUnderlined(Boolean.TRUE).setChatClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, releaseUrl));
 		message.appendSibling(link);
