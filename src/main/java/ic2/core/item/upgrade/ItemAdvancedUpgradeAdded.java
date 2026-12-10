@@ -54,9 +54,16 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
         this.setMaxDamage(0);
     }
 
+    private static int typeOf(ItemStack stack) {
+        // Item damage is NBT-controlled; a negative value must not turn
+        // the modulo into a negative array index.
+        int type = stack.getItemDamage() % TYPES.length;
+        return type < 0 ? type + TYPES.length : type;
+    }
+
     @Override
     public String getUnlocalizedName(ItemStack stack) {
-        return "ic2.upgrade." + TYPES[stack.getItemDamage() % TYPES.length];
+        return "ic2.upgrade." + TYPES[typeOf(stack)];
     }
 
     @Override
@@ -86,7 +93,7 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(ItemStack stack, int pass) {
-        int type = stack.getItemDamage() % TYPES.length;
+        int type = typeOf(stack);
         int side = getSide(stack);
         IIcon icon = this.icons[type][side];
         return icon != null ? icon : this.icons[type][SIDE_ALL];
@@ -117,7 +124,7 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
                 player.addChatMessage(new net.minecraft.util.ChatComponentText(
                         "Side: " + (next == SIDE_ALL ? "all"
                                 : ForgeDirection.getOrientation(next).name().toLowerCase())));
-            } else if (stack.getItemDamage() % TYPES.length != 5) {
+            } else if (typeOf(stack) != 5) {
                 // Point 32: filter configuration GUI (not for the
                 // remote interface, which takes no filter).
                 ic2.core.IC2.platform.launchGui(player,
@@ -227,7 +234,7 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
 
     // IUpgradeItem
     public boolean isSuitableFor(ItemStack stack, Set<UpgradableProperty> properties) {
-        switch (stack.getItemDamage() % TYPES.length) {
+        switch (typeOf(stack)) {
             case 0: return properties.contains(UpgradableProperty.ItemProducing);
             case 1: return properties.contains(UpgradableProperty.ItemConsuming);
             case 2: return properties.contains(UpgradableProperty.FluidProducing);
@@ -265,7 +272,7 @@ public class ItemAdvancedUpgradeAdded extends ItemAdded implements IUpgradeItem 
         if (((te.getWorldObj().getTotalWorldTime() + stagger) & 3) != 0) {
             return false;
         }
-        int type = stack.getItemDamage() % TYPES.length;
+        int type = typeOf(stack);
         boolean moved = false;
         // Resolve the filter once per attempt: getFilter() parses an
         // ItemStack out of NBT, which must not happen per candidate slot.

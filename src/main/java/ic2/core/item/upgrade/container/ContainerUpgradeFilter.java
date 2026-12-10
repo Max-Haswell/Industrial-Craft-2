@@ -70,6 +70,36 @@ public class ContainerUpgradeFilter extends ContainerBase<HandHeldUpgradeFilter>
         this.base.save();
     }
 
+    /**
+     * The filter slot is a pure ghost: it stores an NBT reference copy
+     * of the clicked stack and must never move real items. Vanilla
+     * Container.slotClick does not know that - placing into the slot
+     * splits the cursor stack into it (silently eating one item), and
+     * its take/swap branches juggle the fresh NBT-loaded copies that
+     * HandHeldUpgradeFilter.getStackInSlot returns on every call.
+     * Intercept every interaction with slot 0 instead: click with an
+     * item sets the filter, click empty-handed clears it, the cursor
+     * stack is never touched.
+     */
+    @Override
+    public ItemStack slotClick(int slotId, int button, int mode, EntityPlayer player) {
+        if (slotId == 0) {
+            if (mode == 0) {
+                ItemStack cursor = player.inventory.getItemStack();
+                this.base.setFilter(cursor);
+                this.base.save();
+            }
+            return null;
+        }
+        return super.slotClick(slotId, button, mode, player);
+    }
+
+    /** Shift-clicks must not route real stacks into or out of the ghost slot. */
+    @Override
+    public ItemStack transferStackInSlot(EntityPlayer player, int index) {
+        return null;
+    }
+
     @Override
     public boolean enchantItem(EntityPlayer player, int id) {
         switch (id) {
