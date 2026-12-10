@@ -594,6 +594,23 @@ public class NetworkManager
 
 	}
 
+	/**
+	 * Client-originated tile packets (events and field updates) are only
+	 * honoured while the player actually stands at the tile, using the
+	 * vanilla container usability range. Without this, a forged packet
+	 * could reconfigure machines, toggle chunk loaders or flip trade
+	 * settings from anywhere in the world. Server-side only; on the
+	 * client the "player" is the local user and updates originate from
+	 * the server, so the check is skipped there.
+	 */
+	private boolean isPlayerNearTile(EntityPlayer player, TileEntity te)
+	{
+		if (this.isClient())
+			return true;
+		return te != null && te.getWorldObj() == player.worldObj
+			&& player.getDistanceSq(te.xCoord + 0.5D, te.yCoord + 0.5D, te.zCoord + 0.5D) <= 64.0D;
+	}
+
 	protected void onPacketData(InputStream isRaw, EntityPlayer player)
 	{
 		try
@@ -621,7 +638,7 @@ public class NetworkManager
 				{
 					TileEntity te = DataEncoder.decode(is, TileEntity.class);
 					int event = is.readInt();
-					if (te instanceof INetworkClientTileEntityEventListener)
+					if (te instanceof INetworkClientTileEntityEventListener && this.isPlayerNearTile(player, te))
 						((INetworkClientTileEntityEventListener) te).onNetworkEvent(player, event);
 					break;
 				}
@@ -671,7 +688,7 @@ public class NetworkManager
 					TileEntity te = DataEncoder.decode(is, TileEntity.class);
 					String fieldName = is.readUTF();
 					Object value = DataEncoder.decode(is);
-					if (te != null && (this.isClient() || this.getClientModifiableField(te.getClass(), fieldName) != null))
+					if (te != null && (this.isClient() || (this.isPlayerNearTile(player, te) && this.getClientModifiableField(te.getClass(), fieldName) != null)))
 						ReflectionUtil.setValueRecursive(te, fieldName, value);
 			}
 		}
