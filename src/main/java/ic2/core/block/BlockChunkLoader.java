@@ -78,6 +78,28 @@ public class BlockChunkLoader extends BlockContainer {
         return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
     }
 
+    public void breakBlock(World world, int x, int y, int z, net.minecraft.block.Block block, int meta) {
+        TileEntity te = world.getTileEntity(x, y, z);
+        if (te instanceof TileEntityChunkLoaderAdded && !world.isRemote) {
+            // Without this the upgrade stacks and the battery in the
+            // discharge slot simply vanish when the block is broken:
+            // this block extends BlockContainer, not the IC2 BlockBase
+            // that spills tile inventories for upstream machines.
+            TileEntityChunkLoaderAdded loader = (TileEntityChunkLoaderAdded) te;
+            for (int i = 0; i < loader.upgradeSlot.size(); i++) {
+                ItemStack stack = loader.upgradeSlot.get(i);
+                if (stack != null) {
+                    ic2.core.util.StackUtil.dropAsEntity(world, x, y, z, stack);
+                }
+            }
+            ItemStack discharge = loader.dischargeSlot.get();
+            if (discharge != null) {
+                ic2.core.util.StackUtil.dropAsEntity(world, x, y, z, discharge);
+            }
+        }
+        super.breakBlock(world, x, y, z, block, meta);
+    }
+
     public void onBlockPlacedBy(World world, int x, int y, int z,
                                 EntityLivingBase placer, ItemStack stack) {
         TileEntity te = world.getTileEntity(x, y, z);
