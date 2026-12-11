@@ -131,6 +131,7 @@ public final class StackUtil
 		int[] dstSlots = getInventorySlots(dst, dir.getInverse(), true, false);
 		ISidedInventory dstSided = dst instanceof ISidedInventory ? (ISidedInventory) dst : null;
 		int dstVanillaSide = dir.getInverse().toSideValue();
+		int initialAmount = amount;
 
 		label69:
 		for (int srcSlot : srcSlots)
@@ -197,7 +198,12 @@ public final class StackUtil
 			}
 		}
 
-		amount = amount - amount;
+		// The amount local was decremented per partial transfer; the
+		// result is what actually moved (the upstream bytecode computes
+		// initial - remaining here). A decompile artifact turned this
+		// into amount - amount, so the method always reported 0 and
+		// never marked the inventories dirty.
+		amount = initialAmount - amount;
 
 		assert amount >= 0;
 
