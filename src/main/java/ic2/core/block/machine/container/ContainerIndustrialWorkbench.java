@@ -117,7 +117,22 @@ public class ContainerIndustrialWorkbench extends ContainerBase<TileEntityIndust
                 continue;
             }
             if (stack.getItem().hasContainerItem(stack)) {
-                this.tile.craftingGrid.put(i, stack.getItem().getContainerItem(stack));
+                // Vanilla SlotCrafting semantics: consume ONE item and
+                // return ONE container item. The old code replaced the
+                // whole grid stack with a single container item, so a
+                // stacked ingredient (e.g. 10 water buckets) lost the
+                // other 9 items and their container returns.
+                ItemStack container = stack.getItem().getContainerItem(stack);
+                ItemStack rest = stack.copy();
+                rest.stackSize--;
+                if (rest.stackSize <= 0) {
+                    this.tile.craftingGrid.put(i, container);
+                } else {
+                    this.tile.craftingGrid.put(i, rest);
+                    if (container != null && !player.inventory.addItemStackToInventory(container)) {
+                        player.dropPlayerItemWithRandomChoice(container, false);
+                    }
+                }
             } else {
                 ItemStack rest = stack.copy();
                 rest.stackSize--;
