@@ -160,6 +160,16 @@ public class TileEntityFluidElectrolyzer extends TileEntityElectricMachine imple
 		this.hydrogenTank.readFromNBT(nbt.getCompoundTag("hydrogenTank"));
 		this.oxygenTank.readFromNBT(nbt.getCompoundTag("oxygenTank"));
 		this.progress = nbt.getInteger("progress");
+		clampTank(this.inputTank);
+		clampTank(this.hydrogenTank);
+		clampTank(this.oxygenTank);
+	}
+
+	/** FluidTank.readFromNBT does not clamp to capacity; edited NBT must not create overfilled tanks. */
+	private static void clampTank(FluidTank tank)
+	{
+		if (tank.getFluid() != null && tank.getFluid().amount > tank.getCapacity())
+			tank.getFluid().amount = tank.getCapacity();
 	}
 
 	@Override

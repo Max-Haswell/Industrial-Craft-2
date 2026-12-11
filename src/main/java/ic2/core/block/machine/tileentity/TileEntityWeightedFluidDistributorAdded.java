@@ -104,6 +104,10 @@ public class TileEntityWeightedFluidDistributorAdded extends TileEntityWeightedD
         super.readFromNBT(tag);
         if (tag.hasKey("tank")) {
             this.tank.readFromNBT(tag.getCompoundTag("tank"));
+            // FluidTank.readFromNBT does not clamp to capacity.
+            if (this.tank.getFluid() != null && this.tank.getFluid().amount > this.tank.getCapacity()) {
+                this.tank.getFluid().amount = this.tank.getCapacity();
+            }
         }
     }
 

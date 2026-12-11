@@ -139,7 +139,16 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
         if (tag.hasKey("output")) {
             this.output.readFromNBT(tag.getCompoundTag("output"));
         }
-        this.currentHeat = tag.getInteger("currentHeat");
+        this.currentHeat = Math.max(0, Math.min(MAX_HEAT_DRAW, tag.getInteger("currentHeat")));
+        clampTank(this.input);
+        clampTank(this.output);
+    }
+
+    /** FluidTank.readFromNBT does not clamp to capacity; edited NBT must not create overfilled tanks. */
+    private static void clampTank(FluidTank tank) {
+        if (tank.getFluid() != null && tank.getFluid().amount > tank.getCapacity()) {
+            tank.getFluid().amount = tank.getCapacity();
+        }
     }
 
     @Override

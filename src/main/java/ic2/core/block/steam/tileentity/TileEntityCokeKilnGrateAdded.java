@@ -35,6 +35,10 @@ public class TileEntityCokeKilnGrateAdded extends TileEntityInventory implements
         super.readFromNBT(tag);
         if (tag.hasKey("fluidTank")) {
             this.tank.readFromNBT(tag.getCompoundTag("fluidTank"));
+            // FluidTank.readFromNBT does not clamp to capacity.
+            if (this.tank.getFluid() != null && this.tank.getFluid().amount > this.tank.getCapacity()) {
+                this.tank.getFluid().amount = this.tank.getCapacity();
+            }
         }
     }
 
