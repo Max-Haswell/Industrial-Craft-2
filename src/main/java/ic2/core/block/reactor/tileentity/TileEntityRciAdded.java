@@ -120,10 +120,15 @@ public abstract class TileEntityRciAdded extends TileEntityElectricMachine
         for (int i = 0; i < this.reactor.reactorSlot.size(); i++) {
             ItemStack stack = this.reactor.reactorSlot.get(i);
             if (stack == null || this.targetItem == null
-                    || stack.getItem() != this.targetItem.getItem()
-                    || stack.getItemDamage() != this.targetItem.getItemDamage()) {
+                    || stack.getItem() != this.targetItem.getItem()) {
                 continue;
             }
+            // No damage comparison here: the target stack is a fresh
+            // condensator (damage 0) while damage IS the wear being
+            // repaired, so requiring equal damage filtered out every
+            // condensator that actually needed repair and the machine
+            // never repaired anything. RSH and LZH condensators are
+            // distinct items, so the item alone identifies the type.
             int max = stack.getMaxDamage();
             if (max <= 0 || stack.getItemDamage() * 100 <= max * 15) {
                 continue;

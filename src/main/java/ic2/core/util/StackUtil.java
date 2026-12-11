@@ -306,6 +306,14 @@ public final class StackUtil
 				if (itemStack != null && isStackEqualStrict(itemStack, itemStackSource))
 				{
 					int transfer = Math.min(toTransfer, Math.min(inv.getInventoryStackLimit(), itemStack.getMaxStackSize()) - itemStack.stackSize);
+					// A foreign inventory can hold an over-stacked stack
+					// (stackSize above the item maximum, e.g. deep-storage
+					// units). The plain subtraction then goes negative:
+					// the destination would shrink and toTransfer would
+					// grow past the source size, creating items. Skip
+					// such slots, like transfer() above already does.
+					if (transfer <= 0)
+						continue;
 					if (!simulate)
 						itemStack.stackSize += transfer;
 

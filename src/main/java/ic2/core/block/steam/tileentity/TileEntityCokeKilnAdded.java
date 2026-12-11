@@ -187,7 +187,10 @@ public class TileEntityCokeKilnAdded extends TileEntityInventory implements IHas
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
-        this.progress = tag.getInteger("progress");
+        // Clamp like the tank contents (audit round 8): a tampered
+        // NBT value near Integer.MAX_VALUE would overflow on ++ and
+        // stall the kiln effectively forever.
+        this.progress = Math.max(0, Math.min(OPERATION_LENGTH, tag.getInteger("progress")));
         this.formed = tag.getBoolean("formed");
     }
 

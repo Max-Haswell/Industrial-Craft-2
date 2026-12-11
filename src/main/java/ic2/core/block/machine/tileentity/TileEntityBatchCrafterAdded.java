@@ -241,7 +241,10 @@ public class TileEntityBatchCrafterAdded extends TileEntityElectricMachine
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
-        this.progress = tag.getInteger("progress");
+        // Clamp like the tank contents (audit round 8): operationLength
+        // never exceeds the default (upgrades only shorten it), and a
+        // tampered value near Integer.MAX_VALUE would overflow on ++.
+        this.progress = Math.max(0, Math.min(DEFAULT_OPERATION_LENGTH, tag.getInteger("progress")));
     }
 
     @Override

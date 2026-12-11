@@ -159,7 +159,10 @@ public class TileEntityFluidElectrolyzer extends TileEntityElectricMachine imple
 		this.inputTank.readFromNBT(nbt.getCompoundTag("inputTank"));
 		this.hydrogenTank.readFromNBT(nbt.getCompoundTag("hydrogenTank"));
 		this.oxygenTank.readFromNBT(nbt.getCompoundTag("oxygenTank"));
-		this.progress = nbt.getInteger("progress");
+		// Clamp like the tank contents (audit round 8): a tampered
+		// NBT value near Integer.MAX_VALUE would overflow on ++ and
+		// stall the machine effectively forever.
+		this.progress = Math.max(0, Math.min(OPERATION_LENGTH, nbt.getInteger("progress")));
 		clampTank(this.inputTank);
 		clampTank(this.hydrogenTank);
 		clampTank(this.oxygenTank);
