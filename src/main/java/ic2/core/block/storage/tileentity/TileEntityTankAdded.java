@@ -72,6 +72,15 @@ public class TileEntityTankAdded extends TileEntityInventory
         super.readFromNBT(tag);
         if (tag.hasKey("contents")) {
             this.tank.readFromNBT(tag.getCompoundTag("contents"));
+            clampContents();
+        }
+    }
+
+    /** FluidTank.readFromNBT does not clamp to capacity; edited NBT must not create overfilled tanks. */
+    private void clampContents() {
+        FluidStack fluid = this.tank.getFluid();
+        if (fluid != null && fluid.amount > this.tank.getCapacity()) {
+            fluid.amount = this.tank.getCapacity();
         }
     }
 
@@ -105,6 +114,7 @@ public class TileEntityTankAdded extends TileEntityInventory
         if (this.worldObj != null && !this.worldObj.isRemote
                 && stack != null && stack.hasTagCompound() && stack.stackTagCompound.hasKey("tank")) {
             this.tank.readFromNBT(stack.stackTagCompound.getCompoundTag("tank"));
+            clampContents();
         }
     }
 

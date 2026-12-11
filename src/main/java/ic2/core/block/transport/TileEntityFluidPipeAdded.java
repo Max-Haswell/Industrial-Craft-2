@@ -59,8 +59,11 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
     }
 
     public void setVariant(int type, int size) {
-        this.pipeType = type;
-        this.pipeSize = size;
+        // The variant indexes TYPE_RATE/SIZE_MULTIPLIER (and THICKNESS on
+        // the render side); placement masks the meta to 0..7, but NBT is
+        // not trustworthy, so clamp here and in readFromNBT.
+        this.pipeType = Math.max(0, Math.min(TYPE_RATE.length - 1, type));
+        this.pipeSize = Math.max(0, Math.min(SIZE_MULTIPLIER.length - 1, size));
         FluidTank newTank = new FluidTank(capacityFor(type, size));
         if (this.tank.getFluid() != null) {
             newTank.setFluid(this.tank.getFluid().copy());
@@ -88,8 +91,8 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
-        this.pipeType = tag.getInteger("pipeType");
-        this.pipeSize = tag.getInteger("pipeSize");
+        this.pipeType = Math.max(0, Math.min(TYPE_RATE.length - 1, tag.getInteger("pipeType")));
+        this.pipeSize = Math.max(0, Math.min(SIZE_MULTIPLIER.length - 1, tag.getInteger("pipeSize")));
         this.tank = new FluidTank(capacityFor(this.pipeType, this.pipeSize));
         if (tag.hasKey("tank")) {
             this.tank.readFromNBT(tag.getCompoundTag("tank"));

@@ -19,6 +19,7 @@ public class ContainerTradingTerminal extends ContainerBase<TileEntityTradingTer
 
     public final TileEntityTradingTerminalAdded base;
     public final EntityPlayer player;
+    private int refreshTicker;
 
     // Network-synced (primitives and ItemStacks are supported).
     public int range;
@@ -40,6 +41,20 @@ public class ContainerTradingTerminal extends ContainerBase<TileEntityTradingTer
         if (!player.worldObj.isRemote) {
             refreshTraders();
         }
+    }
+
+    @Override
+    public void detectAndSendChanges() {
+        // The trader list used to be a one-time snapshot from when the
+        // GUI opened: offers changed, traders added/removed and trades
+        // already made stayed invisible until reopening, while the
+        // server executes trades against a freshly scanned list.
+        // Refresh server-side once a second; the networked fields
+        // below carry the diffs to the client.
+        if (!this.player.worldObj.isRemote && ++this.refreshTicker % 20 == 0) {
+            refreshTraders();
+        }
+        super.detectAndSendChanges();
     }
 
     public void refreshTraders() {

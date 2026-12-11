@@ -298,6 +298,9 @@ public class TileEntityCrop extends TileEntity implements INetworkDataProvider, 
 			ratios[i] = total;
 		}
 
+		if (total <= 0)
+			return false;
+
 		int search = IC2.random.nextInt(total);
 		int min = 0;
 		int max = ratios.length - 1;
