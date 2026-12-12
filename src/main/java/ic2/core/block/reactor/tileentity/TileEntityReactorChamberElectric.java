@@ -271,7 +271,13 @@ public class TileEntityReactorChamberElectric extends TileEntity
 		if (ref != null)
 		{
 			TileEntityNuclearReactorElectric tile = ref.get();
-			if (tile == null)
+			// The cache is cleared every tick and on invalidate(), but a
+			// reactor removed mid-tick (after an earlier getReactor() call
+			// in the same tick) would otherwise keep receiving delegated
+			// slot operations until the tick ends, losing inserted items
+			// with the dead reactor. isInvalid() is set on removal, so
+			// treat an invalid cached reactor as a cache miss.
+			if (tile == null || tile.isInvalid())
 				this.cachedReactor = null;
 			else
 				return tile;

@@ -1,7 +1,7 @@
 # IC2-FakePlayers
 
 **IndustrialCraft 2** (upstream 2.2.828-experimental, Minecraft 1.7.10; версия
-этой сборки — **v2.2.927**), пропатченный для работы на Bukkit/Forge гибридных
+этой сборки — **v2.2.928**), пропатченный для работы на Bukkit/Forge гибридных
 серверах: машины, инструменты, взрывы и терраформеры проверяют права через
 события Bukkit с помощью мода **EventHelper**, поэтому плагины защиты
 территории (WorldGuard, GriefPrevention и подобные) могут разрешать или
@@ -42,8 +42,8 @@
 
 | Jar | Куда ставить | Нужен EventHelper? |
 | --- | --- | --- |
-| `Industrial.Craft.2-v2.2.927-client.jar` | Клиенты игроков, одиночная игра | **Нет** — ни EventHelper, ни Bukkit не требуются |
-| `Industrial.Craft.2-v2.2.927-server.jar` | Bukkit/Forge гибридный сервер (Cauldron/Mohist/HaswellCore и др.) | **Да** — рядом нужно поставить [последний релиз EventHelper](https://github.com/Max-Haswell/EventHelper/releases/latest) (CI собирает серверную сборку против него) |
+| `Industrial.Craft.2-v2.2.928-client.jar` | Клиенты игроков, одиночная игра | **Нет** — ни EventHelper, ни Bukkit не требуются |
+| `Industrial.Craft.2-v2.2.928-server.jar` | Bukkit/Forge гибридный сервер (Cauldron/Mohist/HaswellCore и др.) | **Да** — рядом нужно поставить [последний релиз EventHelper](https://github.com/Max-Haswell/EventHelper/releases/latest) (CI собирает серверную сборку против него) |
 
 Клиентская сборка ведёт себя как ванильный IC2 там, где серверная спрашивала
 бы разрешения у EventHelper/Bukkit. Серверная сохраняет оригинальное
@@ -52,8 +52,8 @@ EventHelper jar отказывается работать.
 
 ## Установка
 
-1. Клиент: `Industrial.Craft.2-v2.2.927-client.jar` в папку `mods`.
-2. Сервер: `Industrial.Craft.2-v2.2.927-server.jar` в папку `mods` вместо
+1. Клиент: `Industrial.Craft.2-v2.2.928-client.jar` в папку `mods`.
+2. Сервер: `Industrial.Craft.2-v2.2.928-server.jar` в папку `mods` вместо
    клиентского jar'а и [последний релиз EventHelper](https://github.com/Max-Haswell/EventHelper/releases/latest)
    туда же (точная версия, против которой собран релиз, указана в его описании).
 3. Удалите предыдущие версии IndustrialCraft 2 из папок `mods` и
