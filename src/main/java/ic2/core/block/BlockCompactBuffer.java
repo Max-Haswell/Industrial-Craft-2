@@ -50,7 +50,9 @@ public class BlockCompactBuffer extends BlockContainer {
 
     public void breakBlock(World world, int x, int y, int z, net.minecraft.block.Block block, int meta) {
         TileEntity te = world.getTileEntity(x, y, z);
-        if (te instanceof TileEntityCompactBuffer) {
+        // Server-only spill: dropAsEntity on the client spawns ghost
+        // items (same defect as BlockElectrolyzer, audit round 5).
+        if (te instanceof TileEntityCompactBuffer && !world.isRemote) {
             ic2.core.block.invslot.InvSlot[] slots = {
                 ((TileEntityCompactBuffer) te).buffer,
                 ((TileEntityCompactBuffer) te).upgradeSlot
