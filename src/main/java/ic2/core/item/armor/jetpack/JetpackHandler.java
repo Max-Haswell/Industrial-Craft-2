@@ -109,7 +109,23 @@ public class JetpackHandler implements IBackupElectricItemManager
 	@Override
 	public double getCharge(ItemStack stack)
 	{
-		return stack != null && stack.hasTagCompound() ? stack.getTagCompound().getDouble(CHARGE_KEY) : 0.0D;
+if (stack == null || !stack.hasTagCompound())
+		{
+			return 0.0D;
+		}
+
+		double charge = stack.getTagCompound().getDouble(CHARGE_KEY);
+
+		// The charge lives in item NBT, which creative players can edit:
+		// a NaN here would poison every energy calculation the stack
+		// touches (machine energy, grid voltages), and out-of-range
+		// values break the charge/discharge clamps. Sanitize on read.
+		if (Double.isNaN(charge) || charge < 0.0D)
+		{
+			return 0.0D;
+		}
+
+		return Math.min(charge, MAX_CHARGE);
 	}
 
 	@Override
