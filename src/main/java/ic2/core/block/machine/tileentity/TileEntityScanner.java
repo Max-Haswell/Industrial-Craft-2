@@ -182,7 +182,9 @@ public class TileEntityScanner extends TileEntityElectricMachine
 		contentTag = nbttagcompound.getCompoundTag("pattern");
 		this.pattern = ItemStack.loadItemStackFromNBT(contentTag);
 		int stateIdx = nbttagcompound.getInteger("state");
-		this.state = stateIdx < TileEntityScanner.State.values().length ? TileEntityScanner.State.values()[stateIdx] : TileEntityScanner.State.IDLE;
+		// Audit round 15: the upper bound was checked but a negative index
+		// from edited/corrupt NBT still crashed chunk loading.
+		this.state = stateIdx >= 0 && stateIdx < TileEntityScanner.State.values().length ? TileEntityScanner.State.values()[stateIdx] : TileEntityScanner.State.IDLE;
 		this.refreshInfo();
 	}
 

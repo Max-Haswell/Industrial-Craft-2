@@ -44,10 +44,16 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 	{
 		super.readFromNBT(nbttagcompound);
 		this.WaterTank.readFromNBT(nbttagcompound.getCompoundTag("WaterTank"));
-		this.inputmb = nbttagcompound.getInteger("inputmb");
-		this.pressurevalve = nbttagcompound.getInteger("pressurevalve");
+		// Audit round 15: clamp to the same bounds onNetworkEvent enforces
+		// (inputmb 0..1000, pressurevalve 0..300); edited NBT could otherwise
+		// overflow the inputmb multiplications or brick the machine with a
+		// NaN systemheat (every comparison against NaN is false).
+		this.inputmb = Math.max(0, Math.min(1000, nbttagcompound.getInteger("inputmb")));
+		this.pressurevalve = Math.max(0, Math.min(300, nbttagcompound.getInteger("pressurevalve")));
 		this.systemheat = nbttagcompound.getFloat("systemheat");
-		this.calcification = nbttagcompound.getInteger("calcification");
+		if (Float.isNaN(this.systemheat) || this.systemheat < 0.0F)
+			this.systemheat = 0.0F;
+		this.calcification = Math.max(0, Math.min(this.maxcalcification, nbttagcompound.getInteger("calcification")));
 	}
 
 	@Override

@@ -88,7 +88,10 @@ public class TileEntityMiner extends TileEntityElectricMachine implements IHasGu
 	public void readFromNBT(NBTTagCompound nbtTagCompound)
 	{
 		super.readFromNBT(nbtTagCompound);
-		this.lastMode = TileEntityMiner.Mode.values()[nbtTagCompound.getInteger("lastMode")];
+		// Audit round 15: an out-of-range ordinal from edited/corrupt NBT
+		// crashed chunk loading with ArrayIndexOutOfBoundsException.
+		int lastModeIdx = nbtTagCompound.getInteger("lastMode");
+		this.lastMode = lastModeIdx >= 0 && lastModeIdx < TileEntityMiner.Mode.values().length ? TileEntityMiner.Mode.values()[lastModeIdx] : TileEntityMiner.Mode.None;
 		this.progress = nbtTagCompound.getInteger("progress");
 	}
 

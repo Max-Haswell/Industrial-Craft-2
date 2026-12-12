@@ -220,7 +220,11 @@ public class TileEntitySteamKineticGenerator extends TileEntityInventory
 		this.distilledwaterTank.writeToNBT(fluidTankTag);
 		nbttagcompound.setTag("distilledwaterTank", fluidTankTag);
 		NBTTagCompound SteamTankTag = new NBTTagCompound();
-		this.SteamTank.writeToNBT(fluidTankTag);
+		// Audit round 15: this used to write into fluidTankTag, overwriting
+		// the distilled-water data and saving an empty SteamTank tag. On
+		// load the steam was lost and the water tank ended up holding steam,
+		// which blocks condensation and stalls the turbine.
+		this.SteamTank.writeToNBT(SteamTankTag);
 		nbttagcompound.setTag("SteamTank", SteamTankTag);
 	}
 
