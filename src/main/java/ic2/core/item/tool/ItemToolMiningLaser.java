@@ -48,7 +48,7 @@ public class ItemToolMiningLaser extends ItemElectricTool implements INetworkIte
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean par4)
 	{
 		super.addInformation(stack, player, list, par4);
-		NBTTagCompound nbtData = StackUtil.getOrCreateNbtData(stack);
+		NBTTagCompound nbtData = StackUtil.getNbtDataReadOnly(stack);
 		String mode;
 		switch (nbtData.getInteger("laserSetting"))
 		{
@@ -83,7 +83,7 @@ public class ItemToolMiningLaser extends ItemElectricTool implements INetworkIte
 	@Override
 	public List<String> getHudInfo(ItemStack itemStack)
 	{
-		NBTTagCompound nbtData = StackUtil.getOrCreateNbtData(itemStack);
+		NBTTagCompound nbtData = StackUtil.getNbtDataReadOnly(itemStack);
 		String mode = StatCollector.translateToLocal(getModeString(nbtData.getInteger("laserSetting")));
 		List<String> info = new LinkedList<>(super.getHudInfo(itemStack));
 		info.add(StatCollector.translateToLocalFormatted("ic2.tooltip.mode", mode));

@@ -43,7 +43,10 @@ public class TileEntityReactorChamberElectric extends TileEntity
 			if (!this.isInvalid() && world.blockExists(this.xCoord, this.yCoord, this.zCoord))
 			{
 				this.onLoaded();
-				if (this.enableUpdateEntity())
+				// Audit round 16 (Luxinfine #140): vanilla already puts
+				// chunk-loaded chambers (canUpdate() == true) into the
+				// ticking list; adding unconditionally ticked them twice.
+				if (this.enableUpdateEntity() && !world.loadedTileEntityList.contains(this))
 					world.loadedTileEntityList.add(this);
 			}
 		});

@@ -452,6 +452,17 @@ public final class StackUtil
 		return ret;
 	}
 
+	// Audit round 16 (Luxinfine #131/#157): for pure reads (tooltips, HUD,
+	// flag checks). Returns the live tag if present, otherwise a detached
+	// empty tag, so a client-side read never attaches a fresh empty NBT
+	// compound to the stack and desyncs it from the server copy. Callers
+	// must not write to the result expecting persistence.
+	public static NBTTagCompound getNbtDataReadOnly(ItemStack itemStack)
+	{
+		NBTTagCompound ret = itemStack.getTagCompound();
+		return ret != null ? ret : new NBTTagCompound();
+	}
+
 	public static boolean isStackEqual(ItemStack stack1, ItemStack stack2)
 	{
 		return stack1 == null && stack2 == null || stack1 != null && stack2 != null && stack1.getItem() == stack2.getItem() && (!stack1.getHasSubtypes() && !stack1.isItemStackDamageable() || stack1.getItemDamage() == stack2.getItemDamage());

@@ -440,8 +440,11 @@ public class TileEntityMiner extends TileEntityElectricMachine implements IHasGu
 		}
 		else
 		{
+			// Audit round 16 (Luxinfine #51): a foreign item in the drill
+			// slot (edited NBT, other mods' automation) crashed the server
+			// tick with IllegalStateException. Just refuse to work instead.
 			if (this.drillSlot.get().getItem() != Ic2Items.diamondDrill.getItem())
-				throw new IllegalStateException("invalid drill: " + this.drillSlot.get());
+				return TileEntityMiner.MineResult.Failed_Temp;
 
 			mode = TileEntityMiner.Mode.MineDDrill;
 			energyPerTick = 20;

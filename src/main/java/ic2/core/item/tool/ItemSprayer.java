@@ -323,7 +323,7 @@ public class ItemSprayer extends ItemIC2FluidContainer implements IBoxable
 
 	protected int getMaxFoamBlocks(ItemStack stack)
 	{
-		NBTTagCompound nbtData = StackUtil.getOrCreateNbtData(stack);
+		NBTTagCompound nbtData = StackUtil.getNbtDataReadOnly(stack);
 		return nbtData.getInteger("mode") == 0 ? 10 : 1;
 	}
 

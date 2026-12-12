@@ -110,7 +110,7 @@ public class ItemElectricToolChainsaw extends ItemElectricTool implements IHitSo
 			Entity entity = event.target;
 			EntityPlayer player = event.entityPlayer;
 			ItemStack itemstack = player.inventory.getStackInSlot(player.inventory.currentItem);
-			if (itemstack != null && itemstack.getItem() == this && entity instanceof IShearable && !StackUtil.getOrCreateNbtData(itemstack).getBoolean("disableShear") && ElectricItem.manager.use(itemstack, this.operationEnergyCost, player))
+			if (itemstack != null && itemstack.getItem() == this && entity instanceof IShearable && !StackUtil.getNbtDataReadOnly(itemstack).getBoolean("disableShear") && ElectricItem.manager.use(itemstack, this.operationEnergyCost, player))
 			{
 				IShearable target = (IShearable) entity;
 				if (target.isShearable(itemstack, entity.worldObj, (int) entity.posX, (int) entity.posY, (int) entity.posZ))
@@ -137,7 +137,7 @@ public class ItemElectricToolChainsaw extends ItemElectricTool implements IHitSo
 	{
 		if (!IC2.platform.isSimulating())
 			return false;
-		else if (StackUtil.getOrCreateNbtData(itemstack).getBoolean("disableShear"))
+		else if (StackUtil.getNbtDataReadOnly(itemstack).getBoolean("disableShear"))
 			return false;
 		else
 		{

@@ -148,6 +148,9 @@ public class IC2Achievements {
 
     @SubscribeEvent
     public void onSmelting(PlayerEvent.ItemSmeltedEvent event) {
+        if (event.player instanceof net.minecraftforge.common.util.FakePlayer) {
+            return;
+        }
         if (event.smelting != null && event.smelting.getItem() == Items.iron_ingot) {
             this.issueAchievement(event.player, "acquireRefinedIron");
         }

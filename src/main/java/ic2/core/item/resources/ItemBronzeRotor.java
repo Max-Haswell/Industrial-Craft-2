@@ -74,11 +74,13 @@ public class ItemBronzeRotor extends ItemAdded implements IKineticRotor, ICustom
 	@Override
 	public int getCustomDamage(ItemStack stack)
 	{
-		NBTTagCompound nbt = StackUtil.getOrCreateNbtData(stack);
+		// Audit round 16 (Luxinfine #131/#157): read-only like
+		// ItemGradualInt.getCustomDamage; never create NBT on a read.
+		NBTTagCompound nbt = stack.getTagCompound();
 
-		if (!nbt.hasKey("advDmg"))
+		if (nbt == null || !nbt.hasKey("advDmg"))
 		{
-			nbt.setInteger("advDmg", stack.getItemDamage());
+			return stack.getItemDamage();
 		}
 
 		return nbt.getInteger("advDmg");

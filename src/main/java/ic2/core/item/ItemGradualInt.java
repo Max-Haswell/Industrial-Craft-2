@@ -23,15 +23,18 @@ public class ItemGradualInt extends ItemGradual implements ICustomDamageItem
 	@Override
 	public int getCustomDamage(ItemStack stack)
 	{
-		NBTTagCompound nbt = StackUtil.getOrCreateNbtData(stack);
-
-		// TODO gamerforEA code start (fixed by zoom4ikdan4ik)
-		if (!nbt.hasKey("advDmg"))
+		// Audit round 16 (Luxinfine #131/#157): reading the damage must not
+		// create/persist NBT. Tooltips query this on the client; writing a
+		// fresh tag there desyncs the stack from the server copy. The value
+		// is derived from the vanilla damage until setCustomDamage stores it.
+		NBTTagCompound nbt = stack.getTagCompound();
+		if (nbt == null || !nbt.hasKey("advDmg"))
+			// TODO gamerforEA code start (fixed by zoom4ikdan4ik)
 			if (stack.getItem() instanceof ItemReactorUranium && !(stack.getItem() instanceof ItemReactorMOX))
-				nbt.setInteger("advDmg", stack.getItemDamage() * 2);
+				return stack.getItemDamage() * 2;
 			else
-				nbt.setInteger("advDmg", stack.getItemDamage());
-		// TODO gamerforEA code end
+				return stack.getItemDamage();
+			// TODO gamerforEA code end
 
 		return nbt.getInteger("advDmg");
 	}
