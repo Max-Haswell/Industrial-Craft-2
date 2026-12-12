@@ -655,6 +655,12 @@ public class NetworkManager
 					int slot = is.readByte();
 					Item item = DataEncoder.decode(is, Item.class);
 					int dataCount = is.readShort();
+					// Audit round 17: a negative count from a forged packet
+					// threw NegativeArraySizeException out of the packet
+					// handler. Real listeners (obscurator) need 3 values.
+					if (dataCount < 0 || dataCount > 16)
+						break;
+
 					Object[] subData = new Object[dataCount];
 
 					for (int i = 0; i < dataCount; ++i)
@@ -692,7 +698,13 @@ public class NetworkManager
 						ReflectionUtil.setValueRecursive(te, fieldName, value);
 			}
 		}
-		catch (IOException e)
+		// Audit round 17: RuntimeException joins IOException here. A forged
+		// packet that slips past the per-case checks (bad casts in a data
+		// listener, reflection type mismatches, ...) used to propagate into
+		// FML's channel handling; now it just earns the sender the same
+		// "invalid packet" kick the gamerforEA code already gave for I/O
+		// errors (GameforEA anti-DoS item).
+		catch (IOException | RuntimeException e)
 		{
 			e.printStackTrace();
 

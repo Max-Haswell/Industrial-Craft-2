@@ -123,7 +123,9 @@ public class ItemObscurator extends ItemIC2 implements IElectricItem, IPlayerIte
 	{
 		ItemStack itemStack = entityPlayer.inventory.mainInventory[slot];
 
-		if (ElectricItem.manager.use(itemStack, 20000.0D, entityPlayer))
+		// Audit round 17: the packet data is attacker-controlled; check the
+		// shape before casting (String, Integer, Integer) and using it.
+		if (itemStack != null && data != null && data.length >= 3 && data[0] instanceof String && data[1] instanceof Integer && data[2] instanceof Integer && ElectricItem.manager.use(itemStack, 20000.0D, entityPlayer))
 		{
 			NBTTagCompound nbtData = StackUtil.getOrCreateNbtData(itemStack);
 			nbtData.setString("referencedBlock", (String) data[0]);
