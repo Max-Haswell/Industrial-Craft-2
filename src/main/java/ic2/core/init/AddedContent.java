@@ -551,11 +551,6 @@ public class AddedContent
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(iridiumTank),
 				"PUP", "U U", "PUP", 'P', Ic2Items.iridiumPlate.copy(), 'U', Ic2Items.cell.copy()));
 
-		// Point 18: chunk loader (2.8.222 crafting pattern).
-		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(chunkLoaderBlock),
-				"TET", "LML", "TCT", 'T', "plateTin", 'E', new ItemStack(net.minecraft.init.Items.ender_pearl),
-				'L', new ItemStack(net.minecraft.init.Items.dye, 1, 4), 'M', Ic2Items.machine.copy(), 'C', "circuitBasic"));
-
 		// Point 19: compact item buffer (2.8.222 crafting pattern).
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(compactBufferBlock),
 				"ICI", "IMI", "ICI", 'I', Ic2Items.casingiron.copy(),
