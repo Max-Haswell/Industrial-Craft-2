@@ -4,6 +4,8 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ic2.api.energy.tile.IHeatSource;
 import ic2.core.IHasGui;
+import ic2.core.util.DirtyFluidTank;
+import ic2.core.util.FluidTankUtil;
 import ic2.core.init.BlocksItems;
 import ic2.core.init.InternalName;
 import ic2.core.block.TileEntityInventory;
@@ -37,8 +39,8 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
     private static final int HEAT_PER_BATCH = 1;
     private static final int MAX_HEAT_DRAW = 100;
 
-    public final FluidTank input = new FluidTank(TANK_CAPACITY);
-    public final FluidTank output = new FluidTank(TANK_CAPACITY);
+    public final FluidTank input = new DirtyFluidTank(TANK_CAPACITY, this);
+    public final FluidTank output = new DirtyFluidTank(TANK_CAPACITY, this);
     public int currentHeat;
 
     public static Fluid standardSteam() {
@@ -85,7 +87,10 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
             if (te instanceof IHeatSource) {
                 int want = MAX_HEAT_DRAW - this.currentHeat;
                 int drawn = ((IHeatSource) te).requestHeat(dir.getOpposite(), want);
-                this.currentHeat += drawn;
+                if (drawn > 0) {
+                    this.currentHeat += Math.min(want, drawn);
+                    this.markDirty();
+                }
                 if (this.currentHeat >= MAX_HEAT_DRAW) {
                     return;
                 }
@@ -127,9 +132,7 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
 
     /** FluidTank.readFromNBT does not clamp to capacity; edited NBT must not create overfilled tanks. */
     private static void clampTank(FluidTank tank) {
-        if (tank.getFluid() != null && tank.getFluid().amount > tank.getCapacity()) {
-            tank.getFluid().amount = tank.getCapacity();
-        }
+        FluidTankUtil.clampContents(tank);
     }
 
     @Override

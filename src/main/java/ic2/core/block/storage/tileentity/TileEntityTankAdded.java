@@ -11,6 +11,8 @@ import ic2.core.block.storage.gui.GuiTank;
 import ic2.core.upgrade.IUpgradableBlock;
 import ic2.core.upgrade.UpgradableProperty;
 import ic2.core.util.LiquidUtil;
+import ic2.core.util.DirtyFluidTank;
+import ic2.core.util.FluidTankUtil;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -40,7 +42,7 @@ public class TileEntityTankAdded extends TileEntityInventory
 
     public TileEntityTankAdded(int capacity) {
         this.capacity = capacity;
-        this.tank = new FluidTank(capacity);
+        this.tank = new DirtyFluidTank(capacity, this);
         this.upgradeSlot = new InvSlotUpgrade(this, "upgrade", 2, 4);
     }
 
@@ -78,10 +80,7 @@ public class TileEntityTankAdded extends TileEntityInventory
 
     /** FluidTank.readFromNBT does not clamp to capacity; edited NBT must not create overfilled tanks. */
     private void clampContents() {
-        FluidStack fluid = this.tank.getFluid();
-        if (fluid != null && fluid.amount > this.tank.getCapacity()) {
-            fluid.amount = this.tank.getCapacity();
-        }
+        FluidTankUtil.clampContents(this.tank);
     }
 
     public void writeToNBT(NBTTagCompound tag) {

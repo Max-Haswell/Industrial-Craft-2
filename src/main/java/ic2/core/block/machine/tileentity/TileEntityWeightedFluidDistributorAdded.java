@@ -2,6 +2,8 @@ package ic2.core.block.machine.tileentity;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import ic2.core.util.DirtyFluidTank;
+import ic2.core.util.FluidTankUtil;
 import ic2.core.block.invslot.InvSlotConsumableLiquid;
 import ic2.core.block.invslot.InvSlotOutput;
 import ic2.core.block.machine.container.ContainerWeightedFluidDistributor;
@@ -32,7 +34,7 @@ public class TileEntityWeightedFluidDistributorAdded extends TileEntityWeightedD
     // average rate stays 100 mB/t per face.
     private static final int MOVE_PER_PASS = 400;
 
-    public final FluidTank tank = new FluidTank(TANK_CAPACITY);
+    public final FluidTank tank = new DirtyFluidTank(TANK_CAPACITY, this);
     public final InvSlotConsumableLiquid containerSlot = new InvSlotConsumableLiquid(
             this, "containerSlot", 1, ic2.core.block.invslot.InvSlot.Access.IO, 1,
             ic2.core.block.invslot.InvSlot.InvSide.ANY, InvSlotConsumableLiquid.OpType.Both);
@@ -104,10 +106,7 @@ public class TileEntityWeightedFluidDistributorAdded extends TileEntityWeightedD
         super.readFromNBT(tag);
         if (tag.hasKey("tank")) {
             this.tank.readFromNBT(tag.getCompoundTag("tank"));
-            // FluidTank.readFromNBT does not clamp to capacity.
-            if (this.tank.getFluid() != null && this.tank.getFluid().amount > this.tank.getCapacity()) {
-                this.tank.getFluid().amount = this.tank.getCapacity();
-            }
+            FluidTankUtil.clampContents(this.tank);
         }
     }
 

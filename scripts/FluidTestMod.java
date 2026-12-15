@@ -15,6 +15,7 @@ import ic2.core.init.AddedContent;
 import ic2.core.util.FluidTankUtil;
 import ic2.core.init.BlocksItems;
 import ic2.core.init.InternalName;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -41,6 +42,17 @@ public final class FluidTestMod {
                 field.setInt(this, value);
             } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
         }
+    }
+
+    private static class TrackedTank extends TileEntityTankAdded.Base {
+        int dirtyCount;
+        @Override public void markDirty() { dirtyCount++; }
+    }
+
+    private static NBTTagCompound tankTag(Fluid fluid, int amount) {
+        NBTTagCompound tag = new NBTTagCompound();
+        new FluidStack(fluid, amount).writeToNBT(tag);
+        return tag;
     }
 
     private static void checkNegative(IFluidHandler handler, FluidTank tank, Fluid fluid, boolean fillAllowed) {
@@ -85,6 +97,21 @@ public final class FluidTestMod {
         require(turbine.contents().getFluid() == steam && turbine.contents().amount == 500, "turbine fill destroyed stored steam");
         require(turbine.fill(ForgeDirection.NORTH, new FluidStack(steam, 100), false) == 100 && turbine.contents().amount == 500, "compatible simulation failed");
         require(turbine.fill(ForgeDirection.NORTH, new FluidStack(steam, 100), true) == 100 && turbine.contents().amount == 600, "compatible fill failed");
+        TrackedTank tracked = new TrackedTank();
+        require(tracked.fill(ForgeDirection.NORTH, new FluidStack(steam, 20), false) == 20 && tracked.dirtyCount == 0,
+                "tank simulation marked chunk dirty");
+        require(tracked.fill(ForgeDirection.NORTH, new FluidStack(steam, 20), true) == 20 && tracked.dirtyCount == 1,
+                "real tank fill did not mark chunk dirty");
+        require(tracked.drain(ForgeDirection.NORTH, 5, false).amount == 5 && tracked.dirtyCount == 1,
+                "tank drain simulation marked chunk dirty");
+        require(tracked.drain(ForgeDirection.NORTH, 5, true).amount == 5 && tracked.dirtyCount == 2,
+                "real tank drain did not mark chunk dirty");
+        NBTTagCompound invalidTank = new NBTTagCompound();
+        invalidTank.setTag("contents", tankTag(steam, -20));
+        tracked.readFromNBT(invalidTank);
+        require(tracked.tank.getFluid() == null, "tank loaded a negative fluid amount");
+        require(tracked.fill(ForgeDirection.NORTH, new FluidStack(steam, 10), true) == 10
+                && tracked.tank.getFluidAmount() == 10, "tank lost fluid after invalid NBT");
         TileEntityFluidPipeAdded pipe = new TileEntityFluidPipeAdded();
         pipe.setVariant(-1, 99);
         require(pipe.pipeType == 0 && pipe.pipeSize == 3 && pipe.tank.getCapacity() == TileEntityFluidPipeAdded.capacityFor(0, 3), "pipe variant bounds failed");
@@ -105,6 +132,16 @@ public final class FluidTestMod {
         repressurizer.input.setFluid(null);
         require(repressurizer.fill(ForgeDirection.NORTH, new FluidStack(hot, 20), true) == 20
                 && repressurizer.input.getFluid().getFluid() == hot, "repressurizer failed to accept superheated steam");
+        NBTTagCompound invalidDistributor = new NBTTagCompound();
+        invalidDistributor.setTag("tank", tankTag(steam, -20));
+        distributor.readFromNBT(invalidDistributor);
+        require(distributor.tank.getFluid() == null, "distributor loaded a negative amount");
+        NBTTagCompound invalidRepressurizer = new NBTTagCompound();
+        invalidRepressurizer.setTag("input", tankTag(steam, -20));
+        invalidRepressurizer.setTag("output", tankTag(steam, 20000));
+        repressurizer.readFromNBT(invalidRepressurizer);
+        require(repressurizer.input.getFluid() == null && repressurizer.output.getFluidAmount() == repressurizer.output.getCapacity(),
+                "repressurizer NBT bounds failed");
         TileEntityFluidElectrolyzer electrolyzer = new TileEntityFluidElectrolyzer();
         checkNegative(electrolyzer, electrolyzer.hydrogenTank, AddedContent.hydrogen, false);
         electrolyzer.inputTank.setFluid(new FluidStack(FluidRegistry.WATER, 100));
