@@ -19,6 +19,7 @@ import ic2.core.upgrade.IUpgradableBlock;
 import ic2.core.upgrade.IUpgradeItem;
 import ic2.core.upgrade.UpgradableProperty;
 import ic2.core.util.ConfigUtil;
+import ic2.core.util.FluidTankUtil;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -284,21 +285,11 @@ public class TileEntitySteamKineticGenerator extends TileEntityInventory
 	@Override
 	public int fill(ForgeDirection from, FluidStack resource, boolean doFill)
 	{
-		if (!this.canFill(from, resource.getFluid()))
+		if (resource == null || resource.amount <= 0 || !this.canFill(from, resource.getFluid()))
 			return 0;
-		if (resource.getFluid() != BlocksItems.getFluid(InternalName.fluidSteam) && resource.getFluid() != BlocksItems.getFluid(InternalName.fluidSuperheatedSteam))
-		{
-			if (resource.getFluid() != FluidRegistry.WATER && resource.getFluid() != BlocksItems.getFluid(InternalName.fluidDistilledWater))
-				return 0;
-			if (this.distilledwaterTank.getFluid() != null && this.distilledwaterTank.getFluid().getFluid() != resource.getFluid())
-				this.distilledwaterTank.drain(this.distilledwaterTank.getFluidAmount(), true);
-
-			return this.distilledwaterTank.fill(resource, doFill);
-		}
-		if (this.SteamTank.getFluid() != null && this.SteamTank.getFluid().getFluid() != resource.getFluid())
-			this.SteamTank.drain(this.SteamTank.getFluidAmount(), true);
-
-		return this.SteamTank.fill(resource, doFill);
+		if (resource.getFluid() == BlocksItems.getFluid(InternalName.fluidSteam) || resource.getFluid() == BlocksItems.getFluid(InternalName.fluidSuperheatedSteam))
+			return FluidTankUtil.fillCompatible(this.SteamTank, resource, doFill);
+		return FluidTankUtil.fillCompatible(this.distilledwaterTank, resource, doFill);
 	}
 
 	@Override
@@ -316,7 +307,17 @@ public class TileEntitySteamKineticGenerator extends TileEntityInventory
 	@Override
 	public boolean canFill(ForgeDirection from, Fluid fluid)
 	{
-		return from.getOpposite().ordinal() != this.getFacing() && from.ordinal() != this.getFacing() && (fluid != BlocksItems.getFluid(InternalName.fluidSteam) && fluid != BlocksItems.getFluid(InternalName.fluidSuperheatedSteam) ? (fluid == FluidRegistry.WATER || fluid == BlocksItems.getFluid(InternalName.fluidDistilledWater)) && this.distilledwaterTank.getFluidAmount() < this.distilledwaterTank.getCapacity() : this.SteamTank.getFluidAmount() < this.SteamTank.getCapacity());
+		if (from == null || fluid == null || from.getOpposite().ordinal() == this.getFacing() || from.ordinal() == this.getFacing())
+			return false;
+		FluidTank tank;
+		if (fluid == BlocksItems.getFluid(InternalName.fluidSteam) || fluid == BlocksItems.getFluid(InternalName.fluidSuperheatedSteam))
+			tank = this.SteamTank;
+		else if (fluid == FluidRegistry.WATER || fluid == BlocksItems.getFluid(InternalName.fluidDistilledWater))
+			tank = this.distilledwaterTank;
+		else
+			return false;
+		return tank.getFluidAmount() < tank.getCapacity()
+				&& (tank.getFluid() == null || tank.getFluid().getFluid() == fluid);
 	}
 
 	@Override

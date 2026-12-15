@@ -1,6 +1,7 @@
 package ic2.core.block.transport;
 
 import ic2.core.block.TileEntityInventory;
+import ic2.core.util.FluidTankUtil;
 import net.minecraft.item.ItemStack;
 import java.util.List;
 import java.util.Vector;
@@ -64,9 +65,10 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
         // not trustworthy, so clamp here and in readFromNBT.
         this.pipeType = Math.max(0, Math.min(TYPE_RATE.length - 1, type));
         this.pipeSize = Math.max(0, Math.min(SIZE_MULTIPLIER.length - 1, size));
-        FluidTank newTank = new FluidTank(capacityFor(type, size));
+        FluidTank newTank = new FluidTank(capacityFor(this.pipeType, this.pipeSize));
         if (this.tank.getFluid() != null) {
             newTank.setFluid(this.tank.getFluid().copy());
+            FluidTankUtil.clampContents(newTank);
         }
         this.tank = newTank;
         this.markDirty();
@@ -96,6 +98,7 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
         this.tank = new FluidTank(capacityFor(this.pipeType, this.pipeSize));
         if (tag.hasKey("tank")) {
             this.tank.readFromNBT(tag.getCompoundTag("tank"));
+            FluidTankUtil.clampContents(this.tank);
         }
         net.minecraft.nbt.NBTTagList coverList = tag.getTagList("covers", 10);
         for (int i = 0; i < coverList.tagCount(); i++) {
