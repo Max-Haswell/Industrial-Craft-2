@@ -1,3 +1,5 @@
+package ic2test;
+
 import ic2.core.util.FluidTankUtil;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -10,8 +12,6 @@ public class FluidTankUtilTest {
         if (!ok) throw new AssertionError(message);
     }
     public static void main(String[] args) {
-        // Populate vanilla blocks before Forge's FluidRegistry references water/lava.
-        net.minecraft.init.Bootstrap.func_151354_b();
         Fluid a = new Fluid("ic2_audit_fluid_a");
         Fluid b = new Fluid("ic2_audit_fluid_b");
         FluidRegistry.registerFluid(a);

@@ -216,7 +216,7 @@ jobs:
       - name: Runtime smoke test (dedicated server boot)
         timeout-minutes: 25
         run: |
-          bash scripts/smoke_test_server.sh "$(ls build/release/*-client.jar | head -1)" 2>&1 | tee smoke.log
+          SMOKE_EXTRA_MODS="$PWD/build/fluid-test/fluid-test.jar" SMOKE_REQUIRE="IC2 FLUID AUDIT TEST OK" bash scripts/smoke_test_server.sh "$(ls build/release/*-client.jar | head -1)" 2>&1 | tee smoke.log
           exit ${PIPESTATUS[0]}
 
       # UniDict P6 (optional, never blocks the release): boot the server
