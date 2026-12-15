@@ -13,6 +13,7 @@ import ic2.core.block.machine.tileentity.TileEntitySteamGenerator;
 import ic2.core.block.reactor.tileentity.TileEntityNuclearReactorElectric;
 import ic2.core.init.AddedContent;
 import ic2.core.util.FluidTankUtil;
+import ic2.core.util.DirtyFluidTank;
 import ic2.core.init.BlocksItems;
 import ic2.core.init.InternalName;
 import net.minecraft.nbt.NBTTagCompound;
@@ -44,9 +45,10 @@ public final class FluidTestMod {
         }
     }
 
-    private static class TrackedTank extends TileEntityTankAdded.Base {
+    private static class TrackedTank extends DirtyFluidTank {
         int dirtyCount;
-        @Override public void markDirty() { dirtyCount++; }
+        TrackedTank() { super(1000, new TileEntityTankAdded.Base()); }
+        @Override protected void onContentsChanged() { dirtyCount++; }
     }
 
     private static NBTTagCompound tankTag(Fluid fluid, int amount) {
@@ -98,20 +100,22 @@ public final class FluidTestMod {
         require(turbine.fill(ForgeDirection.NORTH, new FluidStack(steam, 100), false) == 100 && turbine.contents().amount == 500, "compatible simulation failed");
         require(turbine.fill(ForgeDirection.NORTH, new FluidStack(steam, 100), true) == 100 && turbine.contents().amount == 600, "compatible fill failed");
         TrackedTank tracked = new TrackedTank();
-        require(tracked.fill(ForgeDirection.NORTH, new FluidStack(steam, 20), false) == 20 && tracked.dirtyCount == 0,
+        require(tracked.fill(new FluidStack(steam, 20), false) == 20 && tracked.dirtyCount == 0,
                 "tank simulation marked chunk dirty");
-        require(tracked.fill(ForgeDirection.NORTH, new FluidStack(steam, 20), true) == 20 && tracked.dirtyCount == 1,
+        require(tracked.fill(new FluidStack(steam, 20), true) == 20 && tracked.dirtyCount == 1,
                 "real tank fill did not mark chunk dirty");
-        require(tracked.drain(ForgeDirection.NORTH, 5, false).amount == 5 && tracked.dirtyCount == 1,
+        require(tracked.drain(5, false).amount == 5 && tracked.dirtyCount == 1,
                 "tank drain simulation marked chunk dirty");
-        require(tracked.drain(ForgeDirection.NORTH, 5, true).amount == 5 && tracked.dirtyCount == 2,
+        require(tracked.drain(5, true).amount == 5 && tracked.dirtyCount == 2,
                 "real tank drain did not mark chunk dirty");
+        TileEntityTankAdded.Base savedTank = new TileEntityTankAdded.Base();
+        require(savedTank.tank instanceof DirtyFluidTank, "storage tank does not track changes");
         NBTTagCompound invalidTank = new NBTTagCompound();
         invalidTank.setTag("contents", tankTag(steam, -20));
-        tracked.readFromNBT(invalidTank);
-        require(tracked.tank.getFluid() == null, "tank loaded a negative fluid amount");
-        require(tracked.fill(ForgeDirection.NORTH, new FluidStack(steam, 10), true) == 10
-                && tracked.tank.getFluidAmount() == 10, "tank lost fluid after invalid NBT");
+        savedTank.readFromNBT(invalidTank);
+        require(savedTank.tank.getFluid() == null, "tank loaded a negative fluid amount");
+        require(savedTank.fill(ForgeDirection.NORTH, new FluidStack(steam, 10), true) == 10
+                && savedTank.tank.getFluidAmount() == 10, "tank lost fluid after invalid NBT");
         TileEntityFluidPipeAdded pipe = new TileEntityFluidPipeAdded();
         pipe.setVariant(-1, 99);
         require(pipe.pipeType == 0 && pipe.pipeSize == 3 && pipe.tank.getCapacity() == TileEntityFluidPipeAdded.capacityFor(0, 3), "pipe variant bounds failed");
