@@ -17,6 +17,8 @@ import ic2.core.util.DirtyFluidTank;
 import ic2.core.init.BlocksItems;
 import ic2.core.init.InternalName;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTBase;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -49,6 +51,18 @@ public final class FluidTestMod {
         int dirtyCount;
         TrackedTank() { super(1000, new TileEntityTankAdded.Base()); }
         @Override protected void onContentsChanged() { dirtyCount++; }
+    }
+
+    private static void setTag(NBTTagCompound parent, String key, NBTTagCompound child) {
+        try {
+            NBTTagCompound.class.getMethod("func_74782_a", String.class, NBTBase.class).invoke(parent, key, child);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+
+    private static void loadTile(TileEntity tile, NBTTagCompound tag) {
+        try {
+            tile.getClass().getMethod("func_145839_a", NBTTagCompound.class).invoke(tile, tag);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
 
     private static NBTTagCompound tankTag(Fluid fluid, int amount) {
@@ -111,8 +125,8 @@ public final class FluidTestMod {
         TileEntityTankAdded.Base savedTank = new TileEntityTankAdded.Base();
         require(savedTank.tank instanceof DirtyFluidTank, "storage tank does not track changes");
         NBTTagCompound invalidTank = new NBTTagCompound();
-        invalidTank.setTag("contents", tankTag(steam, -20));
-        savedTank.readFromNBT(invalidTank);
+        setTag(invalidTank, "contents", tankTag(steam, -20));
+        loadTile(savedTank, invalidTank);
         require(savedTank.tank.getFluid() == null, "tank loaded a negative fluid amount");
         require(savedTank.fill(ForgeDirection.NORTH, new FluidStack(steam, 10), true) == 10
                 && savedTank.tank.getFluidAmount() == 10, "tank lost fluid after invalid NBT");
@@ -137,13 +151,13 @@ public final class FluidTestMod {
         require(repressurizer.fill(ForgeDirection.NORTH, new FluidStack(hot, 20), true) == 20
                 && repressurizer.input.getFluid().getFluid() == hot, "repressurizer failed to accept superheated steam");
         NBTTagCompound invalidDistributor = new NBTTagCompound();
-        invalidDistributor.setTag("tank", tankTag(steam, -20));
-        distributor.readFromNBT(invalidDistributor);
+        setTag(invalidDistributor, "tank", tankTag(steam, -20));
+        loadTile(distributor, invalidDistributor);
         require(distributor.tank.getFluid() == null, "distributor loaded a negative amount");
         NBTTagCompound invalidRepressurizer = new NBTTagCompound();
-        invalidRepressurizer.setTag("input", tankTag(steam, -20));
-        invalidRepressurizer.setTag("output", tankTag(steam, 20000));
-        repressurizer.readFromNBT(invalidRepressurizer);
+        setTag(invalidRepressurizer, "input", tankTag(steam, -20));
+        setTag(invalidRepressurizer, "output", tankTag(steam, 20000));
+        loadTile(repressurizer, invalidRepressurizer);
         require(repressurizer.input.getFluid() == null && repressurizer.output.getFluidAmount() == repressurizer.output.getCapacity(),
                 "repressurizer NBT bounds failed");
         TileEntityFluidElectrolyzer electrolyzer = new TileEntityFluidElectrolyzer();
