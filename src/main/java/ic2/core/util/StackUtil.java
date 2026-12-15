@@ -77,8 +77,20 @@ public final class StackUtil
 				inventories.add(inventory);
 		}
 
-		inventories.sort((a, b) -> !(a.inv instanceof IPersonalBlock) && b.inv instanceof IPersonalBlock ? !(b.inv instanceof IPersonalBlock) && a.inv instanceof IPersonalBlock ? b.inv.getSizeInventory() - a.inv.getSizeInventory() : 1 : -1);
+		inventories.sort(StackUtil::compareAdjacentInventories);
 		return inventories;
+	}
+
+	// Personal inventories first, then larger inventories; equal keys retain
+	// direction order. The old comparator returned -1 in both directions for
+	// same-kind inventories, violating the Comparator contract.
+	static int compareAdjacentInventories(AdjacentInv a, AdjacentInv b)
+	{
+		boolean personalA = a.inv instanceof IPersonalBlock;
+		boolean personalB = b.inv instanceof IPersonalBlock;
+		if (personalA != personalB)
+			return personalA ? -1 : 1;
+		return Integer.compare(b.inv.getSizeInventory(), a.inv.getSizeInventory());
 	}
 
 	public static int distribute(TileEntity source, ItemStack itemStack, boolean simulate)
@@ -100,10 +112,15 @@ public final class StackUtil
 
 	public static ItemStack fetch(TileEntity source, ItemStack itemStack, boolean simulate)
 	{
+		return fetchFromInventories(getAdjacentInventories(source), itemStack, simulate);
+	}
+
+	static ItemStack fetchFromInventories(List<AdjacentInv> inventories, ItemStack itemStack, boolean simulate)
+	{
 		ItemStack ret = null;
 		int oldStackSize = itemStack.stackSize;
 
-		for (AdjacentInv inventory : getAdjacentInventories(source))
+		for (AdjacentInv inventory : inventories)
 		{
 			ItemStack transferred = getFromInventory(inventory.inv, inventory.dir.getInverse(), itemStack, itemStack.stackSize, true, simulate);
 			if (transferred != null)
@@ -111,11 +128,11 @@ public final class StackUtil
 				if (ret == null)
 					ret = transferred;
 				else
-				{
 					ret.stackSize += transferred.stackSize;
-					itemStack.stackSize -= transferred.stackSize;
-				}
 
+				// Decrease the remaining request for the first inventory too.
+				// Otherwise later inventories can supply more than requested.
+				itemStack.stackSize -= transferred.stackSize;
 				if (itemStack.stackSize <= 0)
 					break;
 			}
@@ -614,7 +631,7 @@ public final class StackUtil
 		public final IInventory inv;
 		public final Direction dir;
 
-		private AdjacentInv(IInventory inv, Direction dir)
+		AdjacentInv(IInventory inv, Direction dir)
 		{
 			this.inv = inv;
 			this.dir = dir;
