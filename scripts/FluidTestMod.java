@@ -87,8 +87,8 @@ public final class FluidTestMod {
                     TileEntityCokeKilnHatchAdded.class, TileEntityCokeKilnGrateAdded.class, recipeType);
             finish.setAccessible(true);
             finish.invoke(kiln, hatch, grate, recipe);
-            require(hatch.inventory.get().stackSize == 1, "kiln did not consume input");
-            require(kiln.outputSlot.get() != null && kiln.outputSlot.get().stackSize == 1,
+            require(ItemStack.class.getField("field_77994_a").getInt(hatch.inventory.get()) == 1, "kiln did not consume input");
+            require(kiln.outputSlot.get() != null && ItemStack.class.getField("field_77994_a").getInt(kiln.outputSlot.get()) == 1,
                     "kiln did not produce output");
             require(grate.tank.getFluidAmount() == 500, "kiln creosote output incorrect");
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
