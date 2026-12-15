@@ -78,6 +78,11 @@ public final class FluidTestMod {
         checkNegative(grate, grate.tank, AddedContent.creosote, true);
         TileEntitySteamRepressurizerAdded repressurizer = new TileEntitySteamRepressurizerAdded();
         checkNegative(repressurizer, repressurizer.input, steam, true);
+        require(repressurizer.fill(ForgeDirection.NORTH, new FluidStack(steam, 10), true) == 10
+                && repressurizer.input.getFluidAmount() == 110, "repressurizer failed to accept IC2 steam");
+        repressurizer.input.setFluid(null);
+        require(repressurizer.fill(ForgeDirection.NORTH, new FluidStack(hot, 20), true) == 20
+                && repressurizer.input.getFluid().getFluid() == hot, "repressurizer failed to accept superheated steam");
         TileEntityFluidElectrolyzer electrolyzer = new TileEntityFluidElectrolyzer();
         checkNegative(electrolyzer, electrolyzer.hydrogenTank, AddedContent.hydrogen, false);
         electrolyzer.inputTank.setFluid(new FluidStack(FluidRegistry.WATER, 100));

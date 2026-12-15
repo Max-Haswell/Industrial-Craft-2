@@ -4,11 +4,11 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ic2.api.energy.tile.IHeatSource;
 import ic2.core.IHasGui;
-import ic2.core.Ic2Items;
+import ic2.core.init.BlocksItems;
+import ic2.core.init.InternalName;
 import ic2.core.block.TileEntityInventory;
 import ic2.core.block.machine.container.ContainerSteamRepressurizer;
 import ic2.core.block.machine.gui.GuiSteamRepressurizer;
-import ic2.core.item.ItemIC2FluidContainer;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -41,9 +41,6 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
     public final FluidTank output = new FluidTank(TANK_CAPACITY);
     public int currentHeat;
 
-    private static Fluid ic2Steam;
-    private static Fluid ic2SuperheatedSteam;
-
     public static Fluid standardSteam() {
         return FluidRegistry.getFluid("steam");
     }
@@ -53,27 +50,11 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
     }
 
     private static Fluid ic2Steam() {
-        if (ic2Steam == null) {
-            ic2Steam = fluidOf(Ic2Items.steamCell);
-        }
-        return ic2Steam;
+        return BlocksItems.getFluid(InternalName.fluidSteam);
     }
 
     private static Fluid ic2SuperheatedSteam() {
-        if (ic2SuperheatedSteam == null) {
-            ic2SuperheatedSteam = fluidOf(Ic2Items.superheatedsteamCell);
-        }
-        return ic2SuperheatedSteam;
-    }
-
-    private static Fluid fluidOf(net.minecraft.item.ItemStack cell) {
-        if (cell != null && cell.getItem() instanceof ItemIC2FluidContainer) {
-            FluidStack stack = ((ItemIC2FluidContainer) cell.getItem()).getFluid(cell);
-            if (stack != null) {
-                return stack.getFluid();
-            }
-        }
-        return null;
+        return BlocksItems.getFluid(InternalName.fluidSuperheatedSteam);
     }
 
     @Override
@@ -169,7 +150,7 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
             return 0;
         }
         Fluid fluid = resource.getFluid();
-        if (fluid == ic2Steam() || fluid == ic2SuperheatedSteam()) {
+        if (canFill(from, fluid)) {
             return this.input.fill(resource, doFill);
         }
         return 0;
@@ -195,7 +176,7 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
     }
 
     public boolean canFill(ForgeDirection from, Fluid fluid) {
-        return fluid == ic2Steam() || fluid == ic2SuperheatedSteam();
+        return fluid != null && (fluid == ic2Steam() || fluid == ic2SuperheatedSteam());
     }
 
     public boolean canDrain(ForgeDirection from, Fluid fluid) {
