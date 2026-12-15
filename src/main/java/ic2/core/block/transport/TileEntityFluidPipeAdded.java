@@ -273,19 +273,19 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
 
     // IFluidHandler
     public int fill(ForgeDirection from, FluidStack resource, boolean doFill) {
-        return this.tank.fill(resource, doFill);
+        return resource == null || resource.amount <= 0 ? 0 : this.tank.fill(resource, doFill);
     }
 
     public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain) {
-        if (resource != null && this.tank.getFluid() != null
-                && !fluidsEqual(resource, this.tank.getFluid())) {
+        if (resource == null || resource.amount <= 0 || (this.tank.getFluid() != null
+                && !fluidsEqual(resource, this.tank.getFluid()))) {
             return null;
         }
-        return this.tank.drain(resource == null ? 0 : resource.amount, doDrain);
+        return this.tank.drain(resource.amount, doDrain);
     }
 
     public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain) {
-        return this.tank.drain(maxDrain, doDrain);
+        return maxDrain <= 0 ? null : this.tank.drain(maxDrain, doDrain);
     }
 
     public boolean canFill(ForgeDirection from, Fluid fluid) {

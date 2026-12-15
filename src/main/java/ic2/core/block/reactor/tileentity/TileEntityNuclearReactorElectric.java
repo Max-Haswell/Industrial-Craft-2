@@ -1023,19 +1023,19 @@ public class TileEntityNuclearReactorElectric extends TileEntityInventory
 	@Override
 	public int fill(ForgeDirection from, FluidStack resource, boolean doFill)
 	{
-		return !this.canFill(from, resource.getFluid()) ? 0 : this.inputTank.fill(resource, doFill);
+		return resource == null || resource.amount <= 0 || !this.canFill(from, resource.getFluid()) ? 0 : this.inputTank.fill(resource, doFill);
 	}
 
 	@Override
 	public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain)
 	{
-		return resource != null && resource.isFluidEqual(this.outputTank.getFluid()) ? !this.canDrain(from, resource.getFluid()) ? null : this.outputTank.drain(resource.amount, doDrain) : null;
+		return resource != null && resource.amount > 0 && resource.isFluidEqual(this.outputTank.getFluid()) ? !this.canDrain(from, resource.getFluid()) ? null : this.outputTank.drain(resource.amount, doDrain) : null;
 	}
 
 	@Override
 	public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain)
 	{
-		return this.outputTank.drain(maxDrain, doDrain);
+		return maxDrain <= 0 ? null : this.outputTank.drain(maxDrain, doDrain);
 	}
 
 	@Override

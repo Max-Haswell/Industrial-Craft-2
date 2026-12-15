@@ -4,11 +4,22 @@ import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import ic2.core.block.kineticgenerator.tileentity.TileEntitySteamKineticGenerator;
 import ic2.core.block.transport.TileEntityFluidPipeAdded;
+import ic2.core.block.storage.tileentity.TileEntityTankAdded;
+import ic2.core.block.steam.tileentity.TileEntityCokeKilnGrateAdded;
+import ic2.core.block.machine.tileentity.TileEntityWeightedFluidDistributorAdded;
+import ic2.core.block.machine.tileentity.TileEntitySteamRepressurizerAdded;
+import ic2.core.block.machine.tileentity.TileEntityFluidElectrolyzer;
+import ic2.core.block.machine.tileentity.TileEntitySteamGenerator;
+import ic2.core.block.reactor.tileentity.TileEntityNuclearReactorElectric;
+import ic2.core.init.AddedContent;
 import ic2.core.init.BlocksItems;
 import ic2.core.init.InternalName;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidTank;
+import net.minecraftforge.fluids.IFluidHandler;
 
 /** Test-only mod loaded by the dedicated-server smoke test, never shipped. */
 @Mod(modid = "ic2fluidaudittest", version = "1", dependencies = "required-after:IC2")
@@ -20,6 +31,22 @@ public final class FluidTestMod {
     private static class Turbine extends TileEntitySteamKineticGenerator {
         void store(FluidStack stack) { this.SteamTank.setFluid(stack); }
         FluidStack contents() { return this.SteamTank.getFluid(); }
+        FluidTank waterTank() { return this.distilledwaterTank; }
+    }
+
+    private static void checkNegative(IFluidHandler handler, FluidTank tank, Fluid fluid, boolean fillAllowed) {
+        require(fluid != null, "missing test fluid");
+        tank.setFluid(new FluidStack(fluid, 100));
+        if (fillAllowed) {
+            require(handler.fill(ForgeDirection.NORTH, new FluidStack(fluid, 10), false) == 10, "positive fill simulation failed");
+            require(handler.fill(ForgeDirection.NORTH, new FluidStack(fluid, -10), true) == 0, "negative fill accepted");
+            require(tank.getFluidAmount() == 100, "negative fill changed tank");
+        }
+        require(handler.drain(ForgeDirection.NORTH, -10, true) == null, "negative amount drain accepted");
+        require(handler.drain(ForgeDirection.NORTH, new FluidStack(fluid, -10), true) == null, "negative stack drain accepted");
+        require(tank.getFluidAmount() == 100, "negative drain changed tank");
+        require(handler.drain(ForgeDirection.NORTH, 0, true) == null, "zero drain accepted");
+        require(tank.getFluidAmount() == 100, "zero drain changed tank");
     }
 
     @Mod.EventHandler
@@ -42,6 +69,29 @@ public final class FluidTestMod {
         pipe.tank.setFluid(new FluidStack(steam, 1000));
         pipe.setVariant(0, 0);
         require(pipe.tank.getFluidAmount() == pipe.tank.getCapacity(), "pipe capacity not clamped on resize");
+        checkNegative(pipe, pipe.tank, steam, true);
+        TileEntityTankAdded tank = new TileEntityTankAdded.Base();
+        checkNegative(tank, tank.tank, steam, true);
+        TileEntityWeightedFluidDistributorAdded distributor = new TileEntityWeightedFluidDistributorAdded();
+        checkNegative(distributor, distributor.tank, steam, true);
+        TileEntityCokeKilnGrateAdded grate = new TileEntityCokeKilnGrateAdded();
+        checkNegative(grate, grate.tank, AddedContent.creosote, true);
+        TileEntitySteamRepressurizerAdded repressurizer = new TileEntitySteamRepressurizerAdded();
+        checkNegative(repressurizer, repressurizer.input, steam, true);
+        TileEntityFluidElectrolyzer electrolyzer = new TileEntityFluidElectrolyzer();
+        checkNegative(electrolyzer, electrolyzer.hydrogenTank, AddedContent.hydrogen, false);
+        electrolyzer.inputTank.setFluid(new FluidStack(FluidRegistry.WATER, 100));
+        require(electrolyzer.fill(ForgeDirection.NORTH, new FluidStack(FluidRegistry.WATER, -10), true) == 0
+                && electrolyzer.inputTank.getFluidAmount() == 100, "electrolyzer negative water fill changed tank");
+        checkNegative(turbine, turbine.waterTank(), FluidRegistry.WATER, true);
+        TileEntitySteamGenerator steamGenerator = new TileEntitySteamGenerator();
+        steamGenerator.WaterTank.setFluid(new FluidStack(FluidRegistry.WATER, 100));
+        require(steamGenerator.fill(ForgeDirection.NORTH, null, true) == 0, "steam generator null fill accepted");
+        require(steamGenerator.fill(ForgeDirection.NORTH, new FluidStack(FluidRegistry.WATER, -10), true) == 0
+                && steamGenerator.WaterTank.getFluidAmount() == 100, "steam generator negative fill changed tank");
+        TileEntityNuclearReactorElectric reactor = new TileEntityNuclearReactorElectric();
+        checkNegative(reactor, reactor.outputTank, steam, false);
+        require(reactor.fill(ForgeDirection.NORTH, null, true) == 0, "reactor null fill accepted");
         System.out.println("IC2 FLUID AUDIT TEST OK");
     }
 }

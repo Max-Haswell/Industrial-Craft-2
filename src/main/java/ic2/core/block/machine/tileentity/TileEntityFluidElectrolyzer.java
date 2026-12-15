@@ -197,7 +197,7 @@ public class TileEntityFluidElectrolyzer extends TileEntityElectricMachine imple
 	@Override
 	public int fill(ForgeDirection from, FluidStack resource, boolean doFill)
 	{
-		if (resource == null || resource.getFluid() != FluidRegistry.WATER)
+		if (resource == null || resource.amount <= 0 || resource.getFluid() != FluidRegistry.WATER)
 			return 0;
 		return this.inputTank.fill(resource, doFill);
 	}
@@ -205,7 +205,7 @@ public class TileEntityFluidElectrolyzer extends TileEntityElectricMachine imple
 	@Override
 	public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doFill)
 	{
-		if (resource == null)
+		if (resource == null || resource.amount <= 0)
 			return null;
 		if (resource.getFluid() == AddedContent.hydrogen)
 			return this.hydrogenTank.drain(resource.amount, doFill);
@@ -217,6 +217,8 @@ public class TileEntityFluidElectrolyzer extends TileEntityElectricMachine imple
 	@Override
 	public FluidStack drain(ForgeDirection from, int maxDrain, boolean doFill)
 	{
+		if (maxDrain <= 0)
+			return null;
 		FluidTank tank;
 		if (from == ForgeDirection.UP)
 			tank = this.oxygenTank;
@@ -274,7 +276,7 @@ public class TileEntityFluidElectrolyzer extends TileEntityElectricMachine imple
 		@Override
 		public int fill(FluidStack resource, boolean doFill)
 		{
-			if (resource == null || resource.getFluid() != FluidRegistry.WATER)
+			if (resource == null || resource.amount <= 0 || resource.getFluid() != FluidRegistry.WATER)
 				return 0;
 			return super.fill(resource, doFill);
 		}

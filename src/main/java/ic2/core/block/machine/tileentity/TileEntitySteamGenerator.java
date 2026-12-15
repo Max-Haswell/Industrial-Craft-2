@@ -297,7 +297,7 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 	@Override
 	public int fill(ForgeDirection from, FluidStack resource, boolean doFill)
 	{
-		if (!this.canFill(from, resource.getFluid()))
+		if (resource == null || resource.amount <= 0 || !this.canFill(from, resource.getFluid()))
 			return 0;
 		return this.WaterTank.fill(resource, doFill);
 	}

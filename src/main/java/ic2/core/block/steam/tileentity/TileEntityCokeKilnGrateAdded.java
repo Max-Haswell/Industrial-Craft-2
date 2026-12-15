@@ -52,7 +52,7 @@ public class TileEntityCokeKilnGrateAdded extends TileEntityInventory implements
 
     // IFluidHandler: creosote in (from the kiln / pipes), anything out.
     public int fill(ForgeDirection from, FluidStack resource, boolean doFill) {
-        if (resource == null || AddedContent.creosote == null
+        if (resource == null || resource.amount <= 0 || AddedContent.creosote == null
                 || resource.getFluid() != AddedContent.creosote) {
             return 0;
         }
@@ -60,14 +60,14 @@ public class TileEntityCokeKilnGrateAdded extends TileEntityInventory implements
     }
 
     public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain) {
-        if (resource == null || !resource.isFluidEqual(this.tank.getFluid())) {
+        if (resource == null || resource.amount <= 0 || !resource.isFluidEqual(this.tank.getFluid())) {
             return null;
         }
         return this.tank.drain(resource.amount, doDrain);
     }
 
     public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain) {
-        return this.tank.drain(maxDrain, doDrain);
+        return maxDrain <= 0 ? null : this.tank.drain(maxDrain, doDrain);
     }
 
     public boolean canFill(ForgeDirection from, Fluid fluid) {

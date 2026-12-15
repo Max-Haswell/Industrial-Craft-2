@@ -165,7 +165,7 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
 
     // IFluidHandler: input tank takes IC2 steam variants, output drains.
     public int fill(ForgeDirection from, FluidStack resource, boolean doFill) {
-        if (resource == null) {
+        if (resource == null || resource.amount <= 0) {
             return 0;
         }
         Fluid fluid = resource.getFluid();
@@ -176,7 +176,7 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
     }
 
     public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain) {
-        if (resource == null) {
+        if (resource == null || resource.amount <= 0) {
             return null;
         }
         if (resource.isFluidEqual(this.output.getFluid())) {
@@ -189,6 +189,7 @@ public class TileEntitySteamRepressurizerAdded extends TileEntityInventory imple
     }
 
     public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain) {
+        if (maxDrain <= 0) return null;
         FluidStack ret = this.output.drain(maxDrain, doDrain);
         return ret != null ? ret : this.input.drain(maxDrain, doDrain);
     }

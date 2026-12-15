@@ -295,13 +295,13 @@ public class TileEntitySteamKineticGenerator extends TileEntityInventory
 	@Override
 	public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain)
 	{
-		return resource != null && resource.isFluidEqual(this.distilledwaterTank.getFluid()) ? !this.canDrain(from, resource.getFluid()) ? null : this.distilledwaterTank.drain(resource.amount, doDrain) : null;
+		return resource != null && resource.amount > 0 && resource.isFluidEqual(this.distilledwaterTank.getFluid()) ? !this.canDrain(from, resource.getFluid()) ? null : this.distilledwaterTank.drain(resource.amount, doDrain) : null;
 	}
 
 	@Override
 	public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain)
 	{
-		return this.distilledwaterTank.drain(maxDrain, doDrain);
+		return maxDrain <= 0 ? null : this.distilledwaterTank.drain(maxDrain, doDrain);
 	}
 
 	@Override
