@@ -6,6 +6,9 @@ import ic2.core.block.kineticgenerator.tileentity.TileEntitySteamKineticGenerato
 import ic2.core.block.transport.TileEntityFluidPipeAdded;
 import ic2.core.block.storage.tileentity.TileEntityTankAdded;
 import ic2.core.block.steam.tileentity.TileEntityCokeKilnGrateAdded;
+import ic2.core.block.steam.tileentity.TileEntityCokeKilnHatchAdded;
+import ic2.core.block.steam.tileentity.TileEntityCokeKilnAdded;
+import net.minecraft.item.ItemStack;
 import ic2.core.block.machine.tileentity.TileEntityWeightedFluidDistributorAdded;
 import ic2.core.block.machine.tileentity.TileEntitySteamRepressurizerAdded;
 import ic2.core.block.machine.tileentity.TileEntityFluidElectrolyzer;
@@ -69,6 +72,26 @@ public final class FluidTestMod {
         NBTTagCompound tag = new NBTTagCompound();
         new FluidStack(fluid, amount).writeToNBT(tag);
         return tag;
+    }
+
+    private static void testKilnCompletion(TileEntityCokeKilnGrateAdded grate) {
+        try {
+            TileEntityCokeKilnAdded kiln = new TileEntityCokeKilnAdded();
+            TileEntityCokeKilnHatchAdded hatch = new TileEntityCokeKilnHatchAdded();
+            hatch.inventory.put(new ItemStack(AddedContent.coalCoke, 2));
+            Class<?> recipeType = Class.forName("ic2.core.block.steam.tileentity.TileEntityCokeKilnAdded$Recipe");
+            java.lang.reflect.Constructor<?> constructor = recipeType.getDeclaredConstructor(ItemStack.class, int.class);
+            constructor.setAccessible(true);
+            Object recipe = constructor.newInstance(new ItemStack(AddedContent.coalCoke), 500);
+            java.lang.reflect.Method finish = TileEntityCokeKilnAdded.class.getDeclaredMethod("finishWork",
+                    TileEntityCokeKilnHatchAdded.class, TileEntityCokeKilnGrateAdded.class, recipeType);
+            finish.setAccessible(true);
+            finish.invoke(kiln, hatch, grate, recipe);
+            require(hatch.inventory.get().stackSize == 1, "kiln did not consume input");
+            require(kiln.outputSlot.get() != null && kiln.outputSlot.get().stackSize == 1,
+                    "kiln did not produce output");
+            require(grate.tank.getFluidAmount() == 500, "kiln creosote output incorrect");
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
 
     private static void checkNegative(IFluidHandler handler, FluidTank tank, Fluid fluid, boolean fillAllowed) {
@@ -143,6 +166,12 @@ public final class FluidTestMod {
         checkNegative(distributor, distributor.tank, steam, true);
         TileEntityCokeKilnGrateAdded grate = new TileEntityCokeKilnGrateAdded();
         checkNegative(grate, grate.tank, AddedContent.creosote, true);
+        require(grate.tank instanceof DirtyFluidTank, "kiln grate tank does not track changes");
+        NBTTagCompound invalidGrate = new NBTTagCompound();
+        setTag(invalidGrate, "fluidTank", tankTag(AddedContent.creosote, -10));
+        loadTile(grate, invalidGrate);
+        require(grate.tank.getFluid() == null, "kiln grate loaded a negative amount");
+        testKilnCompletion(grate);
         TileEntitySteamRepressurizerAdded repressurizer = new TileEntitySteamRepressurizerAdded();
         checkNegative(repressurizer, repressurizer.input, steam, true);
         require(repressurizer.fill(ForgeDirection.NORTH, new FluidStack(steam, 10), true) == 10

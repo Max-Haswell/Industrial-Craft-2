@@ -43,6 +43,7 @@ public class TileEntityCokeKilnAdded extends TileEntityInventory implements IHas
     @Override
     protected void updateEntityServer() {
         super.updateEntityServer();
+        int previousProgress = this.progress;
         if (++this.updateTicker % 20 == 0 || this.progress > 0) {
             boolean wasFormed = this.formed;
             this.formed = hasValidStructure();
@@ -73,6 +74,9 @@ public class TileEntityCokeKilnAdded extends TileEntityInventory implements IHas
             this.progress = 0;
         }
 
+        if (this.progress != previousProgress) {
+            this.markDirty();
+        }
         if (active != this.getActive()) {
             this.setActive(active);
         }
@@ -84,6 +88,7 @@ public class TileEntityCokeKilnAdded extends TileEntityInventory implements IHas
         if (input != null) {
             input.stackSize--;
             hatch.inventory.put(input.stackSize <= 0 ? null : input);
+            hatch.markDirty();
         }
         this.outputSlot.add(recipe.output.copy());
         grate.tank.fill(new FluidStack(AddedContent.creosote, recipe.creosote), true);

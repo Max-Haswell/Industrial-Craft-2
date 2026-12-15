@@ -7,6 +7,8 @@ import ic2.core.block.TileEntityInventory;
 import ic2.core.block.steam.container.ContainerCokeKilnGrate;
 import ic2.core.block.steam.gui.GuiCokeKilnGrate;
 import ic2.core.init.AddedContent;
+import ic2.core.util.DirtyFluidTank;
+import ic2.core.util.FluidTankUtil;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -23,7 +25,7 @@ import net.minecraftforge.fluids.IFluidHandler;
  */
 public class TileEntityCokeKilnGrateAdded extends TileEntityInventory implements IHasGui, IFluidHandler {
 
-    public final FluidTank tank = new FluidTank(64000);
+    public final FluidTank tank = new DirtyFluidTank(64000, this);
 
     @Override
     public String getInventoryName() {
@@ -35,10 +37,7 @@ public class TileEntityCokeKilnGrateAdded extends TileEntityInventory implements
         super.readFromNBT(tag);
         if (tag.hasKey("fluidTank")) {
             this.tank.readFromNBT(tag.getCompoundTag("fluidTank"));
-            // FluidTank.readFromNBT does not clamp to capacity.
-            if (this.tank.getFluid() != null && this.tank.getFluid().amount > this.tank.getCapacity()) {
-                this.tank.getFluid().amount = this.tank.getCapacity();
-            }
+            FluidTankUtil.clampContents(this.tank);
         }
     }
 
