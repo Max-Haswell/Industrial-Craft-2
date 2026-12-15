@@ -94,6 +94,10 @@ exec 3>&-
 
 echo "== evaluating =="
 fail=0
+if [ -e mods/ic2/EJML-core-0.26.jar ]; then
+    echo "FAIL: IC2 extracted a separate EJML jar"
+    fail=1
+fi
 if [ "$booted" != 1 ]; then
     echo "FAIL: server never reached 'Done'"
     fail=1

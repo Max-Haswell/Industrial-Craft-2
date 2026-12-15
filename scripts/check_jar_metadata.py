@@ -9,8 +9,7 @@ For every jar in the given directory this checks that:
   substring search is not enough: SpecialSource reobfuscation once
   corrupted the appended entries so FML read garbage as the version
   string and ignored the coremod, which also broke nested lib/ loading),
-* the nested library lib/EJML-core-0.26.jar is present (loaded by the
-  coremod at runtime).
+* all EJML classes are bundled directly and the old nested jar is absent.
 
 Exits non-zero with a clear message on the first problem found.
 
@@ -167,9 +166,20 @@ def check_jar(path):
     problems = []
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
-        if NESTED_LIB not in names:
-            problems.append(f"nested library {NESTED_LIB} missing "
-                            "(IC2core loads it at runtime; EJML would be absent)")
+        if NESTED_LIB in names:
+            problems.append(f"obsolete nested library {NESTED_LIB} is still bundled")
+        ejml_jar = Path("lib/EJML-core-0.26.jar")
+        with zipfile.ZipFile(ejml_jar) as ejml:
+            expected = {name for name in ejml.namelist()
+                        if name.startswith("org/ejml/") and name.endswith(".class")}
+        missing = sorted(expected - set(names))
+        if not expected or missing:
+            problems.append(f"bundled EJML classes missing: {missing[:8]}")
+        if "META-INF/LICENSE-EJML.txt" not in names or "META-INF/NOTICE-EJML.txt" not in names:
+            problems.append("EJML license or notice missing")
+        setup = "ic2/core/coremod/Setup.class"
+        if setup not in names or b"ic2/core/init/Libraries" in z.read(setup):
+            problems.append("coremod setup still invokes the old library extractor")
         # mcmod.info version must match the jar filename version, otherwise
         # client and server report different mod versions and FML rejects
         # the connection ("Mod rejections [FMLMod:IC2{...}]").
@@ -572,7 +582,7 @@ def main():
             for problem in problems:
                 print(f"FAIL {jar.name}: {problem}")
         else:
-            print(f"OK {jar.name}: IFMLLoadingPlugin.MCVersion={EXPECTED_VALUE!r}, nested EJML present")
+            print(f"OK {jar.name}: IFMLLoadingPlugin.MCVersion={EXPECTED_VALUE!r}, EJML classes bundled directly")
     if failed:
         raise SystemExit(1)
 

@@ -207,6 +207,9 @@ jobs:
           bash scripts/test_recipe_api.sh 2>&1 | tee recipe-mutability.log
           exit ${PIPESTATUS[0]}
 
+      - name: Test bundled EJML solver in both release jars
+        run: bash scripts/test_bundled_ejml.sh
+
       # Boot a real dedicated server with the client flavour jar: several
       # historical crashes (bad shapeless recipe, duplicate registration)
       # only appear when the game actually runs, not at compile time.

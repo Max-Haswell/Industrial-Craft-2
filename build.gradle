@@ -157,7 +157,9 @@ task clientJar(type: Jar) {
 	// processed resources, not the upstream overlay. The IC2core class in
 	// here is replaced after reobfuscation by injectPatchedCoremod.
 	from(file("$buildDir/resources/main"))
-	from(zipTree(ic2OriginalJar))
+	// Bundle EJML classes directly; do not carry the nested extraction jar.
+	from(zipTree(file("lib/EJML-core-0.26.jar"))) { include "org/ejml/**" }
+	from(zipTree(ic2OriginalJar)) { exclude "lib/EJML-core-0.26.jar" }
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
 	manifest {
@@ -180,7 +182,9 @@ task serverJar(type: Jar) {
 	// The IC2core class from here is replaced after reobfuscation by
 	// injectPatchedCoremod.
 	from(sourceSets.main.output)
-	from(zipTree(ic2OriginalJar))
+	// Bundle EJML classes directly; do not carry the nested extraction jar.
+	from(zipTree(file("lib/EJML-core-0.26.jar"))) { include "org/ejml/**" }
+	from(zipTree(ic2OriginalJar)) { exclude "lib/EJML-core-0.26.jar" }
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
 	manifest {
@@ -208,7 +212,8 @@ task devJar(type: Jar) {
 	dependsOn compileJava, processResources
 
 	from(sourceSets.main.output)
-	from(zipTree(ic2DevOverlayJar))
+	from(zipTree(file("lib/EJML-core-0.26.jar"))) { include "org/ejml/**" }
+	from(zipTree(ic2DevOverlayJar)) { exclude "lib/EJML-core-0.26.jar" }
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
 	manifest {
