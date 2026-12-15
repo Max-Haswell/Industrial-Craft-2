@@ -155,16 +155,13 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
                 break;
             }
             TileEntity te = getNeighbor(dir);
-            if (te == null) {
+            if (te == null || !canPassivelyExchange(dir, te)) {
                 continue;
             }
             if (te instanceof TileEntityFluidPipeAdded) {
                 TileEntityFluidPipeAdded other = (TileEntityFluidPipeAdded) te;
-                int theirAmount = other.tank.getFluidAmount();
-                if (other.tank.getFluid() == null
-                        || (fluidsEqual(other.tank.getFluid(), fluid) && theirAmount < this.tank.getFluidAmount())) {
-                    int move = Math.min(budget, (this.tank.getFluidAmount() - theirAmount) / 2);
-                    move = Math.min(move, other.tank.getCapacity() - theirAmount);
+                if (other.tank.getFluid() == null || fluidsEqual(other.tank.getFluid(), fluid)) {
+                    int move = equalizationAmount(this.tank, other.tank, budget);
                     if (move > 0) {
                         FluidStack drained = this.tank.drain(move, true);
                         int filled = other.tank.fill(drained, true);
@@ -235,7 +232,7 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
             }
             TileEntity te = getNeighbor(dir);
             if (te == null || te instanceof TileEntityFluidPipeAdded
-                    || !(te instanceof IFluidHandler)) {
+                    || !(te instanceof IFluidHandler) || !canPassivelyExchange(dir, te)) {
                 continue;
             }
             IFluidHandler handler = (IFluidHandler) te;
@@ -260,6 +257,22 @@ public class TileEntityFluidPipeAdded extends TileEntityInventory implements IFl
             int filled = taken == null ? 0 : this.tank.fill(taken, true);
             budget -= filled;
         }
+    }
+
+    /** Pump-covered machine faces use only the directed, rate-limited pump path. */
+    private boolean canPassivelyExchange(ForgeDirection dir, TileEntity target) {
+        return target instanceof TileEntityFluidPipeAdded || this.covers[dir.ordinal()] == null;
+    }
+
+    /** Move toward equal fill ratios, rather than equal absolute fluid amounts. */
+    private static int equalizationAmount(FluidTank source, FluidTank target, int budget) {
+        if (budget <= 0 || source.getCapacity() <= 0 || target.getCapacity() <= 0) return 0;
+        long difference = (long) source.getFluidAmount() * target.getCapacity()
+                - (long) target.getFluidAmount() * source.getCapacity();
+        if (difference <= 0) return 0;
+        long amount = difference / ((long) source.getCapacity() + target.getCapacity());
+        return (int) Math.max(0L, Math.min(Math.min((long) budget, amount),
+                Math.min((long) source.getFluidAmount(), (long) target.getCapacity() - target.getFluidAmount())));
     }
 
     private TileEntity getNeighbor(ForgeDirection dir) {

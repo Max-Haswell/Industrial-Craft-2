@@ -94,6 +94,36 @@ public final class FluidTestMod {
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
 
+    private static void testPipeFlow() {
+        try {
+            java.lang.reflect.Method balance = TileEntityFluidPipeAdded.class.getDeclaredMethod(
+                    "equalizationAmount", FluidTank.class, FluidTank.class, int.class);
+            balance.setAccessible(true);
+            FluidTank small = new FluidTank(400);
+            FluidTank large = new FluidTank(9600);
+            small.setFluid(new FluidStack(FluidRegistry.WATER, 400));
+            large.setFluid(new FluidStack(FluidRegistry.WATER, 500));
+            require(((Integer) balance.invoke(null, small, large, 1000)) == 364,
+                    "pipes did not balance by fill ratio");
+            require(((Integer) balance.invoke(null, large, small, 1000)) == 0,
+                    "pipes flowed toward the fuller ratio");
+            require(((Integer) balance.invoke(null, small, large, 50)) == 50,
+                    "pipe balancing ignored the budget");
+            TileEntityFluidPipeAdded pipe = new TileEntityFluidPipeAdded();
+            TileEntityTankAdded.Base neighbor = new TileEntityTankAdded.Base();
+            java.lang.reflect.Method passive = TileEntityFluidPipeAdded.class.getDeclaredMethod(
+                    "canPassivelyExchange", ForgeDirection.class, TileEntity.class);
+            passive.setAccessible(true);
+            require((Boolean) passive.invoke(pipe, ForgeDirection.NORTH, neighbor), "uncovered face blocked");
+            pipe.setCover(ForgeDirection.NORTH.ordinal(), new ItemStack(AddedContent.pumpCoverItem));
+            require(!(Boolean) passive.invoke(pipe, ForgeDirection.NORTH, neighbor),
+                    "pump-covered face allowed passive flow back to source");
+            require((Boolean) passive.invoke(pipe, ForgeDirection.SOUTH, neighbor), "cover affected another face");
+            require((Boolean) passive.invoke(pipe, ForgeDirection.NORTH, new TileEntityFluidPipeAdded()),
+                    "cover changed pipe-to-pipe connectivity");
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+
     private static void checkNegative(IFluidHandler handler, FluidTank tank, Fluid fluid, boolean fillAllowed) {
         require(fluid != null, "missing test fluid");
         tank.setFluid(new FluidStack(fluid, 100));
@@ -112,6 +142,7 @@ public final class FluidTestMod {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         FluidTankUtilTest.main(new String[0]);
+        testPipeFlow();
         Fluid steam = BlocksItems.getFluid(InternalName.fluidSteam);
         Fluid hot = BlocksItems.getFluid(InternalName.fluidSuperheatedSteam);
         require(steam != null && hot != null && steam != hot, "IC2 steam fluids missing");
