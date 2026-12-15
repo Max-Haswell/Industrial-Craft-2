@@ -27,6 +27,7 @@ LIBS="$(find "$HOME/.gradle/caches/modules-2/files-2.1" -name '*.jar' \
 CP="$DEV_JAR:$FORGE_JAR:$LIBS"
 OUT="$(mktemp -d)"
 echo "== compiling RecipeMutabilityTest against $(basename "$DEV_JAR") =="
-javac -cp "$CP" -d "$OUT" scripts/RecipeMutabilityTest.java
+javac -cp "$CP" -d "$OUT" scripts/RecipeMutabilityTest.java scripts/TradeInventoryPaymentTest.java
 echo "== running =="
 java -cp "$OUT:$CP" RecipeMutabilityTest
+java -cp "$OUT:$CP" TradeInventoryPaymentTest

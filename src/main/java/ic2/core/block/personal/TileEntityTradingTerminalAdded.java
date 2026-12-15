@@ -139,12 +139,14 @@ public class TileEntityTradingTerminalAdded extends TileEntityInventory
     private void doTrade(EntityPlayer player, TileEntityTradeOMat trader) {
         ItemStack demand = trader.demandSlot.get();
         ItemStack offer = trader.offerSlot.get();
-        if (demand == null || offer == null) {
+        if (demand == null || offer == null || demand.stackSize <= 0 || offer.stackSize <= 0) {
             return;
         }
-        // The player must carry the demanded items.
+        // Check and consume the same item, metadata, NBT and full quantity.
+        // Only main inventory slots are eligible, not armor slots.
         ItemStack demandCopy = demand.copy();
-        if (!hasInInventory(player, demandCopy)) {
+        int paymentSlots = player.inventory.mainInventory.length;
+        if (!TradeInventoryPayment.consume(player.inventory, paymentSlots, demandCopy, true)) {
             return;
         }
         ItemStack fetched = null;
@@ -161,10 +163,23 @@ public class TileEntityTradingTerminalAdded extends TileEntityInventory
             if (fetched == null || fetched.stackSize != offer.stackSize) {
                 return;
             }
+        }
+        if (!TradeInventoryPayment.consume(player.inventory, paymentSlots, demandCopy, false)) {
+            // An adjacent inventory may have changed player inventory as a
+            // side effect of extraction. Do not deliver a free offer.
+            if (fetched != null) {
+                int restored = StackUtil.distribute(trader, fetched.copy(), false);
+                if (restored < fetched.stackSize) {
+                    fetched.stackSize -= restored;
+                    player.dropPlayerItemWithRandomChoice(fetched, false);
+                }
+            }
+            return;
+        }
+        if (!trader.infinite) {
             StackUtil.distribute(trader, demandCopy.copy(), false);
             trader.stock -= offer.stackSize;
         }
-        StackUtil.consumeInventoryItem(player, demandCopy.copy());
         ItemStack give = trader.infinite ? offer.copy() : fetched;
         if (!player.inventory.addItemStackToInventory(give)) {
             player.dropPlayerItemWithRandomChoice(give, false);
@@ -172,19 +187,6 @@ public class TileEntityTradingTerminalAdded extends TileEntityInventory
         trader.totalTradeCount++;
         trader.markDirty();
         player.inventory.markDirty();
-    }
-
-    private boolean hasInInventory(EntityPlayer player, ItemStack wanted) {
-        int count = 0;
-        for (ItemStack stack : player.inventory.mainInventory) {
-            if (stack != null && StackUtil.isStackEqual(wanted, stack)) {
-                count += stack.stackSize;
-                if (count >= wanted.stackSize) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     // IUpgradableBlock (passive)

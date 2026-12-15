@@ -626,7 +626,7 @@ public class NetworkManager
 				{
 					ItemStack stack = DataEncoder.decode(is, ItemStack.class);
 					int event = is.readInt();
-					if (stack.getItem() instanceof INetworkItemEventListener)
+					if (stack != null && stack.getItem() instanceof INetworkItemEventListener)
 						((INetworkItemEventListener) stack.getItem()).onNetworkEvent(stack, player, event);
 					break;
 				}
