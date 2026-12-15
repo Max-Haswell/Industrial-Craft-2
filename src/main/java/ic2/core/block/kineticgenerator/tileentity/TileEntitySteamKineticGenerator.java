@@ -166,23 +166,13 @@ public class TileEntitySteamKineticGenerator extends TileEntityInventory
 			else if (!(target instanceof TileEntityCondenser))
 				continue;
 
-			int transamount = ((IFluidHandler) target).fill(direction.toForgeDirection().getOpposite(), new FluidStack(BlocksItems.getFluid(InternalName.fluidSteam), (int) amount), false);
-			if (transamount > 0)
-			{
-				if (amount > transamount)
-				{
-					((IFluidHandler) target).fill(direction.toForgeDirection().getOpposite(), new FluidStack(BlocksItems.getFluid(InternalName.fluidSteam), (int) amount), true);
-					amount -= transamount;
-				}
-				else
-				{
-					((IFluidHandler) target).fill(direction.toForgeDirection().getOpposite(), new FluidStack(BlocksItems.getFluid(InternalName.fluidSteam), (int) amount), true);
-					amount = 0.0F;
-				}
-
-				if (amount == 0.0F)
-					break;
-			}
+            int offered = (int) amount;
+            if (offered <= 0) break;
+            int accepted = FluidTankUtil.fillActual((IFluidHandler) target,
+                    direction.toForgeDirection().getOpposite(),
+                    new FluidStack(BlocksItems.getFluid(InternalName.fluidSteam), offered));
+            amount -= accepted;
+            if (amount <= 0.0F) break;
 		}
 
 		if (amount > 0.0F && IC2.random.nextInt(10) == 0)
@@ -268,7 +258,7 @@ public class TileEntitySteamKineticGenerator extends TileEntityInventory
 	@Override
 	public int requestkineticenergy(ForgeDirection directionFrom, int requestkineticenergy)
 	{
-		return this.facingMatchesDirection(directionFrom) ? this.kUoutput : 0;
+		return this.facingMatchesDirection(directionFrom) ? Math.max(0, Math.min(requestkineticenergy, this.kUoutput)) : 0;
 	}
 
 	@Override

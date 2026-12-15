@@ -12,6 +12,7 @@ import ic2.core.block.machine.tileentity.TileEntityFluidElectrolyzer;
 import ic2.core.block.machine.tileentity.TileEntitySteamGenerator;
 import ic2.core.block.reactor.tileentity.TileEntityNuclearReactorElectric;
 import ic2.core.init.AddedContent;
+import ic2.core.util.FluidTankUtil;
 import ic2.core.init.BlocksItems;
 import ic2.core.init.InternalName;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -32,6 +33,14 @@ public final class FluidTestMod {
         void store(FluidStack stack) { this.SteamTank.setFluid(stack); }
         FluidStack contents() { return this.SteamTank.getFluid(); }
         FluidTank waterTank() { return this.distilledwaterTank; }
+        @Override public boolean facingMatchesDirection(ForgeDirection side) { return side == ForgeDirection.NORTH; }
+        void output(int value) {
+            try {
+                java.lang.reflect.Field field = TileEntitySteamKineticGenerator.class.getDeclaredField("kUoutput");
+                field.setAccessible(true);
+                field.setInt(this, value);
+            } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        }
     }
 
     private static void checkNegative(IFluidHandler handler, FluidTank tank, Fluid fluid, boolean fillAllowed) {
@@ -56,6 +65,19 @@ public final class FluidTestMod {
         Fluid hot = BlocksItems.getFluid(InternalName.fluidSuperheatedSteam);
         require(steam != null && hot != null && steam != hot, "IC2 steam fluids missing");
         Turbine turbine = new Turbine();
+        turbine.output(100);
+        require(turbine.requestkineticenergy(ForgeDirection.NORTH, 20) == 20, "turbine exceeded requested kinetic energy");
+        require(turbine.requestkineticenergy(ForgeDirection.NORTH, 0) == 0, "turbine supplied a zero request");
+        require(turbine.requestkineticenergy(ForgeDirection.NORTH, -1) == 0, "turbine supplied a negative request");
+        require(turbine.requestkineticenergy(ForgeDirection.SOUTH, 100) == 0, "turbine supplied wrong side");
+        Turbine partial = new Turbine() {
+            @Override public int fill(ForgeDirection side, FluidStack resource, boolean doFill) {
+                return doFill ? 3 : resource.amount;
+            }
+        };
+        FluidStack offered = new FluidStack(steam, 10);
+        require(FluidTankUtil.fillActual(partial, ForgeDirection.NORTH, offered) == 3 && offered.amount == 10,
+                "actual accepted steam not accounted for");
         turbine.store(new FluidStack(steam, 500));
         require(turbine.fill(ForgeDirection.NORTH, new FluidStack(hot, 100), false) == 0, "simulated incompatible turbine fill accepted");
         require(turbine.contents().getFluid() == steam && turbine.contents().amount == 500, "simulated turbine fill destroyed stored steam");

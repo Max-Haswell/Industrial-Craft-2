@@ -1,5 +1,7 @@
 package ic2.core.util;
 
+import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.IFluidHandler;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 
@@ -12,6 +14,14 @@ public final class FluidTankUtil {
     public static int fillCompatible(FluidTank tank, FluidStack resource, boolean doFill) {
         if (tank == null || resource == null || resource.amount <= 0) return 0;
         return tank.fill(resource, doFill);
+    }
+
+    /** Return the amount actually accepted, not the amount predicted by a simulation. */
+    public static int fillActual(IFluidHandler target, ForgeDirection side, FluidStack resource) {
+        if (target == null || resource == null || resource.amount <= 0) return 0;
+        int offered = resource.amount;
+        int accepted = target.fill(side, resource.copy(), true);
+        return Math.max(0, Math.min(offered, accepted));
     }
 
     /** Bound contents loaded from untrusted NBT or copied to a smaller tank. */
