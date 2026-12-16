@@ -56,6 +56,57 @@ public final class FluidTestMod {
         }
     }
 
+    private static class TestSteamGenerator extends TileEntitySteamGenerator {
+        int requestedHeat;
+        @Override protected int requestHeat(int amount) {
+            requestedHeat = amount;
+            return amount;
+        }
+    }
+
+    private static void setGeneratorField(TileEntitySteamGenerator generator, String field, Object value)
+            throws ReflectiveOperationException {
+        java.lang.reflect.Field f = TileEntitySteamGenerator.class.getDeclaredField(field);
+        f.setAccessible(true);
+        f.set(generator, value);
+    }
+
+    private static FluidStack generateSteam(TestSteamGenerator generator) throws ReflectiveOperationException {
+        java.lang.reflect.Method method = TileEntitySteamGenerator.class.getDeclaredMethod("getOutputfluid");
+        method.setAccessible(true);
+        return (FluidStack) method.invoke(generator);
+    }
+
+    private static void testSteamGeneratorAmounts() {
+        try {
+            TestSteamGenerator generator = new TestSteamGenerator();
+            require(generator.WaterTank instanceof DirtyFluidTank, "steam generator tank does not track changes");
+            require(!generator.canFill(ForgeDirection.NORTH, null), "steam generator accepted null fluid");
+            setGeneratorField(generator, "inputmb", 1000);
+            setGeneratorField(generator, "systemheat", 100.0F);
+            generator.WaterTank.setFluid(new FluidStack(FluidRegistry.WATER, 1));
+            FluidStack output = generateSteam(generator);
+            require(output != null && output.getFluid() == BlocksItems.getFluid(InternalName.fluidSteam)
+                    && output.amount == 100 && generator.WaterTank.getFluidAmount() == 0
+                    && generator.requestedHeat == 100, "steam output did not match available water");
+            setGeneratorField(generator, "pressurevalve", 220);
+            setGeneratorField(generator, "systemheat", 374.0F);
+            generator.WaterTank.setFluid(new FluidStack(FluidRegistry.WATER, 3));
+            output = generateSteam(generator);
+            require(output != null && output.getFluid() == BlocksItems.getFluid(InternalName.fluidSuperheatedSteam)
+                    && output.amount == 300 && generator.WaterTank.getFluidAmount() == 0
+                    && generator.requestedHeat == 600, "superheated output did not match available water");
+            generator.WaterTank.setFluid(new FluidStack(FluidRegistry.WATER, 1200));
+            output = generateSteam(generator);
+            require(output != null && output.amount == 100000 && generator.WaterTank.getFluidAmount() == 200
+                    && generator.requestedHeat == 200000, "configured water limit was not respected");
+            NBTTagCompound bad = new NBTTagCompound();
+            setTag(bad, "WaterTank", tankTag(FluidRegistry.WATER, -20));
+            loadTile(generator, bad);
+            require(generator.WaterTank.getFluid() == null, "generator loaded negative water");
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+
     private static class TrackedTank extends DirtyFluidTank {
         int dirtyCount;
         TrackedTank() { super(1000, new TileEntityTankAdded.Base()); }
@@ -168,6 +219,7 @@ public final class FluidTestMod {
                 "nonconflicting added macerator recipe missing");
         FluidTankUtilTest.main(new String[0]);
         testPipeFlow();
+        testSteamGeneratorAmounts();
         Fluid steam = BlocksItems.getFluid(InternalName.fluidSteam);
         Fluid hot = BlocksItems.getFluid(InternalName.fluidSuperheatedSteam);
         require(steam != null && hot != null && steam != hot, "IC2 steam fluids missing");

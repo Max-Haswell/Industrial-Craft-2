@@ -16,6 +16,8 @@ import ic2.core.init.BlocksItems;
 import ic2.core.init.InternalName;
 import ic2.core.util.BiomUtil;
 import ic2.core.util.LiquidUtil;
+import ic2.core.util.DirtyFluidTank;
+import ic2.core.util.FluidTankUtil;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -35,7 +37,7 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 	private int pressurevalve = 0;
 	private int outputmb = 0;
 	private int inputmb = 0;
-	public FluidTank WaterTank = new FluidTank(10000);
+	public FluidTank WaterTank = new DirtyFluidTank(10000, this);
 	private int heatinput;
 	private boolean newActive = false;
 
@@ -44,6 +46,7 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 	{
 		super.readFromNBT(nbttagcompound);
 		this.WaterTank.readFromNBT(nbttagcompound.getCompoundTag("WaterTank"));
+		FluidTankUtil.clampContents(this.WaterTank);
 		// Audit round 15: clamp to the same bounds onNetworkEvent enforces
 		// (inputmb 0..1000, pressurevalve 0..300); edited NBT could otherwise
 		// overflow the inputmb multiplications or brick the machine with a
@@ -51,7 +54,7 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 		this.inputmb = Math.max(0, Math.min(1000, nbttagcompound.getInteger("inputmb")));
 		this.pressurevalve = Math.max(0, Math.min(300, nbttagcompound.getInteger("pressurevalve")));
 		this.systemheat = nbttagcompound.getFloat("systemheat");
-		if (Float.isNaN(this.systemheat) || this.systemheat < 0.0F)
+		if (Float.isNaN(this.systemheat) || Float.isInfinite(this.systemheat) || this.systemheat < 0.0F)
 			this.systemheat = 0.0F;
 		this.calcification = Math.max(0, Math.min(this.maxcalcification, nbttagcompound.getInteger("calcification")));
 	}
@@ -73,6 +76,8 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 	protected void updateEntityServer()
 	{
 		super.updateEntityServer();
+		float previousHeat = this.systemheat;
+		int previousCalcification = this.calcification;
 		float biomeTemp = BiomUtil.gerBiomTemperature(this.worldObj, this.xCoord, this.zCoord);
 		if (this.systemheat < biomeTemp)
 			this.systemheat = biomeTemp;
@@ -89,6 +94,8 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 		if (!this.getActive())
 			this.cooldown(0.01F);
 
+		if (this.systemheat != previousHeat || this.calcification != previousCalcification)
+			this.markDirty();
 	}
 
 	private boolean work()
@@ -147,6 +154,8 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 		boolean cancalcification = true;
 		if (this.WaterTank.getFluid() == null)
 			return null;
+		int waterAmount = Math.min(this.inputmb, this.WaterTank.getFluidAmount());
+		if (waterAmount <= 0) return null;
 		Fluid fluidintank = this.WaterTank.getFluid().getFluid();
 		if (fluidintank.equals(BlocksItems.getFluid(InternalName.fluidDistilledWater)))
 			cancalcification = false;
@@ -154,40 +163,40 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 		if (this.systemheat < 100.0F)
 		{
 			this.heatupmax();
-			return this.WaterTank.drain(this.inputmb, true);
+			return this.WaterTank.drain(waterAmount, true);
 		}
 		int hu_need = 100 + Math.round(this.pressurevalve / 220.0F * 100.0F);
 		int TargetTemp = (int) (100L + Math.round(this.pressurevalve / 220.0F * 100.0F * 2.74D));
 		if (Math.round(this.systemheat * 10.0F) / 10.0F == TargetTemp)
 		{
-			int heat = this.requestHeat(this.inputmb * hu_need);
+			int heat = this.requestHeat(waterAmount * hu_need);
 			this.heatinput = heat;
-			if (heat == this.inputmb * hu_need)
+			if (heat == waterAmount * hu_need)
 			{
 				if (this.systemheat >= 374.0F)
 				{
 					if (cancalcification)
 						++this.calcification;
 
-					this.WaterTank.drain(this.inputmb, true);
-					return new FluidStack(BlocksItems.getFluid(InternalName.fluidSuperheatedSteam), this.inputmb * 100);
+					this.WaterTank.drain(waterAmount, true);
+					return new FluidStack(BlocksItems.getFluid(InternalName.fluidSuperheatedSteam), waterAmount * 100);
 				}
 				if (cancalcification)
 					++this.calcification;
 
-				this.WaterTank.drain(this.inputmb, true);
-				return new FluidStack(BlocksItems.getFluid(InternalName.fluidSteam), this.inputmb * 100);
+				this.WaterTank.drain(waterAmount, true);
+				return new FluidStack(BlocksItems.getFluid(InternalName.fluidSteam), waterAmount * 100);
 			}
 			this.heatup(heat);
-			return this.WaterTank.drain(this.inputmb, true);
+			return this.WaterTank.drain(waterAmount, true);
 		}
 		if (this.systemheat <= TargetTemp)
 		{
 			this.heatupmax();
-			return this.WaterTank.drain(this.inputmb, true);
+			return this.WaterTank.drain(waterAmount, true);
 		}
 		this.heatinput = 0;
-		int count = this.inputmb;
+		int count = waterAmount;
 
 		while (this.systemheat > TargetTemp)
 		{
@@ -200,8 +209,8 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 				break;
 		}
 
-		this.WaterTank.drain(this.inputmb - count, true);
-		return new FluidStack(BlocksItems.getFluid(InternalName.fluidSteam), (this.inputmb - count) * 100);
+		this.WaterTank.drain(waterAmount - count, true);
+		return new FluidStack(BlocksItems.getFluid(InternalName.fluidSteam), (waterAmount - count) * 100);
 	}
 
 	private void heatup(int heatinput)
@@ -228,7 +237,7 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 
 	}
 
-	private int requestHeat(int requestHeat)
+	protected int requestHeat(int requestHeat)
 	{
 		int requestHeat_temp = requestHeat;
 
@@ -252,6 +261,8 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 	@Override
 	public void onNetworkEvent(EntityPlayer player, int event)
 	{
+		int oldInput = this.inputmb;
+		int oldPressure = this.pressurevalve;
 		if (event <= 2000 && event >= -2000)
 		{
 			this.inputmb += event;
@@ -276,6 +287,8 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 				this.pressurevalve = 0;
 		}
 
+		if (oldInput != this.inputmb || oldPressure != this.pressurevalve)
+			this.markDirty();
 	}
 
 	public int gaugeHeatScaled(int i)
@@ -328,7 +341,7 @@ public class TileEntitySteamGenerator extends TileEntityInventory
 	@Override
 	public boolean canFill(ForgeDirection from, Fluid fluid)
 	{
-		return fluid.equals(BlocksItems.getFluid(InternalName.fluidDistilledWater)) || fluid.equals(FluidRegistry.WATER);
+		return fluid != null && (fluid.equals(BlocksItems.getFluid(InternalName.fluidDistilledWater)) || fluid.equals(FluidRegistry.WATER));
 	}
 
 	@Override
