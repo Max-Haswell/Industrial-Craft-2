@@ -2,6 +2,12 @@ package ic2test;
 
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.registry.GameRegistry;
+import ic2.api.recipe.IMachineRecipeManagerExt;
+import ic2.api.recipe.RecipeInputItemStack;
+import ic2.api.recipe.RecipeOutput;
+import ic2.api.recipe.Recipes;
 import ic2.core.block.kineticgenerator.tileentity.TileEntitySteamKineticGenerator;
 import ic2.core.block.transport.TileEntityFluidPipeAdded;
 import ic2.core.block.storage.tileentity.TileEntityTankAdded;
@@ -139,8 +145,27 @@ public final class FluidTestMod {
         require(tank.getFluidAmount() == 100, "zero drain changed tank");
     }
 
+    // Reproduce the user's startup conflict before IC2 registers its added recipes.
+    @Mod.EventHandler
+    public void preInit(FMLPreInitializationEvent event) {
+        ItemStack pearl = new ItemStack(GameRegistry.findItem("minecraft", "ender_pearl"));
+        boolean added = ((IMachineRecipeManagerExt) Recipes.macerator).addRecipe(
+                new RecipeInputItemStack(pearl), null, false, new ItemStack(AddedContent.coalCoke));
+        require(added, "could not install pre-existing macerator recipe for conflict test");
+    }
+
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        RecipeOutput existing = Recipes.macerator.getOutputFor(
+                new ItemStack(GameRegistry.findItem("minecraft", "ender_pearl")), false);
+        require(existing != null && existing.items.size() == 1
+                && new RecipeInputItemStack(new ItemStack(AddedContent.coalCoke)).matches(existing.items.get(0)),
+                "conflicting added recipe overwrote the existing macerator output");
+        RecipeOutput added = Recipes.macerator.getOutputFor(
+                new ItemStack(GameRegistry.findItem("minecraft", "ender_eye")), false);
+        require(added != null && added.items.size() == 1
+                && new RecipeInputItemStack(new ItemStack(AddedContent.enderEyeDust)).matches(added.items.get(0)),
+                "nonconflicting added macerator recipe missing");
         FluidTankUtilTest.main(new String[0]);
         testPipeFlow();
         Fluid steam = BlocksItems.getFluid(InternalName.fluidSteam);

@@ -410,7 +410,7 @@ public class AddedContent
 	{
 		// Blast furnace: refined iron ingot -> steel ingot (+ slag), the
 		// extra refining step 2.8.222 has on top of our refined iron.
-		Recipes.blastfurance.addRecipe(new RecipeInputItemStack(Ic2Items.advIronIngot.copy()),
+		AddedMachineRecipes.add(Recipes.blastfurance, new RecipeInputItemStack(Ic2Items.advIronIngot.copy()),
 				null, new ItemStack(steelIngot), Ic2Items.slag.copy());
 
 		// Steel block: 9 ingots and back (mirrors the 2.8.222 recipes).
@@ -421,13 +421,13 @@ public class AddedContent
 		// (9 plates), item casing via metal former (rolling, 2 per plate),
 		// shaft via metal former (extruding a steel block) - the same
 		// production lines the other metals use.
-		Recipes.metalformerRolling.addRecipe(new RecipeInputItemStack(new ItemStack(steelIngot)),
+		AddedMachineRecipes.add(Recipes.metalformerRolling, new RecipeInputItemStack(new ItemStack(steelIngot)),
 				null, new ItemStack(steelPlate));
-		Recipes.compressor.addRecipe(new RecipeInputItemStack(new ItemStack(steelPlate, 9)),
+		AddedMachineRecipes.add(Recipes.compressor, new RecipeInputItemStack(new ItemStack(steelPlate, 9)),
 				null, new ItemStack(steelDensePlate));
-		Recipes.metalformerRolling.addRecipe(new RecipeInputItemStack(new ItemStack(steelPlate)),
+		AddedMachineRecipes.add(Recipes.metalformerRolling, new RecipeInputItemStack(new ItemStack(steelPlate)),
 				null, new ItemStack(steelCasing, 2));
-		Recipes.metalformerExtruding.addRecipe(new RecipeInputItemStack(new ItemStack(steelBlock)),
+		AddedMachineRecipes.add(Recipes.metalformerExtruding, new RecipeInputItemStack(new ItemStack(steelBlock)),
 				null, new ItemStack(steelShaft));
 		// Silver block: 9 silver ingots and back (mirrors the 2.8.222 recipe).
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(silverBlock),
@@ -442,15 +442,15 @@ public class AddedContent
 		// hydrated tin dust from tin dust + water (the ore washer style
 		// hydration the hydrated coal dust already uses in 2.8.222),
 		// and it smelts back into tin dust like hydrated coal dust does.
-		Recipes.macerator.addRecipe(new RecipeInputItemStack(new ItemStack(Items.emerald)),
+		AddedMachineRecipes.add(Recipes.macerator, new RecipeInputItemStack(new ItemStack(Items.emerald)),
 				null, new ItemStack(emeraldDust));
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(emeraldDust),
 				"XXX", "XXX", "XXX", 'X', new ItemStack(smallEmeraldDust)));
-		Recipes.macerator.addRecipe(new RecipeInputItemStack(new ItemStack(Items.ender_eye)),
+		AddedMachineRecipes.add(Recipes.macerator, new RecipeInputItemStack(new ItemStack(Items.ender_eye)),
 				null, new ItemStack(enderEyeDust));
-		Recipes.macerator.addRecipe(new RecipeInputItemStack(new ItemStack(Items.ender_pearl)),
+		AddedMachineRecipes.add(Recipes.macerator, new RecipeInputItemStack(new ItemStack(Items.ender_pearl)),
 				null, new ItemStack(enderPearlDust));
-		Recipes.macerator.addRecipe(new RecipeInputItemStack(new ItemStack(Blocks.netherrack)),
+		AddedMachineRecipes.add(Recipes.macerator, new RecipeInputItemStack(new ItemStack(Blocks.netherrack)),
 				null, new ItemStack(netherrackDust));
 		GameRegistry.addShapelessRecipe(new ItemStack(milkPowder), new ItemStack(Items.milk_bucket));
 		GameRegistry.addShapelessRecipe(new ItemStack(hydratedTinDust),
@@ -465,7 +465,7 @@ public class AddedContent
 				"PSP", "PSP", "PSP", 'P', "plateBronze", 'S', "ingotBronze"));
 		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(bronzeRotor),
 				" A ", "ABA", " A ", 'A', new ItemStack(bronzeRotorBlade), 'B', new ItemStack(bronzeShaft)));
-		Recipes.metalformerExtruding.addRecipe(new RecipeInputItemStack(Ic2Items.bronzeBlock.copy()),
+		AddedMachineRecipes.add(Recipes.metalformerExtruding, new RecipeInputItemStack(Ic2Items.bronzeBlock.copy()),
 				null, new ItemStack(bronzeShaft));
 
 		// Coal coke: basic furnace recipe for now (coal baked without air);
@@ -475,7 +475,7 @@ public class AddedContent
 
 		// Iodine chain, as in 2.8.222: the extractor draws iodine out of
 		// hydrated tin dust, and a tin plate turns it into iodine tablets.
-		Recipes.extractor.addRecipe(new RecipeInputItemStack(new ItemStack(hydratedTinDust)),
+		AddedMachineRecipes.add(Recipes.extractor, new RecipeInputItemStack(new ItemStack(hydratedTinDust)),
 				null, new ItemStack(iodine));
 		GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(iodineTablet),
 				new ItemStack(iodine), "plateTin"));
@@ -516,7 +516,7 @@ public class AddedContent
 		// fluid cell of milk in the extractor (the point 4 milk bucket
 		// recipe stays as the manual route; the cell itself is the
 		// automation cost, as with other filled containers here).
-		Recipes.extractor.addRecipe(new FluidCellRecipeInput(milk, 1000), null, new ItemStack(milkPowder));
+		AddedMachineRecipes.add(Recipes.extractor, new FluidCellRecipeInput(milk, 1000), null, new ItemStack(milkPowder));
 		// And the milk fluid itself is bottled from a milk bucket.
 		GameRegistry.addShapelessRecipe(ItemFluidCell.getUniversalFluidCell(new FluidStack(milk, 1000)),
 				new ItemStack(Items.milk_bucket));
