@@ -182,6 +182,13 @@ jobs:
           bash ./gradlew release --stacktrace --no-daemon 2>&1 | tee gradle-release.log
           exit ${PIPESTATUS[0]}
 
+      - name: Verify Russian release notes
+        env:
+          COMMIT: ${{ github.sha }}
+        run: |
+          python3 scripts/test_release_notes.py
+          python3 .github/scripts/release_notes.py
+
       # Fully decode the coremod @MCVersion from the final jars: a substring
       # check is not enough (reobfuscation once corrupted the annotation so
       # FML read garbage and ignored the coremod, breaking nested lib/ EJML).

@@ -14,11 +14,11 @@ previous version tag (oldest first):
 |---|--------------------|--------|
 | 1 | Что сделано и зачем | [a1b2c3d](https://github.com/owner/repo/commit/<full-sha>) |
 
-Changes are taken from the commit message body: every body line
-starting with "- " becomes one row. When the commit body has no such
-lines, the commit subject is used (with a leading "Релиз <version>: "
-prefix stripped when present). If the previous tag cannot be
-determined, only the tagged commit itself is listed.
+Changes are taken from the commit message body: every line starting with
+"- " must describe exactly one change in Russian and becomes one row.
+A missing or non-Russian change fails validation rather than publishing
+English or incomplete notes. If the previous tag cannot be determined,
+only the tagged commit itself is listed.
 
 Usage (CI):  COMMIT=<sha> python3 .github/scripts/release_notes.py
 """
@@ -44,35 +44,22 @@ def commit_info(commit):
 
 
 def extract_bullets(message):
-    """Change bullets from a commit message.
-
-    Body lines starting with "- " (one change per line). Falls back to a
-    single bullet built from the subject when the body has none.
-    """
+    """Require explicit, separate Russian change bullets in the commit body."""
     lines = message.strip().splitlines()
-    if not lines:
-        return []
-    subject = " ".join(lines[0].split())
     bullets = []
     for line in lines[1:]:
         line = line.strip()
-        if line.startswith("- "):
-            text = line[2:].strip()
-            # Service bullets about the version bump itself are noise in
-            # the public notes - the version is already in the title.
-            if re.match(r"Версия\s*\+1\b", text):
-                continue
-            bullets.append(text.rstrip("."))
-    # The notes are Russian: prefer the Russian bullets of the commit
-    # (our commit template carries an English body plus Russian "- "
-    # bullets); English-only commits keep theirs.
-    russian = [b for b in bullets if re.search(r"[А-Яа-яЁё]", b)]
-    if russian:
-        return russian
-    if bullets:
-        return bullets
-    subject = re.sub(r"^Релиз\s+[\d.]+:\s*", "", subject).rstrip(".")
-    return [subject] if subject else []
+        if not line.startswith("- "):
+            continue
+        text = line[2:].strip().rstrip(".")
+        if re.match(r"Версия\s*\+1(?:\s|$)", text):
+            continue
+        if not re.search(r"[А-Яа-яЁё]", text):
+            raise ValueError("Каждый пункт изменений должен быть на русском: " + text)
+        bullets.append(text)
+    if not bullets:
+        raise ValueError("Добавьте в описание коммита пункты изменений на русском, каждый с новой строки и префиксом '- '")
+    return bullets
 
 
 def repo_slug():
@@ -126,7 +113,11 @@ def changes_section(commits):
         link = "[{}](https://github.com/{}/commit/{})".format(
             full_sha[:7], slug, full_sha
         )
-        for bullet in extract_bullets(message):
+        try:
+            bullets = extract_bullets(message)
+        except ValueError as error:
+            raise ValueError("Коммит {}: {}".format(full_sha[:7], error)) from error
+        for bullet in bullets:
             number += 1
             description = bullet.replace("|", chr(92) + "|")
             rows.append("| {} | {} | {} |".format(
